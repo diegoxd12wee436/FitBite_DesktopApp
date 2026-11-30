@@ -5,6 +5,12 @@
         public int IdProducto { get; set; }
 
         public double Cantidad { get; set; }
+
+
+
+
+
+
     }
         
 }
