@@ -1,5 +1,6 @@
 ﻿using FitBite_DesktopApp.Domain;
 using FitBite_DesktopApp.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -9,12 +10,48 @@ namespace FitBite_DesktopApp.Application.Services
     public class VentaService
     {
 
+        //Anular Venta
+
+        public void AnularVenta(int VentaId)
+        {
+            using(var db = new FitBiteDBContext())
+            {
+                var ventaAnular = db.Ventas.Include(v => v.detalleVenta).FirstOrDefault(v => v.Id == VentaId);
+
+                if (ventaAnular == null)
+                    throw new ArgumentException("NO SE ENCONTRO NINGUNA VENTA CON ESE ID");
+                if(ventaAnular.Anulada == true)
+                        throw new ArgumentException("La venta ya fue anulada");
+
+                ventaAnular.Anulada = true;
+
+                foreach( var detalle in ventaAnular.detalleVenta)
+                {
+                    //restablezco el stock
+                    var producto = db.Productos.Find(detalle.ProductoId);
+                    if(producto == null)
+                        throw new ArgumentException("No se encontro el producto para restablecer el stock");
+
+                    producto.StockActual += detalle.Cantidad;
+
+                    MovimientoStockService.RegistrarMovimientoStock(db, $"Anulacion de venta de producto: {producto.Nombre}", detalle.Cantidad, producto.Id, TiposMovimientoInventario.Entrada);
+
+
+                }
+                db.SaveChanges();
+
+
+
+            }
+
+        }
+
+        //Realizar venta
+
         public void VentaARealizar(List<Carrito> cars , Venta.MetodoPago metodoPago)
         {
-            if (cars == null || cars.Count == 0) throw new ArgumentException("No se agrego ningun producto al carrito"); 
-
-           
-            var productoService = new ProductoService();
+            if (cars == null || cars.Count == 0) throw new ArgumentException("No se agrego ningun producto al carrito");           
+            
 
             decimal sum = 0;
 
