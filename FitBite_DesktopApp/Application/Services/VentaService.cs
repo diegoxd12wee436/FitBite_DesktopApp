@@ -28,6 +28,8 @@ namespace FitBite_DesktopApp.Application.Services
                 };
 
 
+                
+
                 foreach (var car in cars)
                 {
                     var producto = db.Productos.Find(car.IdProducto);
@@ -56,8 +58,14 @@ namespace FitBite_DesktopApp.Application.Services
                             SubTotal = producto.PrecioVenta * (decimal)car.Cantidad
                         };
 
+                        //registro el movimiento del stock de los productos vendidos
+                        
+                        MovimientoStockService.RegistrarMovimientoStock(db, $"Venta de Producto : {producto.Nombre}", (decimal)car.Cantidad, producto.Id, TiposMovimientoInventario.Salida);
+
                         venta.detalleVenta.Add(detalleVenta);
                         //descuennto de la base de datos el stock actual del producto
+
+                        
                         producto.StockActual -= (decimal)car.Cantidad;
 
                         sum += detalleVenta.SubTotal;
