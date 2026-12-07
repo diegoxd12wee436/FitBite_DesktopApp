@@ -79,7 +79,7 @@ namespace FitBite_DesktopApp.Migrations
                     b.Property<string>("Descripcion")
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTime>("Fecha")
+                    b.Property<DateOnly>("Fecha")
                         .HasColumnType("TEXT");
 
                     b.Property<double>("Monto")
@@ -102,7 +102,7 @@ namespace FitBite_DesktopApp.Migrations
                     b.Property<double>("Cantidad")
                         .HasColumnType("REAL");
 
-                    b.Property<DateTime>("Fecha")
+                    b.Property<DateOnly>("Fecha")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Motivo")
@@ -170,7 +170,7 @@ namespace FitBite_DesktopApp.Migrations
                     b.Property<bool>("Anulada")
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTime>("Fecha")
+                    b.Property<DateOnly>("Fecha")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("MetodoPagoVenta")
