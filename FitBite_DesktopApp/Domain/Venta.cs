@@ -18,7 +18,7 @@ namespace FitBite_DesktopApp.Domain
 
 
         public int Id { get; set; }
-        public DateTime Fecha { get; set; } 
+        public DateOnly Fecha { get; set; } = DateOnly.FromDateTime(DateTime.Now); 
         public decimal Total { get; set; }
         public MetodoPago MetodoPagoVenta { get; set; } = MetodoPago.Efectivo;
 

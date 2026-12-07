@@ -29,7 +29,7 @@ namespace FitBite_DesktopApp.Domain
     {
         public int Id { get; set; }
 
-        public DateTime Fecha { get; set; } = DateTime.UtcNow;
+        public DateOnly Fecha { get; set; } = DateOnly.FromDateTime(DateTime.Now);
         public TipoMovimiento Tipo { get; set; } //solo hay 2 o es gasto o es ingreso extra por alguna razon
         public decimal Monto { get; set; }
         public string? Descripcion { get; set; }

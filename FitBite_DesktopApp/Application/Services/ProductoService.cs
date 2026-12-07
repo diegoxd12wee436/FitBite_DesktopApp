@@ -91,6 +91,20 @@ namespace FitBite_DesktopApp.Application.Services
         }
 
 
+        //PObtener productos con stock bajo (READ)
+        public List<Productos> GetProductosStockMin()
+        {
+            var productosStockMin = new List<Productos>();
+            using (var db = new FitBiteDBContext())
+            {
+                 productosStockMin = db.Productos.Where(p => p.StockActual <= p.StockMinimo &&  p.Activo).ToList();
+
+
+            }
+            return productosStockMin;
+
+        }
+
        
 
 

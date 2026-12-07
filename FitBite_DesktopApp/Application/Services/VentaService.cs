@@ -46,6 +46,22 @@ namespace FitBite_DesktopApp.Application.Services
 
         }
 
+        //filtrar ventas pro fecha
+
+        public List<Venta> FiltrarVentasRead(DateOnly date,bool mostrarTodas)
+        {
+            var ventasFiltradas = new List<Venta>();
+            using (var db = new FitBiteDBContext())
+            {
+
+                if (mostrarTodas == true)
+                    ventasFiltradas = db.Ventas.Include(v => v.detalleVenta).Where(v => v.Fecha == date).ToList();
+                else
+                    ventasFiltradas = db.Ventas.Include(v => v.detalleVenta).Where(v => v.Fecha == date && v.Anulada == false).ToList();
+            }
+            return ventasFiltradas;
+        }
+
         //Realizar venta
 
         public void VentaARealizar(List<Carrito> cars , Venta.MetodoPago metodoPago)
@@ -60,7 +76,7 @@ namespace FitBite_DesktopApp.Application.Services
                 //creo un objeto de tipo venta para agregarlo a la base de datos
                 var venta = new Venta()
                 {
-                    Fecha = DateTime.Now,
+                    Fecha = DateOnly.FromDateTime(DateTime.Now),
                     MetodoPagoVenta = metodoPago
                 };
 
