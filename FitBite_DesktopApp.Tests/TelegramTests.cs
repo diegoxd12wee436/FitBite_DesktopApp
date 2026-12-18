@@ -353,6 +353,164 @@ namespace FitBite_DesktopApp.Tests
         }
 
         [Fact]
+        public async Task Bot_Sell_RegistraVentaDescuentaStockYApareceEnFinanzas()
+        {
+            using var db = new TestDatabase();
+            var categoria = await db.CrearCategoriaAsync();
+            var muffin = await db.CrearProductoAsync(categoria.Id, "Muffin", precio: 15m, stock: 10m);
+            var bot = CrearBot(db, new FakeTelegramApi());
+
+            string respuesta = await bot.ConstruirRespuestaAsync("/sell muffin 4");
+
+            Assert.Contains("Venta registrada", respuesta);
+            Assert.Contains("4 x Muffin = $60.00", respuesta);
+            Assert.Contains("pago: Efectivo", respuesta);
+            Assert.Contains("Stock restante: 6", respuesta);
+
+            var guardado = await db.LeerProductoAsync(muffin.Id);
+            Assert.Equal(6m, guardado!.StockActual);
+
+            var resumen = await new FinanzaService(db.UowFactory).ObtenerResumenAsync(PeriodoResumen.Diario);
+            Assert.Equal(60m, resumen.TotalVentas);
+
+            var historial = await new InventarioService(db.UowFactory).ObtenerHistorialAsync(productoId: muffin.Id);
+            var salida = Assert.Single(historial);
+            Assert.Equal(TipoMovimientoInventario.Salida, salida.Tipo);
+            Assert.Equal(4m, salida.Cantidad);
+            Assert.Contains("Venta", salida.Motivo);
+        }
+
+        [Fact]
+        public async Task Bot_Sell_AceptaNombreConEspaciosYCantidadDecimal()
+        {
+            using var db = new TestDatabase();
+            var categoria = await db.CrearCategoriaAsync();
+            var pudin = await db.CrearProductoAsync(categoria.Id, "Pudin de elote", precio: 10m, stock: 5m);
+            var bot = CrearBot(db, new FakeTelegramApi());
+
+            string respuesta = await bot.ConstruirRespuestaAsync("/sell pudin de elote 1,5");
+
+            Assert.Contains("1.5 x Pudin de elote = $15.00", respuesta);
+            Assert.Contains("Stock restante: 3.5", respuesta);
+            Assert.Equal(3.5m, (await db.LeerProductoAsync(pudin.Id))!.StockActual);
+        }
+
+        [Fact]
+        public async Task Bot_Sell_SinStockOExcedido_NoRegistraVenta()
+        {
+            using var db = new TestDatabase();
+            var categoria = await db.CrearCategoriaAsync();
+            var muffin = await db.CrearProductoAsync(categoria.Id, "Muffin", precio: 15m, stock: 2m);
+            var bot = CrearBot(db, new FakeTelegramApi());
+
+            string excedido = await bot.ConstruirRespuestaAsync("/sell muffin 3");
+            Assert.Contains("No hay suficiente stock", excedido);
+            Assert.Contains("Disponible: 2", excedido);
+            Assert.Contains("pediste: 3", excedido);
+            Assert.Equal(2m, (await db.LeerProductoAsync(muffin.Id))!.StockActual);
+
+            await new InventarioService(db.UowFactory).AjustarStockAsync(muffin.Id, 0m, "Se agoto");
+            string agotado = await bot.ConstruirRespuestaAsync("/sell muffin 1");
+            Assert.Contains("No hay stock de 'Muffin'", agotado);
+
+            var resumen = await new FinanzaService(db.UowFactory).ObtenerResumenAsync(PeriodoResumen.Diario);
+            Assert.Equal(0m, resumen.TotalVentas);
+        }
+
+        [Fact]
+        public async Task Bot_Sell_FormatoIncorrecto_AdvierteSinVender()
+        {
+            using var db = new TestDatabase();
+            var categoria = await db.CrearCategoriaAsync();
+            await db.CrearProductoAsync(categoria.Id, "Muffin", precio: 15m, stock: 10m);
+            var bot = CrearBot(db, new FakeTelegramApi());
+
+            Assert.Contains("Uso: /sell", await bot.ConstruirRespuestaAsync("/sell"));
+            Assert.Contains("Formato incorrecto", await bot.ConstruirRespuestaAsync("/sell muffin"));
+            Assert.Contains("Formato incorrecto", await bot.ConstruirRespuestaAsync("/sell muffin mucho"));
+            Assert.Contains("Formato incorrecto", await bot.ConstruirRespuestaAsync("/sell muffin 0"));
+            Assert.Contains("Formato incorrecto", await bot.ConstruirRespuestaAsync("/sell muffin -2"));
+            Assert.Contains("Formato incorrecto", await bot.ConstruirRespuestaAsync("/sell 2"));
+
+            string sinPrefijo = await bot.ConstruirRespuestaAsync("sell muffin 2");
+            Assert.Contains("/ayuda", sinPrefijo);
+            Assert.Contains("/sell muffin 2", sinPrefijo);
+
+            var resumen = await new FinanzaService(db.UowFactory).ObtenerResumenAsync(PeriodoResumen.Diario);
+            Assert.Equal(0m, resumen.TotalVentas);
+        }
+
+        [Fact]
+        public async Task Bot_Sell_ProductoInexistenteOAmbiguo_NoVende()
+        {
+            using var db = new TestDatabase();
+            var categoria = await db.CrearCategoriaAsync();
+            await db.CrearProductoAsync(categoria.Id, "Muffin de arandano", precio: 18m, stock: 5m);
+            await db.CrearProductoAsync(categoria.Id, "Muffin de chocolate", precio: 20m, stock: 5m);
+            var bot = CrearBot(db, new FakeTelegramApi());
+
+            Assert.Contains("No encontre", await bot.ConstruirRespuestaAsync("/sell galleta 1"));
+
+            string ambiguo = await bot.ConstruirRespuestaAsync("/sell muffin 1");
+            Assert.Contains("Hay varios productos", ambiguo);
+            Assert.Contains("Muffin de arandano", ambiguo);
+            Assert.Contains("Muffin de chocolate", ambiguo);
+
+            string exacto = await bot.ConstruirRespuestaAsync("/sell muffin de chocolate 2");
+            Assert.Contains("Venta registrada", exacto);
+            Assert.Contains("$40.00", exacto);
+        }
+
+        [Fact]
+        public async Task Bot_Stock_MuestraDisponibleOAgotado()
+        {
+            using var db = new TestDatabase();
+            var categoria = await db.CrearCategoriaAsync();
+            var muffin = await db.CrearProductoAsync(categoria.Id, "Muffin", precio: 15m, stock: 8m);
+            var bot = CrearBot(db, new FakeTelegramApi());
+
+            string conStock = await bot.ConstruirRespuestaAsync("/stock muffin");
+            Assert.Equal("Muffin: stock 8 (precio $15.00)", conStock);
+
+            await bot.ConstruirRespuestaAsync("/sell muffin 8");
+
+            string agotado = await bot.ConstruirRespuestaAsync("/stock muffin");
+            Assert.Equal("Muffin: AGOTADO - no hay stock (precio $15.00)", agotado);
+
+            Assert.Contains("Uso: /stock", await bot.ConstruirRespuestaAsync("/stock"));
+            Assert.Contains("No encontre", await bot.ConstruirRespuestaAsync("/stock galleta"));
+            Assert.Equal(0m, (await db.LeerProductoAsync(muffin.Id))!.StockActual);
+        }
+
+        [Fact]
+        public async Task Bot_Entrada_AgregaStockEnBloqueYDejaMovimiento()
+        {
+            using var db = new TestDatabase();
+            var categoria = await db.CrearCategoriaAsync();
+            var muffin = await db.CrearProductoAsync(categoria.Id, "Muffin", precio: 15m, stock: 3m);
+            var bot = CrearBot(db, new FakeTelegramApi());
+
+            string respuesta = await bot.ConstruirRespuestaAsync("/entrada muffin 20");
+
+            Assert.Contains("Entrada registrada: +20 Muffin", respuesta);
+            Assert.Contains("Stock actual: 23", respuesta);
+            Assert.Equal(23m, (await db.LeerProductoAsync(muffin.Id))!.StockActual);
+
+            var historial = await new InventarioService(db.UowFactory).ObtenerHistorialAsync(productoId: muffin.Id);
+            var movimiento = Assert.Single(historial);
+            Assert.Equal(TipoMovimientoInventario.Entrada, movimiento.Tipo);
+            Assert.Equal(20m, movimiento.Cantidad);
+            Assert.Equal("Entrada por Telegram", movimiento.Motivo);
+
+            // Alias y validaciones de formato.
+            string alias = await bot.ConstruirRespuestaAsync("/reponer muffin 2");
+            Assert.Contains("Stock actual: 25", alias);
+            Assert.Contains("Uso: /entrada", await bot.ConstruirRespuestaAsync("/entrada"));
+            Assert.Contains("Formato incorrecto", await bot.ConstruirRespuestaAsync("/entrada muffin 0"));
+            Assert.Contains("No encontre", await bot.ConstruirRespuestaAsync("/entrada galleta 5"));
+        }
+
+        [Fact]
         public async Task Bot_ComandoDesconocidoOTextoSinComando_DaPista()
         {
             using var db = new TestDatabase();
@@ -367,6 +525,9 @@ namespace FitBite_DesktopApp.Tests
             new(
                 api,
                 new ProductoService(db.UowFactory),
+                new VentaService(db.UowFactory),
+                new InventarioService(db.UowFactory),
+                new MetodoPagoService(db.UowFactory),
                 new FinanzaService(db.UowFactory),
                 new EncargoService(db.UowFactory),
                 new ConfiguracionNegocioService(db.UowFactory),

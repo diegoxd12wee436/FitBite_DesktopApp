@@ -118,3 +118,16 @@ Crear `%LocalAppData%\Fitbite\telegram.json`:
 ```
 
 El `Token` se obtiene con @BotFather y el chat id se puede ver en los logs al escribirle al bot (o usar un bot de IDs); sin `ChatsPermitidos` el bot no responde. Al reiniciar la app el bot empieza a escuchar automáticamente.
+
+## [Fase 9] Comandos de venta, stock y entrada para el bot
+
+- `/sell <producto> <cantidad>` (alias `/vender`): registra una venta con el método de pago predeterminado usando `VentaService` (descuenta stock, crea movimiento de salida y aparece en Finanzas). Acepta nombres con espacios y cantidades decimales con punto o coma (`/sell pudin de elote 1,5`).
+- Si falta el prefijo `/`, falta la cantidad, la cantidad no es un número mayor a cero o sobra texto, responde una advertencia con el uso correcto y no registra nada.
+- Si no hay stock suficiente responde `No hay suficiente stock de 'X'. Disponible: N, pediste: M` (o `No hay stock de 'X'` si está en cero) y no crea la venta.
+- Si el nombre coincide con varios productos activos, pide el nombre más completo y lista las opciones; si no existe, avisa y sugiere `/productos`.
+- `/stock <producto>`: devuelve el stock actual y el precio (`Muffin: stock 8 (precio $15.00)` o `AGOTADO - no hay stock`).
+- `/entrada <producto> <cantidad>` (alias `/agregar` y `/reponer`): repone stock en bloque con `InventarioService.RegistrarEntradaAsync(..., "Entrada por Telegram")`, dejando el movimiento de entrada. Ejemplo: `/entrada muffin 20`.
+- Las excepciones de negocio (`ReglaNegocioException`, `StockInsuficienteException`, `NoEncontradoException`) se responden como mensaje al chat; errores inesperados se registran en el log y se responde un aviso genérico.
+- Ayuda actualizada con los comandos nuevos y aviso claro cuando el mensaje no empieza con `/`.
+- Pruebas: 90 en total (venta con descuento de stock y reflejo en finanzas, nombre con espacios y decimal con coma, sin stock/excedido sin venta, formato incorrecto, producto inexistente/ambiguo, `/stock` disponible y agotado, `/entrada` en bloque con movimiento y alias).
+- Paquetes nuevos: ninguno.
