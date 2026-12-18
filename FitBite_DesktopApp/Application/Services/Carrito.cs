@@ -4,6 +4,6 @@
     public class Carrito
     {
         public int IdProducto { get; set; }
-        public double Cantidad { get; set; }
+        public decimal Cantidad { get; set; }
     }
 }
