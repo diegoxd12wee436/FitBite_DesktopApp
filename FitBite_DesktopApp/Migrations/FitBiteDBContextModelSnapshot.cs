@@ -255,6 +255,59 @@ namespace FitBite_DesktopApp.Migrations
                     b.ToTable("Empleados");
                 });
 
+            modelBuilder.Entity("FitBite_DesktopApp.Domain.Encargo", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("Cantidad")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("Cliente")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Estado")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly?>("FechaEntrega")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("FechaPedido")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("FinanzaId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Notas")
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("PrecioTotal")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Telefono")
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Estado");
+
+                    b.HasIndex("FechaEntrega");
+
+                    b.HasIndex("FinanzaId");
+
+                    b.ToTable("Encargos");
+                });
+
             modelBuilder.Entity("FitBite_DesktopApp.Domain.Finanza", b =>
                 {
                     b.Property<int>("Id")
@@ -493,6 +546,16 @@ namespace FitBite_DesktopApp.Migrations
                     b.Navigation("Producto");
 
                     b.Navigation("Venta");
+                });
+
+            modelBuilder.Entity("FitBite_DesktopApp.Domain.Encargo", b =>
+                {
+                    b.HasOne("FitBite_DesktopApp.Domain.Finanza", "Finanza")
+                        .WithMany()
+                        .HasForeignKey("FinanzaId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Finanza");
                 });
 
             modelBuilder.Entity("FitBite_DesktopApp.Domain.Finanza", b =>

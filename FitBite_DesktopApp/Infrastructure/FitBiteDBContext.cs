@@ -157,6 +157,24 @@ namespace FitBite_DesktopApp.Infrastructure
                 e.HasIndex(p => p.Fecha);
             });
 
+            modelBuilder.Entity<Encargo>(e =>
+            {
+                e.Property(x => x.Cliente).IsRequired().HasMaxLength(120);
+                e.Property(x => x.Telefono).HasMaxLength(30);
+                e.Property(x => x.Descripcion).IsRequired().HasMaxLength(300);
+                e.Property(x => x.Notas).HasMaxLength(300);
+                e.Property(x => x.PrecioTotal).HasConversion<DineroCentavosConverter>();
+
+                // El ingreso nace al entregar; es opcional (encargos sin cobro no generan finanza).
+                e.HasOne(x => x.Finanza)
+                    .WithMany()
+                    .HasForeignKey(x => x.FinanzaId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                e.HasIndex(x => x.Estado);
+                e.HasIndex(x => x.FechaEntrega);
+            });
+
             modelBuilder.Entity<ConfiguracionNegocio>(e =>
             {
                 e.Property(c => c.NombreNegocio).IsRequired().HasMaxLength(120);
@@ -186,5 +204,6 @@ namespace FitBite_DesktopApp.Infrastructure
         public DbSet<Empleado> Empleados { get; set; }
         public DbSet<AsistenciaEmpleado> AsistenciasEmpleados { get; set; }
         public DbSet<PagoEmpleado> PagosEmpleados { get; set; }
+        public DbSet<Encargo> Encargos { get; set; }
     }
 }

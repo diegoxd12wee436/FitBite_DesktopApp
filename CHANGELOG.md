@@ -80,3 +80,14 @@ Aquí se explica en español sencillo qué cambió en cada entrega. Todo el trab
 - Migración `AgregarEmpleadosAsistenciasPagos` con índice único `(EmpleadoId, Fecha)` en asistencias y `Monto` en centavos.
 - Pruebas: 61 en total (empleados, asistencias, pagos que generan gasto "Salarios", validaciones y pago reflejado en el resumen de finanzas).
 - Paquetes nuevos: ninguno.
+
+## [Fase 7] Encargos
+
+- Nueva entidad/tabla `Encargo` con cliente, teléfono, descripción, cantidad, precio total, fecha de pedido, fecha de entrega, notas y estado (`Pendiente`, `Entregado`, `Cancelado`).
+- `EncargoService`: agregar (siempre nace pendiente), modificar (solo pendientes), cancelar (guardando el motivo en notas), entregar y consultar filtrando por estado.
+- Al entregar un encargo con precio mayor a cero se crea en la misma transacción un ingreso en `Finanzas` con la categoría "Encargos" y se guarda la referencia `Encargo.FinanzaId`. Si el precio es 0 no se crea movimiento de dinero.
+- Los encargos no descuentan stock ni crean movimientos de inventario (se elaboran o consiguen aparte).
+- Reglas: cliente y descripción obligatorios, cantidad mayor a cero, precio no negativo, fecha de entrega no anterior al pedido, no se entrega dos veces ni se cancela uno entregado, y la categoría "Encargos" debe existir y estar activa.
+- Migración `AgregarEncargos` (precio en centavos, índices por estado y fecha de entrega).
+- Pruebas: 69 en total (alta/edición/cancelación, entrega con ingreso en finanzas, encargo sin cobro, categoría inactiva, filtros por estado y stock intacto).
+- Paquetes nuevos: ninguno.

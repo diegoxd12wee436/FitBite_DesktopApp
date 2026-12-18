@@ -18,6 +18,7 @@ namespace FitBite_DesktopApp.Infrastructure.Persistence
         private IEmpleadoRepository? _empleados;
         private IAsistenciaEmpleadoRepository? _asistencias;
         private IPagoEmpleadoRepository? _pagosEmpleados;
+        private IEncargoRepository? _encargos;
 
         public UnitOfWork(FitBiteDBContext db)
         {
@@ -36,6 +37,7 @@ namespace FitBite_DesktopApp.Infrastructure.Persistence
         public IEmpleadoRepository Empleados => _empleados ??= new EmpleadoRepository(_db);
         public IAsistenciaEmpleadoRepository Asistencias => _asistencias ??= new AsistenciaEmpleadoRepository(_db);
         public IPagoEmpleadoRepository PagosEmpleados => _pagosEmpleados ??= new PagoEmpleadoRepository(_db);
+        public IEncargoRepository Encargos => _encargos ??= new EncargoRepository(_db);
 
         public Task<int> SaveChangesAsync(CancellationToken ct = default) => _db.SaveChangesAsync(ct);
 

@@ -15,6 +15,7 @@ namespace FitBite_DesktopApp.Application.Abstractions
         IEmpleadoRepository Empleados { get; }
         IAsistenciaEmpleadoRepository Asistencias { get; }
         IPagoEmpleadoRepository PagosEmpleados { get; }
+        IEncargoRepository Encargos { get; }
 
         Task<int> SaveChangesAsync(CancellationToken ct = default);
     }
