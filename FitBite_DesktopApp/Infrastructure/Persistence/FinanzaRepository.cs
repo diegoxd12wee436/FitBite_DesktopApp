@@ -18,6 +18,7 @@ namespace FitBite_DesktopApp.Infrastructure.Persistence
 
         public Task<List<Finanza>> ObtenerTodosAsync(CancellationToken ct = default) =>
             _db.Finanzas.AsNoTracking()
+                .Include(f => f.CategoriaFinanza)
                 .OrderByDescending(f => f.Fecha)
                 .ThenByDescending(f => f.Id)
                 .ToListAsync(ct);

@@ -7,26 +7,42 @@ namespace FitBite_DesktopApp.Infrastructure
     {
         public FitBiteDBContext(DbContextOptions<FitBiteDBContext> options) : base(options) { }
 
-        // Por ahora todas las cantidades y el dinero se guardan como double.
-        // En la Fase 2 el dinero pasa a centavos (long) y las cantidades siguen como double.
         protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
         {
+            // Cantidades (stock, unidades, etc.): decimal en dominio y double en SQLite.
+            // El dinero se configura propiedad por propiedad para guardarse en centavos (long).
             configurationBuilder.Properties<decimal>().HaveConversion<double>();
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            // Relaciones explicitas para que no aparezcan columnas "fantasma" (ej: ProductosId).
+            modelBuilder.Entity<Categoria>(e =>
+            {
+                e.Property(c => c.Nombre).IsRequired().HasMaxLength(80);
+                e.HasIndex(c => c.Nombre).IsUnique();
+            });
+
             modelBuilder.Entity<Producto>(e =>
             {
+                e.Property(p => p.Nombre).IsRequired().HasMaxLength(120);
+
+                // Dinero: decimal en dominio <-> centavos (long) en la base.
+                e.Property(p => p.CostoUnitario).HasConversion<DineroCentavosConverter>();
+                e.Property(p => p.PrecioVenta).HasConversion<DineroCentavosConverter>();
+
                 e.HasOne(p => p.Categoria)
                     .WithMany(c => c.Productos)
                     .HasForeignKey(p => p.CategoriaId)
                     .OnDelete(DeleteBehavior.Restrict);
+
+                e.HasIndex(p => p.Activo);
             });
 
             modelBuilder.Entity<DetalleVenta>(e =>
             {
+                e.Property(d => d.PrecioUnitario).HasConversion<DineroCentavosConverter>();
+                e.Property(d => d.SubTotal).HasConversion<DineroCentavosConverter>();
+
                 e.HasOne(d => d.Venta)
                     .WithMany(v => v.Detalles)
                     .HasForeignKey(d => d.VentaId)
@@ -38,12 +54,81 @@ namespace FitBite_DesktopApp.Infrastructure
                     .OnDelete(DeleteBehavior.Restrict);
             });
 
+            modelBuilder.Entity<Venta>(e =>
+            {
+                e.Property(v => v.Total).HasConversion<DineroCentavosConverter>();
+
+                e.HasOne(v => v.MetodoPago)
+                    .WithMany()
+                    .HasForeignKey(v => v.MetodoPagoId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                e.HasIndex(v => v.Fecha);
+            });
+
             modelBuilder.Entity<MovimientoInventario>(e =>
             {
                 e.HasOne(m => m.Producto)
                     .WithMany()
                     .HasForeignKey(m => m.ProductoId)
                     .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<Finanza>(e =>
+            {
+                e.Property(f => f.Monto).HasConversion<DineroCentavosConverter>();
+
+                e.HasOne(f => f.CategoriaFinanza)
+                    .WithMany()
+                    .HasForeignKey(f => f.CategoriaFinanzaId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                e.HasIndex(f => f.Fecha);
+            });
+
+            modelBuilder.Entity<MetodoPago>(e =>
+            {
+                e.Property(m => m.Nombre).IsRequired().HasMaxLength(60);
+                e.HasIndex(m => m.Nombre).IsUnique();
+
+                // Datos semilla editables. Efectivo es el predeterminado del negocio.
+                e.HasData(
+                    new MetodoPago { Id = 1, Nombre = "Efectivo", Activo = true, EsPredeterminado = true },
+                    new MetodoPago { Id = 2, Nombre = "Tarjeta", Activo = true, EsPredeterminado = false },
+                    new MetodoPago { Id = 3, Nombre = "Transferencia", Activo = true, EsPredeterminado = false });
+            });
+
+            modelBuilder.Entity<CategoriaFinanza>(e =>
+            {
+                e.Property(c => c.Nombre).IsRequired().HasMaxLength(80);
+                e.HasIndex(c => new { c.Tipo, c.Nombre }).IsUnique();
+
+                // Datos semilla editables: categorias de gasto y de ingreso extra.
+                e.HasData(
+                    new CategoriaFinanza { Id = 1, Nombre = "Insumos", Tipo = TipoMovimiento.Gasto, Activo = true },
+                    new CategoriaFinanza { Id = 2, Nombre = "Salarios", Tipo = TipoMovimiento.Gasto, Activo = true },
+                    new CategoriaFinanza { Id = 3, Nombre = "Alquiler", Tipo = TipoMovimiento.Gasto, Activo = true },
+                    new CategoriaFinanza { Id = 4, Nombre = "Servicios", Tipo = TipoMovimiento.Gasto, Activo = true },
+                    new CategoriaFinanza { Id = 5, Nombre = "Mantenimiento", Tipo = TipoMovimiento.Gasto, Activo = true },
+                    new CategoriaFinanza { Id = 6, Nombre = "Otros gastos", Tipo = TipoMovimiento.Gasto, Activo = true },
+                    new CategoriaFinanza { Id = 7, Nombre = "Encargos", Tipo = TipoMovimiento.Ingreso, Activo = true },
+                    new CategoriaFinanza { Id = 8, Nombre = "Ingresos extra", Tipo = TipoMovimiento.Ingreso, Activo = true },
+                    new CategoriaFinanza { Id = 9, Nombre = "Otros ingresos", Tipo = TipoMovimiento.Ingreso, Activo = true });
+            });
+
+            modelBuilder.Entity<ConfiguracionNegocio>(e =>
+            {
+                e.Property(c => c.NombreNegocio).IsRequired().HasMaxLength(120);
+                e.Property(c => c.Moneda).IsRequired().HasMaxLength(10);
+
+                e.HasData(new ConfiguracionNegocio
+                {
+                    Id = 1,
+                    NombreNegocio = "Mi negocio",
+                    Moneda = "$",
+                    Logo = null,
+                    RutaRespaldo = null
+                });
             });
         }
 
@@ -54,5 +139,8 @@ namespace FitBite_DesktopApp.Infrastructure
         public DbSet<Venta> Ventas { get; set; }
         public DbSet<MovimientoInventario> MovimientosInventario { get; set; }
         public DbSet<Finanza> Finanzas { get; set; }
+        public DbSet<MetodoPago> MetodosPago { get; set; }
+        public DbSet<CategoriaFinanza> CategoriasFinanza { get; set; }
+        public DbSet<ConfiguracionNegocio> ConfiguracionNegocio { get; set; }
     }
 }

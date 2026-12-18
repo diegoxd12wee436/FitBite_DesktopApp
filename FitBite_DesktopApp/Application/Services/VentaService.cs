@@ -15,12 +15,10 @@ namespace FitBite_DesktopApp.Application.Services
             _uowFactory = uowFactory;
         }
 
-        public async Task<Venta> VentaARealizarAsync(List<Carrito> carrito, Venta.MetodoPago metodoPago, CancellationToken ct = default)
+        public async Task<Venta> VentaARealizarAsync(List<Carrito> carrito, int metodoPagoId, CancellationToken ct = default)
         {
             if (carrito == null || carrito.Count == 0)
                 throw new ReglaNegocioException("No se agrego ningun producto al carrito.");
-            if (!Enum.IsDefined(metodoPago))
-                throw new ReglaNegocioException("Selecciona un metodo de pago valido.");
 
             // Si el mismo producto viene repetido en el carrito, sumamos las cantidades
             // para validar el stock una sola vez.
@@ -34,10 +32,17 @@ namespace FitBite_DesktopApp.Application.Services
             }
 
             using var uow = _uowFactory.Create();
+
+            // El metodo de pago sale de la tabla editable (no de un enum fijo).
+            var metodoPago = await uow.MetodosPago.ObtenerPorIdAsync(metodoPagoId, ct)
+                ?? throw new ReglaNegocioException("Selecciona un metodo de pago valido.");
+            if (!metodoPago.Activo)
+                throw new ReglaNegocioException($"El metodo de pago '{metodoPago.Nombre}' esta inactivo.");
+
             var venta = new Venta
             {
                 Fecha = DateOnly.FromDateTime(DateTime.Now),
-                MetodoPagoVenta = metodoPago
+                MetodoPagoId = metodoPago.Id
             };
 
             foreach (var (productoId, cantidad) in cantidades)

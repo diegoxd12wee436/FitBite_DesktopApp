@@ -37,7 +37,14 @@ namespace FitBite_DesktopApp.Tests
         public async Task<Categoria> CrearCategoriaAsync(string nombre = "General")
         {
             using var uow = UowFactory.Create();
-            var categoria = new Categoria { NombreCategoria = nombre, Activo = true };
+            var existentes = await uow.Categorias.ObtenerTodasAsync(soloActivas: false);
+            var existente = existentes.FirstOrDefault(c => string.Equals(c.Nombre, nombre, StringComparison.OrdinalIgnoreCase));
+            if (existente != null)
+            {
+                return existente;
+            }
+
+            var categoria = new Categoria { Nombre = nombre, Activo = true };
             await uow.Categorias.AgregarAsync(categoria);
             await uow.SaveChangesAsync();
             return categoria;
@@ -72,6 +79,29 @@ namespace FitBite_DesktopApp.Tests
         {
             using var uow = UowFactory.Create();
             return await uow.Productos.ObtenerPorIdAsync(id);
+        }
+
+        public async Task<int> MetodoPagoPredeterminadoIdAsync()
+        {
+            using var uow = UowFactory.Create();
+            var metodo = await uow.MetodosPago.ObtenerPredeterminadoAsync();
+            Assert.NotNull(metodo);
+            return metodo!.Id;
+        }
+
+        public async Task<int> CategoriaFinanzaIdAsync(TipoMovimiento tipo, string nombre)
+        {
+            using var uow = UowFactory.Create();
+            var categorias = await uow.CategoriasFinanza.ObtenerTodasAsync(soloActivas: true, tipo);
+            var categoria = categorias.FirstOrDefault(c => string.Equals(c.Nombre, nombre, StringComparison.OrdinalIgnoreCase));
+            Assert.NotNull(categoria);
+            return categoria!.Id;
+        }
+
+        public async Task<List<Finanza>> LeerFinanzasAsync()
+        {
+            using var uow = UowFactory.Create();
+            return await uow.Finanzas.ObtenerTodosAsync();
         }
 
         public void Dispose()

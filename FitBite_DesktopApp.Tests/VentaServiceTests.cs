@@ -1,28 +1,27 @@
 using FitBite_DesktopApp.Application.Exceptions;
 using FitBite_DesktopApp.Application.Services;
 using FitBite_DesktopApp.Domain;
-using Microsoft.EntityFrameworkCore;
 
 namespace FitBite_DesktopApp.Tests
 {
     public class VentaServiceTests
     {
-        private static Venta.MetodoPago MetodoEfectivo => Venta.MetodoPago.Efectivo;
-
         [Fact]
         public async Task Venta_DescuentaStockYGuardaDetalles()
         {
             using var db = new TestDatabase();
             var categoria = await db.CrearCategoriaAsync();
             var pudin = await db.CrearProductoAsync(categoria.Id, "Pudin", precio: 25m, stock: 10m);
+            var metodoId = await db.MetodoPagoPredeterminadoIdAsync();
             var service = new VentaService(db.UowFactory);
 
             var venta = await service.VentaARealizarAsync(
                 new List<Carrito> { new() { IdProducto = pudin.Id, Cantidad = 3m } },
-                MetodoEfectivo);
+                metodoId);
 
             Assert.True(venta.Id > 0);
             Assert.Equal(75m, venta.Total);
+            Assert.Equal(1, venta.MetodoPagoId); // Efectivo (semilla)
             Assert.Single(venta.Detalles);
             Assert.Equal(3m, venta.Detalles[0].Cantidad);
             Assert.Equal(25m, venta.Detalles[0].PrecioUnitario);
@@ -38,13 +37,14 @@ namespace FitBite_DesktopApp.Tests
             using var db = new TestDatabase();
             var categoria = await db.CrearCategoriaAsync();
             var pudin = await db.CrearProductoAsync(categoria.Id, "Pudin", precio: 10m, stock: 10m);
+            var metodoId = await db.MetodoPagoPredeterminadoIdAsync();
             var service = new VentaService(db.UowFactory);
 
             var venta = await service.VentaARealizarAsync(new List<Carrito>
             {
                 new() { IdProducto = pudin.Id, Cantidad = 2m },
                 new() { IdProducto = pudin.Id, Cantidad = 3m }
-            }, MetodoEfectivo);
+            }, metodoId);
 
             Assert.Equal(50m, venta.Total);
             Assert.Single(venta.Detalles);
@@ -57,11 +57,12 @@ namespace FitBite_DesktopApp.Tests
             using var db = new TestDatabase();
             var categoria = await db.CrearCategoriaAsync();
             var pudin = await db.CrearProductoAsync(categoria.Id, "Pudin", precio: 25m, stock: 2m);
+            var metodoId = await db.MetodoPagoPredeterminadoIdAsync();
             var service = new VentaService(db.UowFactory);
 
             await Assert.ThrowsAsync<StockInsuficienteException>(() => service.VentaARealizarAsync(
                 new List<Carrito> { new() { IdProducto = pudin.Id, Cantidad = 3m } },
-                MetodoEfectivo));
+                metodoId));
 
             Assert.Equal(2m, (await db.LeerProductoAsync(pudin.Id))!.StockActual);
             Assert.Empty(await service.ObtenerPorFechaAsync(DateOnly.FromDateTime(DateTime.Now), incluirAnuladas: true));
@@ -73,11 +74,12 @@ namespace FitBite_DesktopApp.Tests
             using var db = new TestDatabase();
             var categoria = await db.CrearCategoriaAsync();
             var pudin = await db.CrearProductoAsync(categoria.Id, "Pudin", precio: 25m, stock: 0m, activo: false);
+            var metodoId = await db.MetodoPagoPredeterminadoIdAsync();
             var service = new VentaService(db.UowFactory);
 
             var ex = await Assert.ThrowsAsync<ReglaNegocioException>(() => service.VentaARealizarAsync(
                 new List<Carrito> { new() { IdProducto = pudin.Id, Cantidad = 1m } },
-                MetodoEfectivo));
+                metodoId));
 
             Assert.Contains("inactivo", ex.Message);
         }
@@ -86,10 +88,11 @@ namespace FitBite_DesktopApp.Tests
         public async Task Venta_CarritoVacio_LanzaReglaDeNegocio()
         {
             using var db = new TestDatabase();
+            var metodoId = await db.MetodoPagoPredeterminadoIdAsync();
             var service = new VentaService(db.UowFactory);
 
             await Assert.ThrowsAsync<ReglaNegocioException>(() =>
-                service.VentaARealizarAsync(new List<Carrito>(), MetodoEfectivo));
+                service.VentaARealizarAsync(new List<Carrito>(), metodoId));
         }
 
         [Fact]
@@ -98,11 +101,28 @@ namespace FitBite_DesktopApp.Tests
             using var db = new TestDatabase();
             var categoria = await db.CrearCategoriaAsync();
             var pudin = await db.CrearProductoAsync(categoria.Id, "Pudin", stock: 5m);
+            var metodoId = await db.MetodoPagoPredeterminadoIdAsync();
             var service = new VentaService(db.UowFactory);
 
             await Assert.ThrowsAsync<ReglaNegocioException>(() => service.VentaARealizarAsync(
                 new List<Carrito> { new() { IdProducto = pudin.Id, Cantidad = 0m } },
-                MetodoEfectivo));
+                metodoId));
+        }
+
+        [Fact]
+        public async Task Venta_MetodoPagoInactivo_LanzaReglaDeNegocio()
+        {
+            using var db = new TestDatabase();
+            var categoria = await db.CrearCategoriaAsync();
+            var pudin = await db.CrearProductoAsync(categoria.Id, "Pudin", stock: 5m);
+            var service = new VentaService(db.UowFactory);
+
+            // El metodo 3 (Transferencia) existe pero lo desactivamos desde el servicio.
+            var metodosService = new MetodoPagoService(db.UowFactory);
+            await metodosService.DesactivarAsync(3);
+            await Assert.ThrowsAsync<ReglaNegocioException>(() => service.VentaARealizarAsync(
+                new List<Carrito> { new() { IdProducto = pudin.Id, Cantidad = 1m } },
+                3));
         }
 
         [Fact]
@@ -111,11 +131,12 @@ namespace FitBite_DesktopApp.Tests
             using var db = new TestDatabase();
             var categoria = await db.CrearCategoriaAsync();
             var pudin = await db.CrearProductoAsync(categoria.Id, "Pudin", precio: 25m, stock: 10m);
+            var metodoId = await db.MetodoPagoPredeterminadoIdAsync();
             var service = new VentaService(db.UowFactory);
 
             var venta = await service.VentaARealizarAsync(
                 new List<Carrito> { new() { IdProducto = pudin.Id, Cantidad = 4m } },
-                MetodoEfectivo);
+                metodoId);
 
             await service.AnularVentaAsync(venta.Id);
 
@@ -134,11 +155,12 @@ namespace FitBite_DesktopApp.Tests
             using var db = new TestDatabase();
             var categoria = await db.CrearCategoriaAsync();
             var pudin = await db.CrearProductoAsync(categoria.Id, "Pudin", precio: 25m, stock: 10m);
+            var metodoId = await db.MetodoPagoPredeterminadoIdAsync();
             var service = new VentaService(db.UowFactory);
 
             var venta = await service.VentaARealizarAsync(
                 new List<Carrito> { new() { IdProducto = pudin.Id, Cantidad = 1m } },
-                MetodoEfectivo);
+                metodoId);
 
             await service.AnularVentaAsync(venta.Id);
 

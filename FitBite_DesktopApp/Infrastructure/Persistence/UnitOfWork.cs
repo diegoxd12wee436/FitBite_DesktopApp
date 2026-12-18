@@ -12,6 +12,9 @@ namespace FitBite_DesktopApp.Infrastructure.Persistence
         private IVentaRepository? _ventas;
         private IFinanzaRepository? _finanzas;
         private IMovimientoInventarioRepository? _movimientos;
+        private IMetodoPagoRepository? _metodosPago;
+        private ICategoriaFinanzaRepository? _categoriasFinanza;
+        private IConfiguracionNegocioRepository? _configuracionNegocio;
 
         public UnitOfWork(FitBiteDBContext db)
         {
@@ -24,6 +27,9 @@ namespace FitBite_DesktopApp.Infrastructure.Persistence
         public IVentaRepository Ventas => _ventas ??= new VentaRepository(_db);
         public IFinanzaRepository Finanzas => _finanzas ??= new FinanzaRepository(_db);
         public IMovimientoInventarioRepository MovimientosInventario => _movimientos ??= new MovimientoInventarioRepository(_db);
+        public IMetodoPagoRepository MetodosPago => _metodosPago ??= new MetodoPagoRepository(_db);
+        public ICategoriaFinanzaRepository CategoriasFinanza => _categoriasFinanza ??= new CategoriaFinanzaRepository(_db);
+        public IConfiguracionNegocioRepository ConfiguracionNegocio => _configuracionNegocio ??= new ConfiguracionNegocioRepository(_db);
 
         public Task<int> SaveChangesAsync(CancellationToken ct = default) => _db.SaveChangesAsync(ct);
 

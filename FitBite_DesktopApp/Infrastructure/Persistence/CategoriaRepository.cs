@@ -20,7 +20,7 @@ namespace FitBite_DesktopApp.Infrastructure.Persistence
             {
                 query = query.Where(c => c.Activo);
             }
-            return query.OrderBy(c => c.NombreCategoria).ToListAsync(ct);
+            return query.OrderBy(c => c.Nombre).ToListAsync(ct);
         }
 
         public Task<Categoria?> ObtenerPorIdAsync(int id, CancellationToken ct = default) =>
@@ -33,9 +33,7 @@ namespace FitBite_DesktopApp.Infrastructure.Persistence
         {
             string normalizado = nombre.Trim().ToLower();
             return _db.Categorias.AnyAsync(
-                c => c.NombreCategoria != null
-                     && c.NombreCategoria.ToLower() == normalizado
-                     && (excluirId == null || c.Id != excluirId),
+                c => c.Nombre.ToLower() == normalizado && (excluirId == null || c.Id != excluirId),
                 ct);
         }
     }

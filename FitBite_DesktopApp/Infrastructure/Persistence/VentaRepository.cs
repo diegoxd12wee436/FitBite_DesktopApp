@@ -22,6 +22,7 @@ namespace FitBite_DesktopApp.Infrastructure.Persistence
         public async Task<List<Venta>> ObtenerPorFechaAsync(DateOnly fecha, bool incluirAnuladas, CancellationToken ct = default)
         {
             var query = _db.Ventas.AsNoTracking()
+                .Include(v => v.MetodoPago)
                 .Include(v => v.Detalles)
                 .Where(v => v.Fecha == fecha);
 

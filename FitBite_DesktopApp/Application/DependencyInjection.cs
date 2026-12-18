@@ -9,8 +9,12 @@ namespace FitBite_DesktopApp.Application
         public static IServiceCollection AddApplication(this IServiceCollection services)
         {
             services.AddTransient<ProductoService>();
+            services.AddTransient<CategoriaService>();
             services.AddTransient<VentaService>();
             services.AddTransient<FinanzaService>();
+            services.AddTransient<CategoriaFinanzaService>();
+            services.AddTransient<MetodoPagoService>();
+            services.AddTransient<ConfiguracionNegocioService>();
             return services;
         }
     }

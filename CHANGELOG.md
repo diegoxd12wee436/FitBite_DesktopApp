@@ -22,3 +22,17 @@ Aquí se explica en español sencillo qué cambió en cada entrega. Todo el trab
 - Relaciones de EF explícitas (sin columnas fantasma `ProductosId`), migración `LimpiezaRelaciones`.
 - Proyecto de pruebas `FitBite_DesktopApp.Tests` (xUnit + SQLite temporal): 13 pruebas de productos y ventas.
 - Paquetes nuevos: `Microsoft.Extensions.Hosting` 10.0.14 (app); `xunit` 2.9.3, `xunit.runner.visualstudio` 3.1.4, `Microsoft.NET.Test.Sdk` 17.14.1 y `coverlet.collector` 6.0.4 (pruebas).
+
+## [Fase 2] Catálogos editables y dinero en centavos
+
+- Nuevas entidades/tablas editables: `MetodoPago` (Efectivo predeterminado, Tarjeta, Transferencia), `CategoriaFinanza` (categorías de gasto e ingreso) y `ConfiguracionNegocio` (una sola fila con nombre, moneda, logo y carpeta de respaldo).
+- Se quitaron los enums fijos: `Venta.MetodoPagoVenta` ahora es `Venta.MetodoPagoId` y `Finanza.CategoriaGasto` ahora es `Finanza.CategoriaFinanzaId`.
+- `Categoria.NombreCategoria` se renombró a `Categoria.Nombre`.
+- Dinero: en el dominio sigue siendo `decimal`; en SQLite se guarda como `long` en centavos con `DineroCentavosConverter` (producto, detalle de venta, venta y finanza). Las cantidades siguen como `double`.
+- Migración `CatalogosYDineroEnCentavos`: crea las tablas nuevas con datos semilla y convierte los datos existentes sin perderlos (dinero x100, enums a llaves foráneas, nombres de categorías).
+- Si la base no tenía categorías, la migración crea la categoría "General".
+- `ResumenFinanzas` y `PeriodoResumen` pasaron de `Domain` a `Application/Models` porque son cálculos, no tablas.
+- Nuevos servicios: `CategoriaService`, `MetodoPagoService` (siempre debe quedar uno activo y predeterminado), `CategoriaFinanzaService` y `ConfiguracionNegocioService`.
+- `VentaService` y `FinanzaService` validan que el método/categoría existan, estén activos y correspondan al tipo.
+- Pruebas: 31 en total (se agregaron catálogos, finanzas y una prueba que simula una base vieja y verifica la conversión de la migración).
+- Paquetes nuevos: ninguno.
