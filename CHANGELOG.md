@@ -100,7 +100,9 @@ Aquí se explica en español sencillo qué cambió en cada entrega. Todo el trab
 - `ArchivoConfiguracionTelegramStore`: guarda la configuración en `%LocalAppData%\Fitbite\telegram.json` (fuera del repositorio, el token no va a git) con `Activo`, `Token` y `ChatsPermitidos`. JSON inválido o ilegible devuelve `null` sin tumbar la app.
 - `BotTelegramHostedService`: `BackgroundService` con long polling (espera 30 s). Relee `telegram.json` en cada ciclo para detectar cambios; sin configuración espera un minuto sin consultar la red; ante errores anota en el log y reintenta a los 10 s. Si cambia el token reinicia el `offset`.
 - `Application/Models`: `ConfiguracionTelegram` y `ActualizacionTelegram` (ya simplificada). Interfaces `ITelegramBotApi` y `IConfiguracionTelegramStore` en `Application/Abstractions`.
-- Pruebas: 81 en total (guardar/leer JSON e inválido, parseo de `getUpdates` y URL, envío `sendMessage`, error de Telegram, lista blanca, bot inactivo, respuesta a comandos, moneda configurada, periodos del resumen, encargos pendientes y comandos desconocidos).
+- Pruebas: 83 en total (guardar/leer JSON e inválido, parseo de `getUpdates` y URL, envío `sendMessage`, error de Telegram, lista blanca, bot inactivo, respuesta a comandos, moneda configurada, periodos del resumen, encargos pendientes, comandos desconocidos, producto nuevo visible sin reiniciar, stock agotado y búsqueda `/buscar`).
+- `/productos` muestra `AGOTADO - no hay stock` cuando `StockActual <= 0`. Nuevo comando `/buscar <texto>` (acepta varias palabras, p. ej. `/buscar pudin de elote`) que lista coincidencias activas con precio y disponibilidad, o avisa que no hay coincidencias.
+- El bot consulta la base en cada comando (sin caché): un producto nuevo, un cambio de stock o una venta se reflejan en el siguiente mensaje sin reiniciar la app. El bot no vende por sí mismo; cuando se agregue un comando de venta usará `VentaService`, que rechaza con `StockInsuficienteException` si no alcanza el stock.
 - Paquetes nuevos: ninguno.
 
 ### Cómo activar el bot

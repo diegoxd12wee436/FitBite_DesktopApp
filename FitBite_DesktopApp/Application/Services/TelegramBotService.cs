@@ -69,7 +69,7 @@ namespace FitBite_DesktopApp.Application.Services
             if (!texto.StartsWith('/'))
                 return "Soy el bot de FitBite. Escribe /ayuda para ver los comandos disponibles.";
 
-            string[] partes = texto.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            string[] partes = texto.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
             string comando = partes[0].ToLowerInvariant();
 
             // Permite "/resumen@MiBot" cuando el bot esta en grupos.
@@ -77,12 +77,13 @@ namespace FitBite_DesktopApp.Application.Services
             if (arroba >= 0)
                 comando = comando[..arroba];
 
-            string argumento = partes.Length > 1 ? partes[1].ToLowerInvariant() : string.Empty;
+            string argumento = partes.Length > 1 ? partes[1].Trim() : string.Empty;
 
             return comando switch
             {
                 "/start" or "/ayuda" => Ayuda(),
                 "/productos" => await ListarProductosAsync(ct),
+                "/buscar" => await BuscarProductosAsync(argumento, ct),
                 "/stockbajo" => await ListarStockBajoAsync(ct),
                 "/resumen" => await ResumenAsync(argumento, ct),
                 "/encargos" => await ListarEncargosPendientesAsync(ct),
@@ -94,6 +95,7 @@ namespace FitBite_DesktopApp.Application.Services
             "Hola, soy el bot de FitBite.\n" +
             "Comandos disponibles:\n" +
             "/productos - Productos activos con precio y stock\n" +
+            "/buscar nombre - Dice si un producto hay stock (ej. /buscar muffin)\n" +
             "/stockbajo - Productos con stock bajo\n" +
             "/resumen [dia|semana|mes|anio] - Resumen de finanzas (por defecto dia)\n" +
             "/encargos - Encargos pendientes\n" +
@@ -101,6 +103,8 @@ namespace FitBite_DesktopApp.Application.Services
 
         private async Task<string> ListarProductosAsync(CancellationToken ct)
         {
+            // Se consulta la base en vivo en cada comando: los productos nuevos
+            // o con stock recien cambiado aparecen sin reiniciar el bot.
             var productos = await _productos.ObtenerActivosAsync(ct);
             if (productos.Count == 0)
                 return "No hay productos activos.";
@@ -109,7 +113,37 @@ namespace FitBite_DesktopApp.Application.Services
             var sb = new StringBuilder("Productos activos:\n");
             foreach (var producto in productos)
             {
-                sb.AppendLine($"- {producto.Nombre}: {Dinero(producto.PrecioVenta, moneda)} (stock {Cantidad(producto.StockActual)})");
+                string disponibilidad = producto.StockActual <= 0
+                    ? "AGOTADO - no hay stock"
+                    : $"stock {Cantidad(producto.StockActual)}";
+                sb.AppendLine($"- {producto.Nombre}: {Dinero(producto.PrecioVenta, moneda)} ({disponibilidad})");
+            }
+
+            return Recortar(sb.ToString().TrimEnd());
+        }
+
+        // Busca productos activos por nombre y dice si hay stock o esta agotado.
+        private async Task<string> BuscarProductosAsync(string termino, CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(termino))
+                return "Uso: /buscar nombre (ejemplo: /buscar muffin)";
+
+            var productos = await _productos.ObtenerActivosAsync(ct);
+            var coincidencias = productos
+                .Where(p => p.Nombre?.Contains(termino, StringComparison.OrdinalIgnoreCase) == true)
+                .ToList();
+
+            if (coincidencias.Count == 0)
+                return $"No encontre productos activos que coincidan con \"{termino}\".";
+
+            string moneda = await ObtenerMonedaAsync(ct);
+            var sb = new StringBuilder();
+            foreach (var producto in coincidencias)
+            {
+                string disponibilidad = producto.StockActual <= 0
+                    ? "AGOTADO - no hay stock"
+                    : $"disponible: {Cantidad(producto.StockActual)} en stock";
+                sb.AppendLine($"- {producto.Nombre}: {Dinero(producto.PrecioVenta, moneda)} - {disponibilidad}");
             }
 
             return Recortar(sb.ToString().TrimEnd());
@@ -132,7 +166,7 @@ namespace FitBite_DesktopApp.Application.Services
 
         private async Task<string> ResumenAsync(string argumento, CancellationToken ct)
         {
-            PeriodoResumen periodo = argumento switch
+            PeriodoResumen periodo = argumento.ToLowerInvariant() switch
             {
                 "" or "dia" or "diario" => PeriodoResumen.Diario,
                 "semana" or "semanal" => PeriodoResumen.Semanal,

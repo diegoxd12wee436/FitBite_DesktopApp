@@ -307,6 +307,52 @@ namespace FitBite_DesktopApp.Tests
         }
 
         [Fact]
+        public async Task Bot_ProductoNuevoYStockActualizadoSeVenSinReiniciar()
+        {
+            using var db = new TestDatabase();
+            var bot = CrearBot(db, new FakeTelegramApi());
+
+            // El bot ya existe antes de que se cree el producto y aun asi lo ve.
+            Assert.Contains("No hay productos activos", await bot.ConstruirRespuestaAsync("/productos"));
+
+            var categoria = await db.CrearCategoriaAsync();
+            var muffin = await db.CrearProductoAsync(categoria.Id, "Muffin de arandano", precio: 18m, stock: 6m);
+
+            string productos = await bot.ConstruirRespuestaAsync("/productos");
+            Assert.Contains("Muffin de arandano", productos);
+            Assert.Contains("stock 6", productos);
+
+            string buscar = await bot.ConstruirRespuestaAsync("/buscar muffin");
+            Assert.Contains("disponible: 6 en stock", buscar);
+
+            // Si se acaba el stock, el siguiente comando ya dice que no hay.
+            await new InventarioService(db.UowFactory).AjustarStockAsync(muffin.Id, 0m, "Se agoto");
+
+            string buscarAgotado = await bot.ConstruirRespuestaAsync("/buscar muffin");
+            Assert.Contains("AGOTADO - no hay stock", buscarAgotado);
+
+            string productosAgotado = await bot.ConstruirRespuestaAsync("/productos");
+            Assert.Contains("AGOTADO - no hay stock", productosAgotado);
+        }
+
+        [Fact]
+        public async Task Bot_Buscar_AceptaVariasPalabrasYReportaSinCoincidencias()
+        {
+            using var db = new TestDatabase();
+            var categoria = await db.CrearCategoriaAsync();
+            await db.CrearProductoAsync(categoria.Id, "Pudin de elote", precio: 25m, stock: 3m);
+            await db.CrearProductoAsync(categoria.Id, "Muffin inactivo", precio: 15m, stock: 5m, activo: false);
+            var bot = CrearBot(db, new FakeTelegramApi());
+
+            string encontrado = await bot.ConstruirRespuestaAsync("/buscar pudin de elote");
+            Assert.Contains("Pudin de elote", encontrado);
+            Assert.Contains("disponible: 3 en stock", encontrado);
+
+            Assert.Contains("No encontre", await bot.ConstruirRespuestaAsync("/buscar muffin"));
+            Assert.Contains("Uso: /buscar", await bot.ConstruirRespuestaAsync("/buscar"));
+        }
+
+        [Fact]
         public async Task Bot_ComandoDesconocidoOTextoSinComando_DaPista()
         {
             using var db = new TestDatabase();
