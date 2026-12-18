@@ -1,4 +1,5 @@
 using FitBite_DesktopApp.Application.Abstractions;
+using FitBite_DesktopApp.Infrastructure.Bot;
 using FitBite_DesktopApp.Infrastructure.Logging;
 using FitBite_DesktopApp.Infrastructure.Persistence;
 using FitBite_DesktopApp.Infrastructure.Respaldos;
@@ -10,18 +11,28 @@ namespace FitBite_DesktopApp.Infrastructure
 {
     public static class DependencyInjection
     {
-        // Registra la base de datos, el UnitOfWork, respaldos y el respaldo automatico.
+        // Registra la base de datos, el UnitOfWork, respaldos, respaldo automatico y el bot.
         // Se puede pasar otra ruta (util en pruebas).
         public static IServiceCollection AddInfrastructure(this IServiceCollection services, string? rutaBaseDatos = null)
         {
             string ruta = rutaBaseDatos ?? RutaBaseDatos.RutaPorDefecto();
 
+            services.AddLogging();
             services.AddDbContextFactory<FitBiteDBContext>(options =>
                 options.UseSqlite(RutaBaseDatos.CadenaConexion(ruta)));
 
             services.AddTransient<IUnitOfWorkFactory, UnitOfWorkFactory>();
             services.AddSingleton<IAlmacenRespaldos>(new AlmacenRespaldosSqlite(ruta));
             services.AddHostedService<RespaldoAutomaticoHostedService>();
+
+            // Bot de Telegram (backend). El token se lee de %LocalAppData%\Fitbite\telegram.json.
+            services.AddSingleton<ITelegramBotApi, TelegramBotApi>();
+            services.AddSingleton<IConfiguracionTelegramStore>(sp =>
+                new ArchivoConfiguracionTelegramStore(
+                    ArchivoConfiguracionTelegramStore.RutaPorDefecto(),
+                    sp.GetRequiredService<ILogger<ArchivoConfiguracionTelegramStore>>()));
+            services.AddHostedService<BotTelegramHostedService>();
+
             return services;
         }
 

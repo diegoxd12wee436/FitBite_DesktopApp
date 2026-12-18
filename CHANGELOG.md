@@ -91,3 +91,28 @@ Aquí se explica en español sencillo qué cambió en cada entrega. Todo el trab
 - Migración `AgregarEncargos` (precio en centavos, índices por estado y fecha de entrega).
 - Pruebas: 69 en total (alta/edición/cancelación, entrega con ingreso en finanzas, encargo sin cobro, categoría inactiva, filtros por estado y stock intacto).
 - Paquetes nuevos: ninguno.
+
+## [Fase 8] Bot de Telegram (backend)
+
+- `TelegramBotService` atiende comandos por chat autorizado: `/ayuda` (y `/start`), `/productos` (activos con precio y stock), `/stockbajo`, `/resumen [dia|semana|mes|anio]`, `/encargos` (pendientes) y `/ayuda`. Usa los servicios existentes del negocio y la moneda de `ConfiguracionNegocio`.
+- Lista blanca: solo responde a los `ChatsPermitidos`; ignora cualquier otro chat (solo lo anota en el log). Si `Activo` es falso o no hay token/lista, el bot no hace nada.
+- `TelegramBotApi`: cliente HTTP mínimo a la API de Telegram (long polling con `getUpdates` y envío con `sendMessage`) usando `HttpClient` y `System.Text.Json`, sin paquetes externos. Recorta mensajes a 4096 caracteres y lanza `TelegramApiException` con la descripción cuando Telegram responde error.
+- `ArchivoConfiguracionTelegramStore`: guarda la configuración en `%LocalAppData%\Fitbite\telegram.json` (fuera del repositorio, el token no va a git) con `Activo`, `Token` y `ChatsPermitidos`. JSON inválido o ilegible devuelve `null` sin tumbar la app.
+- `BotTelegramHostedService`: `BackgroundService` con long polling (espera 30 s). Relee `telegram.json` en cada ciclo para detectar cambios; sin configuración espera un minuto sin consultar la red; ante errores anota en el log y reintenta a los 10 s. Si cambia el token reinicia el `offset`.
+- `Application/Models`: `ConfiguracionTelegram` y `ActualizacionTelegram` (ya simplificada). Interfaces `ITelegramBotApi` y `IConfiguracionTelegramStore` en `Application/Abstractions`.
+- Pruebas: 81 en total (guardar/leer JSON e inválido, parseo de `getUpdates` y URL, envío `sendMessage`, error de Telegram, lista blanca, bot inactivo, respuesta a comandos, moneda configurada, periodos del resumen, encargos pendientes y comandos desconocidos).
+- Paquetes nuevos: ninguno.
+
+### Cómo activar el bot
+
+Crear `%LocalAppData%\Fitbite\telegram.json`:
+
+```json
+{
+  "Activo": true,
+  "Token": "123456:ABC-DEF...",
+  "ChatsPermitidos": [123456789]
+}
+```
+
+El `Token` se obtiene con @BotFather y el chat id se puede ver en los logs al escribirle al bot (o usar un bot de IDs); sin `ChatsPermitidos` el bot no responde. Al reiniciar la app el bot empieza a escuchar automáticamente.

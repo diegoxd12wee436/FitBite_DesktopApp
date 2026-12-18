@@ -18,6 +18,7 @@ namespace FitBite_DesktopApp.Application
             services.AddTransient<AsistenciaService>();
             services.AddTransient<PagoEmpleadoService>();
             services.AddTransient<EncargoService>();
+            services.AddTransient<TelegramBotService>();
             services.AddTransient<CategoriaFinanzaService>();
             services.AddTransient<MetodoPagoService>();
             services.AddTransient<ConfiguracionNegocioService>();
