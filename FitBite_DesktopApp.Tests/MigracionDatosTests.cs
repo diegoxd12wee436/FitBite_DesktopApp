@@ -62,6 +62,7 @@ INSERT INTO Finanzas (Id, Fecha, Tipo, Monto, Descripcion, CategoriaGasto)
                 var venta = await uow.Ventas.ObtenerPorIdConDetallesAsync(1);
                 Assert.NotNull(venta);
                 Assert.Equal(51.00m, venta!.Total);
+                Assert.Equal(new DateOnly(2026, 12, 1), DateOnly.FromDateTime(venta.FechaHora));
                 Assert.Equal("Tarjeta", (await uow.MetodosPago.ObtenerPorIdAsync(venta.MetodoPagoId))!.Nombre);
                 Assert.Equal(25.50m, venta.Detalles[0].PrecioUnitario);
                 Assert.Equal(51.00m, venta.Detalles[0].SubTotal);

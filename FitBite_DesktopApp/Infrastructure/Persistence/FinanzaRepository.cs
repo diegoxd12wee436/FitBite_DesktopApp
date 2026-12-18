@@ -22,5 +22,13 @@ namespace FitBite_DesktopApp.Infrastructure.Persistence
                 .OrderByDescending(f => f.Fecha)
                 .ThenByDescending(f => f.Id)
                 .ToListAsync(ct);
+
+        public Task<List<Finanza>> ObtenerEnRangoAsync(DateOnly desde, DateOnly hasta, CancellationToken ct = default) =>
+            _db.Finanzas.AsNoTracking()
+                .Include(f => f.CategoriaFinanza)
+                .Where(f => f.Fecha >= desde && f.Fecha <= hasta)
+                .OrderByDescending(f => f.Fecha)
+                .ThenByDescending(f => f.Id)
+                .ToListAsync(ct);
     }
 }

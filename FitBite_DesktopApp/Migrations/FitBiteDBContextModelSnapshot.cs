@@ -353,6 +353,9 @@ namespace FitBite_DesktopApp.Migrations
                     b.Property<DateOnly>("Fecha")
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTime>("FechaHora")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("MetodoPagoId")
                         .HasColumnType("INTEGER");
 

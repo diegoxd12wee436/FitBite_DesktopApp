@@ -33,5 +33,19 @@ namespace FitBite_DesktopApp.Infrastructure.Persistence
 
             return await query.OrderByDescending(v => v.Id).ToListAsync(ct);
         }
+
+        // Rango inclusivo de fechas para reportes por periodo.
+        public async Task<List<Venta>> ObtenerEnRangoAsync(DateOnly desde, DateOnly hasta, bool incluirAnuladas, CancellationToken ct = default)
+        {
+            var query = _db.Ventas.AsNoTracking()
+                .Where(v => v.Fecha >= desde && v.Fecha <= hasta);
+
+            if (!incluirAnuladas)
+            {
+                query = query.Where(v => !v.Anulada);
+            }
+
+            return await query.OrderBy(v => v.Fecha).ThenBy(v => v.FechaHora).ToListAsync(ct);
+        }
     }
 }

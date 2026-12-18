@@ -41,11 +41,41 @@ namespace FitBite_DesktopApp.Application.Services
             await uow.SaveChangesAsync(ct);
         }
 
-        public async Task<List<Finanza>> VerMovimientosFinanzasAsync(PeriodoResumen periodo, CancellationToken ct = default)
+        // Movimientos manuales (gastos e ingresos extra) dentro del periodo.
+        public async Task<List<Finanza>> VerMovimientosFinanzasAsync(
+            PeriodoResumen periodo,
+            DateOnly? fechaReferencia = null,
+            CancellationToken ct = default)
         {
+            var (desde, hasta) = Periodos.ObtenerRango(periodo, fechaReferencia);
+
             using var uow = _uowFactory.Create();
-            // TODO (siguiente paso de finanzas): filtrar por el rango de fechas del periodo.
-            return await uow.Finanzas.ObtenerTodosAsync(ct);
+            return await uow.Finanzas.ObtenerEnRangoAsync(desde, hasta, ct);
+        }
+
+        // Resumen calculado: ventas no anuladas + ingresos extra - gastos.
+        // Las ventas salen de la tabla Ventas y los demas movimientos de Finanzas,
+        // asi no se duplica ningun ingreso.
+        public async Task<ResumenFinanzas> ObtenerResumenAsync(
+            PeriodoResumen periodo,
+            DateOnly? fechaReferencia = null,
+            CancellationToken ct = default)
+        {
+            var (desde, hasta) = Periodos.ObtenerRango(periodo, fechaReferencia);
+
+            using var uow = _uowFactory.Create();
+            var ventas = await uow.Ventas.ObtenerEnRangoAsync(desde, hasta, incluirAnuladas: false, ct);
+            var movimientos = await uow.Finanzas.ObtenerEnRangoAsync(desde, hasta, ct);
+
+            return new ResumenFinanzas
+            {
+                Periodo = periodo,
+                Desde = desde,
+                Hasta = hasta,
+                TotalVentas = ventas.Sum(v => v.Total),
+                TotalIngresosExtra = movimientos.Where(m => m.Tipo == TipoMovimiento.Ingreso).Sum(m => m.Monto),
+                TotalGastos = movimientos.Where(m => m.Tipo == TipoMovimiento.Gasto).Sum(m => m.Monto)
+            };
         }
     }
 }

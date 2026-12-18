@@ -36,3 +36,14 @@ Aquí se explica en español sencillo qué cambió en cada entrega. Todo el trab
 - `VentaService` y `FinanzaService` validan que el método/categoría existan, estén activos y correspondan al tipo.
 - Pruebas: 31 en total (se agregaron catálogos, finanzas y una prueba que simula una base vieja y verifica la conversión de la migración).
 - Paquetes nuevos: ninguno.
+
+## [Fase 3] Reportes de finanzas por periodo
+
+- `FinanzaService` ya filtra de verdad por periodo: diario, semanal (lunes a domingo), mensual y anual. Si no se indica fecha de referencia se usa hoy.
+- Nuevo `ObtenerResumenAsync(periodo, fechaReferencia?)` que devuelve `ResumenFinanzas` con total de ventas no anuladas, ingresos extra, gastos, ingresos totales y balance. Las ventas se leen de `Ventas` y los demás movimientos de `Finanzas`, sin duplicar nada.
+- `VerMovimientosFinanzasAsync` ahora devuelve solo los movimientos dentro del rango del periodo.
+- `Periodos` (en `Application/Models`) calcula el rango de fechas de cada periodo.
+- `Venta` ahora guarda también `FechaHora` (fecha y hora exacta) para ordenar las ventas del día; `Fecha` sigue siendo `DateOnly` para consultas y reportes.
+- Migración `AgregarFechaHoraVenta`: agrega la columna y a las ventas viejas les pone su fecha a medianoche.
+- Pruebas: 35 en total (rangos de periodos, resumen diario/semanal/mensual/anual, exclusión de ventas anuladas y venta real con anulación).
+- Paquetes nuevos: ninguno.

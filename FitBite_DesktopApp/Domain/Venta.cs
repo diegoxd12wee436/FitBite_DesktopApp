@@ -3,7 +3,12 @@
     public class Venta
     {
         public int Id { get; set; }
+
+        // Fecha sin hora para consultas por dia y reportes;
+        // FechaHora guarda el momento exacto para ordenar las ventas del dia.
         public DateOnly Fecha { get; set; } = DateOnly.FromDateTime(DateTime.Now);
+        public DateTime FechaHora { get; set; } = DateTime.Now;
+
         public decimal Total { get; set; }
 
         // Metodo de pago editable (tabla MetodosPago), no un enum fijo.

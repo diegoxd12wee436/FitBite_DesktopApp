@@ -39,9 +39,11 @@ namespace FitBite_DesktopApp.Application.Services
             if (!metodoPago.Activo)
                 throw new ReglaNegocioException($"El metodo de pago '{metodoPago.Nombre}' esta inactivo.");
 
+            var ahora = DateTime.Now;
             var venta = new Venta
             {
-                Fecha = DateOnly.FromDateTime(DateTime.Now),
+                Fecha = DateOnly.FromDateTime(ahora),
+                FechaHora = ahora,
                 MetodoPagoId = metodoPago.Id
             };
 
