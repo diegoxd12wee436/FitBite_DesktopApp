@@ -1,40 +1,41 @@
-﻿using FitBite_DesktopApp.Domain;
-using FitBite_DesktopApp.Infrastructure;
+﻿using FitBite_DesktopApp.Application.Abstractions;
+using FitBite_DesktopApp.Application.Exceptions;
+using FitBite_DesktopApp.Domain;
 
 namespace FitBite_DesktopApp.Application.Services
 {
     public class FinanzaService
     {
-        public void AgregarMovimientoFinanza(Finanza movimiento)
-        {
-            // validaciones
-            if (movimiento.Monto <= 0)
-            {
-                throw new ArgumentException("El monto no puede ser 0");
-            }
-            if (movimiento.Tipo == TipoMovimiento.Gasto && movimiento.CategoriaGasto == null)
-            {
-                throw new ArgumentException("Si es un gasto debe tener una categoria");
-            }
-            if (movimiento.Tipo == TipoMovimiento.Ingreso && movimiento.CategoriaGasto != null)
-            {
-                throw new ArgumentException("Si es un ingreso no debe tener una categoria");
-            }
+        private readonly IUnitOfWorkFactory _uowFactory;
 
-            using (var db = new FitBiteDBContext())
-            {
-                db.Finanzas.Add(movimiento);
-                db.SaveChanges();
-            }
+        public FinanzaService(IUnitOfWorkFactory uowFactory)
+        {
+            _uowFactory = uowFactory;
         }
 
-        public List<Finanza> VerMovimientosFinanzas(PeriodoResumen periodo)
+        // Registra un gasto o un ingreso extra hecho a mano.
+        // Las ventas NO se registran aqui: se calculan desde la tabla Ventas.
+        public async Task AgregarMovimientoFinanzaAsync(Finanza movimiento, CancellationToken ct = default)
         {
-            using (var db = new FitBiteDBContext())
-            {
-                // TODO (Fase 3): filtrar por el rango de fechas segun el periodo.
-                return db.Finanzas.ToList();
-            }
+            if (movimiento == null)
+                throw new ReglaNegocioException("El movimiento no puede estar vacio.");
+            if (movimiento.Monto <= 0)
+                throw new ReglaNegocioException("El monto debe ser mayor a cero.");
+            if (movimiento.Tipo == TipoMovimiento.Gasto && movimiento.CategoriaGasto == null)
+                throw new ReglaNegocioException("Si es un gasto debes elegir una categoria.");
+            if (movimiento.Tipo == TipoMovimiento.Ingreso && movimiento.CategoriaGasto != null)
+                throw new ReglaNegocioException("Si es un ingreso extra no debe llevar categoria de gasto.");
+
+            using var uow = _uowFactory.Create();
+            await uow.Finanzas.AgregarAsync(movimiento, ct);
+            await uow.SaveChangesAsync(ct);
+        }
+
+        public async Task<List<Finanza>> VerMovimientosFinanzasAsync(PeriodoResumen periodo, CancellationToken ct = default)
+        {
+            using var uow = _uowFactory.Create();
+            // TODO (siguiente paso de finanzas): filtrar por el rango de fechas del periodo.
+            return await uow.Finanzas.ObtenerTodosAsync(ct);
         }
     }
 }

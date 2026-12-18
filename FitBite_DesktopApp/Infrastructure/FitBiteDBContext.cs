@@ -1,26 +1,50 @@
 ﻿using FitBite_DesktopApp.Domain;
 using Microsoft.EntityFrameworkCore;
-using System.IO;
 
 namespace FitBite_DesktopApp.Infrastructure
 {
     public class FitBiteDBContext : DbContext
     {
-        // Ruta de la base de datos: %LocalAppData%\Fitbite\fitbite.db
-        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        {
-            string dir = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            string appPath = Path.Combine(dir, "Fitbite");
-            Directory.CreateDirectory(appPath);
-            string dbPath = Path.Combine(appPath, "fitbite.db");
+        public FitBiteDBContext(DbContextOptions<FitBiteDBContext> options) : base(options) { }
 
-            optionsBuilder.UseSqlite($"Data Source={dbPath}");
-        }
-
-        // Por ahora las cantidades y el dinero se guardan como double (se corrige en la Fase 2).
+        // Por ahora todas las cantidades y el dinero se guardan como double.
+        // En la Fase 2 el dinero pasa a centavos (long) y las cantidades siguen como double.
         protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
         {
             configurationBuilder.Properties<decimal>().HaveConversion<double>();
+        }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            // Relaciones explicitas para que no aparezcan columnas "fantasma" (ej: ProductosId).
+            modelBuilder.Entity<Producto>(e =>
+            {
+                e.HasOne(p => p.Categoria)
+                    .WithMany(c => c.Productos)
+                    .HasForeignKey(p => p.CategoriaId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<DetalleVenta>(e =>
+            {
+                e.HasOne(d => d.Venta)
+                    .WithMany(v => v.Detalles)
+                    .HasForeignKey(d => d.VentaId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                e.HasOne(d => d.Producto)
+                    .WithMany()
+                    .HasForeignKey(d => d.ProductoId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<MovimientoInventario>(e =>
+            {
+                e.HasOne(m => m.Producto)
+                    .WithMany()
+                    .HasForeignKey(m => m.ProductoId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
         }
 
         // Tablas de la base de datos

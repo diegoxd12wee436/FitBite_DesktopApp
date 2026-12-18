@@ -34,7 +34,7 @@ namespace FitBite_DesktopApp.Migrations
                     b.ToTable("Categorias");
                 });
 
-            modelBuilder.Entity("FitBite_DesktopApp.Domain.DetallesVenta", b =>
+            modelBuilder.Entity("FitBite_DesktopApp.Domain.DetalleVenta", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -49,9 +49,6 @@ namespace FitBite_DesktopApp.Migrations
                     b.Property<int>("ProductoId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int?>("ProductosId")
-                        .HasColumnType("INTEGER");
-
                     b.Property<double>("SubTotal")
                         .HasColumnType("REAL");
 
@@ -60,14 +57,14 @@ namespace FitBite_DesktopApp.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ProductosId");
+                    b.HasIndex("ProductoId");
 
                     b.HasIndex("VentaId");
 
                     b.ToTable("DetallesVentas");
                 });
 
-            modelBuilder.Entity("FitBite_DesktopApp.Domain.Finanzas", b =>
+            modelBuilder.Entity("FitBite_DesktopApp.Domain.Finanza", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -111,20 +108,17 @@ namespace FitBite_DesktopApp.Migrations
                     b.Property<int>("ProductoId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int?>("ProductosId")
-                        .HasColumnType("INTEGER");
-
                     b.Property<int>("Tipo")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ProductosId");
+                    b.HasIndex("ProductoId");
 
                     b.ToTable("MovimientosInventario");
                 });
 
-            modelBuilder.Entity("FitBite_DesktopApp.Domain.Productos", b =>
+            modelBuilder.Entity("FitBite_DesktopApp.Domain.Producto", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -184,46 +178,55 @@ namespace FitBite_DesktopApp.Migrations
                     b.ToTable("Ventas");
                 });
 
-            modelBuilder.Entity("FitBite_DesktopApp.Domain.DetallesVenta", b =>
+            modelBuilder.Entity("FitBite_DesktopApp.Domain.DetalleVenta", b =>
                 {
-                    b.HasOne("FitBite_DesktopApp.Domain.Productos", "Productos")
+                    b.HasOne("FitBite_DesktopApp.Domain.Producto", "Producto")
                         .WithMany()
-                        .HasForeignKey("ProductosId");
+                        .HasForeignKey("ProductoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.HasOne("FitBite_DesktopApp.Domain.Venta", "Venta")
-                        .WithMany("detalleVenta")
+                        .WithMany("Detalles")
                         .HasForeignKey("VentaId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Productos");
+                    b.Navigation("Producto");
 
                     b.Navigation("Venta");
                 });
 
             modelBuilder.Entity("FitBite_DesktopApp.Domain.MovimientoInventario", b =>
                 {
-                    b.HasOne("FitBite_DesktopApp.Domain.Productos", "Productos")
+                    b.HasOne("FitBite_DesktopApp.Domain.Producto", "Producto")
                         .WithMany()
-                        .HasForeignKey("ProductosId");
+                        .HasForeignKey("ProductoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
-                    b.Navigation("Productos");
+                    b.Navigation("Producto");
                 });
 
-            modelBuilder.Entity("FitBite_DesktopApp.Domain.Productos", b =>
+            modelBuilder.Entity("FitBite_DesktopApp.Domain.Producto", b =>
                 {
                     b.HasOne("FitBite_DesktopApp.Domain.Categoria", "Categoria")
-                        .WithMany()
+                        .WithMany("Productos")
                         .HasForeignKey("CategoriaId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Categoria");
                 });
 
+            modelBuilder.Entity("FitBite_DesktopApp.Domain.Categoria", b =>
+                {
+                    b.Navigation("Productos");
+                });
+
             modelBuilder.Entity("FitBite_DesktopApp.Domain.Venta", b =>
                 {
-                    b.Navigation("detalleVenta");
+                    b.Navigation("Detalles");
                 });
 #pragma warning restore 612, 618
         }

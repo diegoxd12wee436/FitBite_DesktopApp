@@ -1,0 +1,17 @@
+using FitBite_DesktopApp.Application.Services;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace FitBite_DesktopApp.Application
+{
+    public static class DependencyInjection
+    {
+        // Los servicios no guardan estado: cada metodo crea su propio UnitOfWork.
+        public static IServiceCollection AddApplication(this IServiceCollection services)
+        {
+            services.AddTransient<ProductoService>();
+            services.AddTransient<VentaService>();
+            services.AddTransient<FinanzaService>();
+            return services;
+        }
+    }
+}
