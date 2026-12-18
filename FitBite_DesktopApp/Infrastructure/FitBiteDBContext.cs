@@ -6,43 +6,29 @@ namespace FitBite_DesktopApp.Infrastructure
 {
     public class FitBiteDBContext : DbContext
     {
-        //variables globales
-       
-
-        //conntructor de configuraciones
+        // Ruta de la base de datos: %LocalAppData%\Fitbite\fitbite.db
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-
             string dir = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-
             string appPath = Path.Combine(dir, "Fitbite");
-
             Directory.CreateDirectory(appPath);
-
             string dbPath = Path.Combine(appPath, "fitbite.db");
 
-            
             optionsBuilder.UseSqlite($"Data Source={dbPath}");
-            
-        
         }
 
-        //ahora la configracion para que los decimal sean dobles
+        // Por ahora las cantidades y el dinero se guardan como double (se corrige en la Fase 2).
         protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
         {
             configurationBuilder.Properties<decimal>().HaveConversion<double>();
         }
 
-            
-        //TABLAS QUE LLEVARA LA BASE DE DATOS
-        public DbSet<Productos> Productos { get; set; }
+        // Tablas de la base de datos
+        public DbSet<Producto> Productos { get; set; }
         public DbSet<Categoria> Categorias { get; set; }
-        public DbSet<DetallesVenta> DetallesVentas { get; set; }
+        public DbSet<DetalleVenta> DetallesVentas { get; set; }
         public DbSet<Venta> Ventas { get; set; }
         public DbSet<MovimientoInventario> MovimientosInventario { get; set; }
-        public DbSet<Finanzas> Finanzas { get; set; }
-
-
-        
+        public DbSet<Finanza> Finanzas { get; set; }
     }
 }

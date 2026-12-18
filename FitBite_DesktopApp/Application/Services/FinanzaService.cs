@@ -1,18 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Security.Cryptography.X509Certificates;
-using System.Text;
-using FitBite_DesktopApp.Domain;
+﻿using FitBite_DesktopApp.Domain;
 using FitBite_DesktopApp.Infrastructure;
 
 namespace FitBite_DesktopApp.Application.Services
 {
     public class FinanzaService
     {
-
-        public void AgregarMovimienoFinanza(Finanzas movimiento)
+        public void AgregarMovimientoFinanza(Finanza movimiento)
         {
-            //validaciones
+            // validaciones
             if (movimiento.Monto <= 0)
             {
                 throw new ArgumentException("El monto no puede ser 0");
@@ -33,28 +28,13 @@ namespace FitBite_DesktopApp.Application.Services
             }
         }
 
-
-
-        public List<Finanzas> VerMovimientosFinazas(PeriodoResumen periodo)
+        public List<Finanza> VerMovimientosFinanzas(PeriodoResumen periodo)
         {
-            var movimientos = new List<Finanzas>();
             using (var db = new FitBiteDBContext())
             {
-                
-
-
-
-
-                movimientos = db.Finanzas.ToList();
+                // TODO (Fase 3): filtrar por el rango de fechas segun el periodo.
+                return db.Finanzas.ToList();
             }
-            return movimientos;
         }
-
-
-  
-
-
-
-        
     }
 }

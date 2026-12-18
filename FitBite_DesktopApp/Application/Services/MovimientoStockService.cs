@@ -1,21 +1,14 @@
 ﻿using FitBite_DesktopApp.Domain;
 using FitBite_DesktopApp.Infrastructure;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Timers;
 
 namespace FitBite_DesktopApp.Application.Services
 {
     public class MovimientoStockService
     {
-
-
-
-        public static void RegistrarMovimientoStock(FitBiteDBContext db,string motivoMensaje , decimal cantidad, int productoId, TiposMovimientoInventario type)
+        // Agrega el movimiento al contexto SIN guardar: lo guarda el servicio que lo llama
+        // para que stock + movimiento queden en una sola transaccion.
+        public static void RegistrarMovimientoStock(FitBiteDBContext db, string motivoMensaje, decimal cantidad, int productoId, TipoMovimientoInventario type)
         {
-
-
             var movimientoStock = new MovimientoInventario()
             {
                 Tipo = type,
@@ -24,12 +17,7 @@ namespace FitBite_DesktopApp.Application.Services
                 ProductoId = productoId
             };
 
-            //ahora los intancio para que se guarden en la base de datos
             db.MovimientosInventario.Add(movimientoStock);
-            //No los guardo porque los guardara otro servicio que llame a este metodo
-
-
-
         }
     }
 }
