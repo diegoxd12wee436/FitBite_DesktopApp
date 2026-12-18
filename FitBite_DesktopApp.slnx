@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="FitBite_DesktopApp.Tests/FitBite_DesktopApp.Tests.csproj" />
   <Project Path="FitBite_DesktopApp/FitBite_DesktopApp.csproj" />
 </Solution>

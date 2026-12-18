@@ -1,22 +1,18 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace FitBite_DesktopApp.Domain
+﻿namespace FitBite_DesktopApp.Domain
 {
-    public class DetallesVenta
+    // Linea de una venta: que producto se vendio, cuanto y a que precio.
+    public class DetalleVenta
     {
         public int Id { get; set; }
         public decimal PrecioUnitario { get; set; }
         public decimal Cantidad { get; set; }
         public decimal SubTotal { get; set; }
 
-        //la relacion de quien es osea a que venta pertece
-
+        // la venta a la que pertenece este detalle
         public int VentaId { get; set; }
         public Venta? Venta { get; set; }
 
         public int ProductoId { get; set; }
-        public Productos? Productos { get; set; }
+        public Producto? Producto { get; set; }
     }
 }

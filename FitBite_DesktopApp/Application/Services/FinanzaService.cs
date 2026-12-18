@@ -1,60 +1,81 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Security.Cryptography.X509Certificates;
-using System.Text;
+﻿using FitBite_DesktopApp.Application.Abstractions;
+using FitBite_DesktopApp.Application.Exceptions;
+using FitBite_DesktopApp.Application.Models;
 using FitBite_DesktopApp.Domain;
-using FitBite_DesktopApp.Infrastructure;
 
 namespace FitBite_DesktopApp.Application.Services
 {
     public class FinanzaService
     {
+        private readonly IUnitOfWorkFactory _uowFactory;
 
-        public void AgregarMovimienoFinanza(Finanzas movimiento)
+        public FinanzaService(IUnitOfWorkFactory uowFactory)
         {
-            //validaciones
+            _uowFactory = uowFactory;
+        }
+
+        // Registra un gasto o un ingreso extra hecho a mano.
+        // Las ventas NO se registran aqui: se calculan desde la tabla Ventas para no duplicar.
+        public async Task AgregarMovimientoFinanzaAsync(Finanza movimiento, CancellationToken ct = default)
+        {
+            if (movimiento == null)
+                throw new ReglaNegocioException("El movimiento no puede estar vacio.");
             if (movimiento.Monto <= 0)
-            {
-                throw new ArgumentException("El monto no puede ser 0");
-            }
-            if (movimiento.Tipo == TipoMovimiento.Gasto && movimiento.CategoriaGasto == null)
-            {
-                throw new ArgumentException("Si es un gasto debe tener una categoria");
-            }
-            if (movimiento.Tipo == TipoMovimiento.Ingreso && movimiento.CategoriaGasto != null)
-            {
-                throw new ArgumentException("Si es un ingreso no debe tener una categoria");
-            }
+                throw new ReglaNegocioException("El monto debe ser mayor a cero.");
+            if (!Enum.IsDefined(movimiento.Tipo))
+                throw new ReglaNegocioException("El tipo de movimiento no es valido.");
 
-            using (var db = new FitBiteDBContext())
-            {
-                db.Finanzas.Add(movimiento);
-                db.SaveChanges();
-            }
+            using var uow = _uowFactory.Create();
+
+            // La categoria sale de la tabla editable y debe ser del mismo tipo que el movimiento.
+            var categoria = await uow.CategoriasFinanza.ObtenerPorIdAsync(movimiento.CategoriaFinanzaId, ct)
+                ?? throw new ReglaNegocioException("Selecciona una categoria valida para el movimiento.");
+
+            if (!categoria.Activo)
+                throw new ReglaNegocioException($"La categoria '{categoria.Nombre}' esta inactiva.");
+            if (categoria.Tipo != movimiento.Tipo)
+                throw new ReglaNegocioException(
+                    $"La categoria '{categoria.Nombre}' no corresponde a un {(movimiento.Tipo == TipoMovimiento.Gasto ? "gasto" : "ingreso")}.");
+
+            await uow.Finanzas.AgregarAsync(movimiento, ct);
+            await uow.SaveChangesAsync(ct);
         }
 
-
-
-        public List<Finanzas> VerMovimientosFinazas(PeriodoResumen periodo)
+        // Movimientos manuales (gastos e ingresos extra) dentro del periodo.
+        public async Task<List<Finanza>> VerMovimientosFinanzasAsync(
+            PeriodoResumen periodo,
+            DateOnly? fechaReferencia = null,
+            CancellationToken ct = default)
         {
-            var movimientos = new List<Finanzas>();
-            using (var db = new FitBiteDBContext())
-            {
-                
+            var (desde, hasta) = Periodos.ObtenerRango(periodo, fechaReferencia);
 
-
-
-
-                movimientos = db.Finanzas.ToList();
-            }
-            return movimientos;
+            using var uow = _uowFactory.Create();
+            return await uow.Finanzas.ObtenerEnRangoAsync(desde, hasta, ct);
         }
 
+        // Resumen calculado: ventas no anuladas + ingresos extra - gastos.
+        // Las ventas salen de la tabla Ventas y los demas movimientos de Finanzas,
+        // asi no se duplica ningun ingreso.
+        public async Task<ResumenFinanzas> ObtenerResumenAsync(
+            PeriodoResumen periodo,
+            DateOnly? fechaReferencia = null,
+            CancellationToken ct = default)
+        {
+            var (desde, hasta) = Periodos.ObtenerRango(periodo, fechaReferencia);
 
-  
+            using var uow = _uowFactory.Create();
+            var ventas = await uow.Ventas.ObtenerEnRangoAsync(desde, hasta, incluirAnuladas: false, ct);
+            var movimientos = await uow.Finanzas.ObtenerEnRangoAsync(desde, hasta, ct);
 
-
-
-        
+            return new ResumenFinanzas
+            {
+                Periodo = periodo,
+                Desde = desde,
+                Hasta = hasta,
+                TotalVentas = ventas.Sum(v => v.Total),
+                TotalIngresosExtra = movimientos.Where(m => m.Tipo == TipoMovimiento.Ingreso).Sum(m => m.Monto),
+                TotalGastos = movimientos.Where(m => m.Tipo == TipoMovimiento.Gasto).Sum(m => m.Monto)
+            };
+        }
     }
 }

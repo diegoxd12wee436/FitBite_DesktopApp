@@ -1,30 +1,23 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace FitBite_DesktopApp.Domain
+﻿namespace FitBite_DesktopApp.Domain
 {
     public class Venta
     {
-        public enum MetodoPago
-        {
-            Efectivo,
-            Tarjeta,
-            Transferencia,
-            Fiado  //XD
-
-        }
-
-
-
         public int Id { get; set; }
-        public DateOnly Fecha { get; set; } = DateOnly.FromDateTime(DateTime.Now); 
+
+        // Fecha sin hora para consultas por dia y reportes;
+        // FechaHora guarda el momento exacto para ordenar las ventas del dia.
+        public DateOnly Fecha { get; set; } = DateOnly.FromDateTime(DateTime.Now);
+        public DateTime FechaHora { get; set; } = DateTime.Now;
+
         public decimal Total { get; set; }
-        public MetodoPago MetodoPagoVenta { get; set; } = MetodoPago.Efectivo;
+
+        // Metodo de pago editable (tabla MetodosPago), no un enum fijo.
+        public int MetodoPagoId { get; set; }
+        public MetodoPago? MetodoPago { get; set; }
 
         public bool Anulada { get; set; } = false;
 
-        public List<DetallesVenta> detalleVenta { get; set; } = new List<DetallesVenta>();
-
+        // Una venta tiene muchos detalles (productos vendidos).
+        public List<DetalleVenta> Detalles { get; set; } = new List<DetalleVenta>();
     }
 }

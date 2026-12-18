@@ -1,134 +1,128 @@
-﻿using FitBite_DesktopApp.Domain;
-using FitBite_DesktopApp.Infrastructure;
-using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using FitBite_DesktopApp.Application.Abstractions;
+using FitBite_DesktopApp.Application.Exceptions;
+using FitBite_DesktopApp.Domain;
 
 namespace FitBite_DesktopApp.Application.Services
 {
+    // Reglas de negocio de ventas: carrito -> venta + detalle + descuento de stock + movimiento.
+    // Todo se guarda con un solo SaveChangesAsync, asi o se guarda todo o no se guarda nada.
     public class VentaService
     {
+        private readonly IUnitOfWorkFactory _uowFactory;
 
-        //Anular Venta
-
-        public void AnularVenta(int VentaId)
+        public VentaService(IUnitOfWorkFactory uowFactory)
         {
-            using(var db = new FitBiteDBContext())
-            {
-                var ventaAnular = db.Ventas.Include(v => v.detalleVenta).FirstOrDefault(v => v.Id == VentaId);
-
-                if (ventaAnular == null)
-                    throw new ArgumentException("NO SE ENCONTRO NINGUNA VENTA CON ESE ID");
-                if(ventaAnular.Anulada == true)
-                        throw new ArgumentException("La venta ya fue anulada");
-
-                ventaAnular.Anulada = true;
-
-                foreach( var detalle in ventaAnular.detalleVenta)
-                {
-                    //restablezco el stock
-                    var producto = db.Productos.Find(detalle.ProductoId);
-                    if(producto == null)
-                        throw new ArgumentException("No se encontro el producto para restablecer el stock");
-
-                    producto.StockActual += detalle.Cantidad;
-
-                    MovimientoStockService.RegistrarMovimientoStock(db, $"Anulacion de venta de producto: {producto.Nombre}", detalle.Cantidad, producto.Id, TiposMovimientoInventario.Entrada);
-
-
-                }
-                db.SaveChanges();
-
-
-
-            }
-
+            _uowFactory = uowFactory;
         }
 
-        //filtrar ventas pro fecha
-
-        public List<Venta> FiltrarVentasRead(DateOnly date,bool mostrarTodas)
+        public async Task<Venta> VentaARealizarAsync(List<Carrito> carrito, int metodoPagoId, CancellationToken ct = default)
         {
-            var ventasFiltradas = new List<Venta>();
-            using (var db = new FitBiteDBContext())
-            {
+            if (carrito == null || carrito.Count == 0)
+                throw new ReglaNegocioException("No se agrego ningun producto al carrito.");
 
-                if (mostrarTodas == true)
-                    ventasFiltradas = db.Ventas.Include(v => v.detalleVenta).Where(v => v.Fecha == date).ToList();
-                else
-                    ventasFiltradas = db.Ventas.Include(v => v.detalleVenta).Where(v => v.Fecha == date && v.Anulada == false).ToList();
+            // Si el mismo producto viene repetido en el carrito, sumamos las cantidades
+            // para validar el stock una sola vez.
+            var cantidades = new Dictionary<int, decimal>();
+            foreach (var item in carrito)
+            {
+                if (item.Cantidad <= 0)
+                    throw new ReglaNegocioException("La cantidad de cada producto debe ser mayor a cero.");
+
+                cantidades[item.IdProducto] = cantidades.GetValueOrDefault(item.IdProducto) + item.Cantidad;
             }
-            return ventasFiltradas;
+
+            using var uow = _uowFactory.Create();
+
+            // El metodo de pago sale de la tabla editable (no de un enum fijo).
+            var metodoPago = await uow.MetodosPago.ObtenerPorIdAsync(metodoPagoId, ct)
+                ?? throw new ReglaNegocioException("Selecciona un metodo de pago valido.");
+            if (!metodoPago.Activo)
+                throw new ReglaNegocioException($"El metodo de pago '{metodoPago.Nombre}' esta inactivo.");
+
+            var ahora = DateTime.Now;
+            var venta = new Venta
+            {
+                Fecha = DateOnly.FromDateTime(ahora),
+                FechaHora = ahora,
+                MetodoPagoId = metodoPago.Id
+            };
+
+            foreach (var (productoId, cantidad) in cantidades)
+            {
+                var producto = await uow.Productos.ObtenerPorIdAsync(productoId, ct)
+                    ?? throw new NoEncontradoException("Uno de los productos del carrito ya no existe.");
+
+                // Primero revisamos que este activo y despues el stock, para dar un mensaje claro.
+                if (!producto.Activo)
+                    throw new ReglaNegocioException($"El producto '{producto.Nombre}' esta inactivo y no se puede vender.");
+
+                if (producto.StockActual < cantidad)
+                    throw new StockInsuficienteException(
+                        $"No hay suficiente stock de '{producto.Nombre}'. Disponible: {producto.StockActual}, pedido: {cantidad}.");
+
+                decimal subtotal = Math.Round(producto.PrecioVenta * cantidad, 2, MidpointRounding.AwayFromZero);
+
+                venta.Detalles.Add(new DetalleVenta
+                {
+                    ProductoId = producto.Id,
+                    Cantidad = cantidad,
+                    PrecioUnitario = producto.PrecioVenta,
+                    SubTotal = subtotal
+                });
+
+                producto.StockActual -= cantidad;
+
+                await uow.MovimientosInventario.AgregarAsync(new MovimientoInventario
+                {
+                    Tipo = TipoMovimientoInventario.Salida,
+                    Cantidad = cantidad,
+                    Motivo = $"Venta de {producto.Nombre}",
+                    ProductoId = producto.Id
+                }, ct);
+
+                venta.Total += subtotal;
+            }
+
+            await uow.Ventas.AgregarAsync(venta, ct);
+            await uow.SaveChangesAsync(ct);
+            return venta;
         }
 
-        //Realizar venta
-
-        public void VentaARealizar(List<Carrito> cars , Venta.MetodoPago metodoPago)
+        // Anular devuelve el stock de cada producto y deja el movimiento de entrada.
+        public async Task AnularVentaAsync(int ventaId, CancellationToken ct = default)
         {
-            if (cars == null || cars.Count == 0) throw new ArgumentException("No se agrego ningun producto al carrito");           
-            
+            using var uow = _uowFactory.Create();
+            var venta = await uow.Ventas.ObtenerPorIdConDetallesAsync(ventaId, ct)
+                ?? throw new NoEncontradoException("No se encontro la venta que quieres anular.");
 
-            decimal sum = 0;
+            if (venta.Anulada)
+                throw new ReglaNegocioException("La venta ya fue anulada.");
 
-            using (var db = new FitBiteDBContext())
+            venta.Anulada = true;
+
+            foreach (var detalle in venta.Detalles)
             {
-                //creo un objeto de tipo venta para agregarlo a la base de datos
-                var venta = new Venta()
+                var producto = await uow.Productos.ObtenerPorIdAsync(detalle.ProductoId, ct)
+                    ?? throw new NoEncontradoException("No se encontro el producto para devolver el stock.");
+
+                producto.StockActual += detalle.Cantidad;
+
+                await uow.MovimientosInventario.AgregarAsync(new MovimientoInventario
                 {
-                    Fecha = DateOnly.FromDateTime(DateTime.Now),
-                    MetodoPagoVenta = metodoPago
-                };
+                    Tipo = TipoMovimientoInventario.Entrada,
+                    Cantidad = detalle.Cantidad,
+                    Motivo = $"Anulacion de venta #{venta.Id}",
+                    ProductoId = producto.Id
+                }, ct);
+            }
 
+            await uow.SaveChangesAsync(ct);
+        }
 
-                
-
-                foreach (var car in cars)
-                {
-                    var producto = db.Productos.Find(car.IdProducto);
-
-
-                    if (producto == null)
-                        throw new ArgumentException("No existe el producto");
-
-                    decimal stockActual = producto.StockActual;
-
-                    if (stockActual < (decimal)car.Cantidad || car.Cantidad <= 0)
-                        //no realizar 
-                        throw new ArgumentException($"No hay suficiente stock del producto o no se agrego la cantidad permitida {producto.Nombre}");
-
-                    else if (producto.Activo == false)
-                        throw new ArgumentException($"Producto: {producto.Nombre} inactivo");
-
-                    else
-                    {
-                        //creo un objeto de tipo DetallesVenta para agregarlo a la venta
-                        var detalleVenta = new DetallesVenta()
-                        {
-                            ProductoId = producto.Id,
-                            Cantidad = (decimal)car.Cantidad,
-                            PrecioUnitario = producto.PrecioVenta,
-                            SubTotal = producto.PrecioVenta * (decimal)car.Cantidad
-                        };
-
-                        //registro el movimiento del stock de los productos vendidos
-                        
-                        MovimientoStockService.RegistrarMovimientoStock(db, $"Venta de Producto : {producto.Nombre}", (decimal)car.Cantidad, producto.Id, TiposMovimientoInventario.Salida);
-
-                        venta.detalleVenta.Add(detalleVenta);
-                        //descuennto de la base de datos el stock actual del producto
-
-                        
-                        producto.StockActual -= (decimal)car.Cantidad;
-
-                        sum += detalleVenta.SubTotal;
-                    }                  
-
-                }
-                venta.Total = sum;
-                db.Ventas.Add(venta);
-                db.SaveChanges();
-            }           
+        public async Task<List<Venta>> ObtenerPorFechaAsync(DateOnly fecha, bool incluirAnuladas = false, CancellationToken ct = default)
+        {
+            using var uow = _uowFactory.Create();
+            return await uow.Ventas.ObtenerPorFechaAsync(fecha, incluirAnuladas, ct);
         }
     }
 }

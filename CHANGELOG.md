@@ -1,0 +1,93 @@
+# Changelog de FitBite
+
+Aquí se explica en español sencillo qué cambió en cada entrega. Todo el trabajo va en la rama `features`.
+
+## [Fase 0] Preparación
+
+- Se creó la rama `features`.
+- Se renombraron nombres con errores o en plural: `Producto`, `DetalleVenta`, `Finanza`, `TipoMovimientoInventario`, `Carrito.cs`.
+- Se corrigieron los métodos con typo en `FinanzaService`: `AgregarMovimientoFinanza` y `VerMovimientosFinanzas`.
+- Se guardó el enlace de Figma y las decisiones de diseño en `docs/DESIGN.md`.
+- Paquetes nuevos: ninguno todavía.
+
+## [Fase 1] Arquitectura limpia, inyección de dependencias y pruebas
+
+- Application ya no crea `FitBiteDBContext` ni conoce EF: los servicios usan interfaces (`IUnitOfWork`, `IUnitOfWorkFactory` y repositorios) definidas en `Application/Abstractions`.
+- Infrastructure implementa esas interfaces con EF Core (`Infrastructure/Persistence`).
+- `App.xaml.cs` usa Generic Host para inyectar dependencias y aplica las migraciones al arrancar (sin `StartupUri`).
+- Excepciones de negocio con mensajes para el usuario: `ReglaNegocioException`, `NoEncontradoException`, `StockInsuficienteException`.
+- Servicios pasan a async; `Carrito.Cantidad` ahora es `decimal`.
+- Al modificar un producto ya no se pisa el stock ni se cambia `Activo` (el stock solo se mueve con movimientos).
+- Se eliminó `Registro<T>` y el helper estático de stock; las entradas y ajustes de stock vuelven como servicio en la Fase 4.
+- Relaciones de EF explícitas (sin columnas fantasma `ProductosId`), migración `LimpiezaRelaciones`.
+- Proyecto de pruebas `FitBite_DesktopApp.Tests` (xUnit + SQLite temporal): 13 pruebas de productos y ventas.
+- Paquetes nuevos: `Microsoft.Extensions.Hosting` 10.0.14 (app); `xunit` 2.9.3, `xunit.runner.visualstudio` 3.1.4, `Microsoft.NET.Test.Sdk` 17.14.1 y `coverlet.collector` 6.0.4 (pruebas).
+
+## [Fase 2] Catálogos editables y dinero en centavos
+
+- Nuevas entidades/tablas editables: `MetodoPago` (Efectivo predeterminado, Tarjeta, Transferencia), `CategoriaFinanza` (categorías de gasto e ingreso) y `ConfiguracionNegocio` (una sola fila con nombre, moneda, logo y carpeta de respaldo).
+- Se quitaron los enums fijos: `Venta.MetodoPagoVenta` ahora es `Venta.MetodoPagoId` y `Finanza.CategoriaGasto` ahora es `Finanza.CategoriaFinanzaId`.
+- `Categoria.NombreCategoria` se renombró a `Categoria.Nombre`.
+- Dinero: en el dominio sigue siendo `decimal`; en SQLite se guarda como `long` en centavos con `DineroCentavosConverter` (producto, detalle de venta, venta y finanza). Las cantidades siguen como `double`.
+- Migración `CatalogosYDineroEnCentavos`: crea las tablas nuevas con datos semilla y convierte los datos existentes sin perderlos (dinero x100, enums a llaves foráneas, nombres de categorías).
+- Si la base no tenía categorías, la migración crea la categoría "General".
+- `ResumenFinanzas` y `PeriodoResumen` pasaron de `Domain` a `Application/Models` porque son cálculos, no tablas.
+- Nuevos servicios: `CategoriaService`, `MetodoPagoService` (siempre debe quedar uno activo y predeterminado), `CategoriaFinanzaService` y `ConfiguracionNegocioService`.
+- `VentaService` y `FinanzaService` validan que el método/categoría existan, estén activos y correspondan al tipo.
+- Pruebas: 31 en total (se agregaron catálogos, finanzas y una prueba que simula una base vieja y verifica la conversión de la migración).
+- Paquetes nuevos: ninguno.
+
+## [Fase 3] Reportes de finanzas por periodo
+
+- `FinanzaService` ya filtra de verdad por periodo: diario, semanal (lunes a domingo), mensual y anual. Si no se indica fecha de referencia se usa hoy.
+- Nuevo `ObtenerResumenAsync(periodo, fechaReferencia?)` que devuelve `ResumenFinanzas` con total de ventas no anuladas, ingresos extra, gastos, ingresos totales y balance. Las ventas se leen de `Ventas` y los demás movimientos de `Finanzas`, sin duplicar nada.
+- `VerMovimientosFinanzasAsync` ahora devuelve solo los movimientos dentro del rango del periodo.
+- `Periodos` (en `Application/Models`) calcula el rango de fechas de cada periodo.
+- `Venta` ahora guarda también `FechaHora` (fecha y hora exacta) para ordenar las ventas del día; `Fecha` sigue siendo `DateOnly` para consultas y reportes.
+- Migración `AgregarFechaHoraVenta`: agrega la columna y a las ventas viejas les pone su fecha a medianoche.
+- Pruebas: 35 en total (rangos de periodos, resumen diario/semanal/mensual/anual, exclusión de ventas anuladas y venta real con anulación).
+- Paquetes nuevos: ninguno.
+
+## [Fase 4] Inventario: entradas, salidas y ajustes
+
+- Nuevo `InventarioService` con `RegistrarEntradaAsync`, `RegistrarSalidaAsync`, `AjustarStockAsync` y `ObtenerHistorialAsync`.
+- Cada cambio de stock actualiza el producto y deja su `MovimientoInventario` en la misma transacción, así el historial siempre cuadra.
+- Salida sin stock suficiente lanza `StockInsuficienteException` y no toca nada. Cantidades menores o iguales a cero y ajustes negativos lanzan `ReglaNegocioException`.
+- El ajuste a conteo físico guarda solo la diferencia: como entrada si sube el stock o como salida si baja.
+- Historial filtrable por producto, tipo (Entrada/Salida), fecha inicial y fecha final, ordenado del más reciente al más viejo e incluyendo el producto.
+- Productos: el stock solo cambia por entradas, salidas, ajustes o ventas (con su movimiento); modificar un producto no lo toca.
+- Pruebas: 44 en total (entradas, salidas, ajustes, filtros del historial y venta + anulación reflejadas en el historial).
+- Paquetes nuevos: ninguno.
+
+## [Fase 5] Respaldos automáticos y logging a archivo
+
+- `RespaldoService`: hace un respaldo diario de `fitbite.db` (`RespaldarSiCorrespondeAsync`) o uno manual (`CrearRespaldoAsync`). Conserva los últimos 30 respaldos y borra los más viejos.
+- La carpeta de respaldos sale de `ConfiguracionNegocio.RutaRespaldo`; si está vacía se usa `%LocalAppData%\Fitbite\respaldos`.
+- Los archivos se llaman `fitbite_yyyyMMdd_HHmmss_fff.db` y se copian con la API de respaldo en línea de SQLite (copia consistente aunque la app esté escribiendo, sin `File.Copy`).
+- `RespaldoAutomaticoHostedService` (BackgroundService) revisa cada hora si falta el respaldo de hoy; al abrir la app hace el primer chequeo. Si falla, lo registra en el log y reintenta después sin cerrar la app.
+- Logging propio a archivo de texto (sin paquetes nuevos): `ArchivoLoggerProvider` escribe un archivo por día `%LocalAppData%\Fitbite\logs\fitbite_yyyy-MM-dd.log` con fecha, nivel (`INF`, `WRN`, `ERR`...), categoría, mensaje y excepción si hay.
+- `App.xaml.cs` registra el logger a archivo, migra la base antes de arrancar los servicios en segundo plano y registra el inicio y los errores de arranque.
+- Pruebas: 49 en total (logger escribe mensajes/niveles/errores, respaldo diario sin duplicar, respaldo manual con datos que se puede abrir, retención de 30 y error sin base de datos).
+- Paquetes nuevos: ninguno.
+
+## [Fase 6] Empleados, asistencias y pagos
+
+- Nuevas entidades/tablas: `Empleado` (nombre, puesto, teléfono, activo), `AsistenciaEmpleado` (fecha, hora de entrada, hora de salida, notas) y `PagoEmpleado` (fecha, monto, descripción y referencia al gasto de finanzas).
+- `EmpleadoService`: agregar, modificar (sin tocar `Activo`), desactivar y reactivar; solo se desactiva, no se borra, para conservar asistencias y pagos.
+- `AsistenciaService`: registra entrada, salida y consulta con filtros por empleado y rango de fechas. Reglas: una asistencia por empleado y día, empleado activo, la salida no puede ser anterior a la entrada y no se registra dos veces.
+- `PagoEmpleadoService`: al registrar un pago (`monto > 0`) crea en la misma transacción un gasto en `Finanzas` con la categoría "Salarios" (busca la categoría por nombre, debe existir y estar activa) y guarda la relación `PagoEmpleado.FinanzaId`. Así el pago aparece solo en los reportes de finanzas sin duplicarse.
+- Los pagos se pueden hacer también a empleados inactivos (por ejemplo, liquidaciones).
+- Migración `AgregarEmpleadosAsistenciasPagos` con índice único `(EmpleadoId, Fecha)` en asistencias y `Monto` en centavos.
+- Pruebas: 61 en total (empleados, asistencias, pagos que generan gasto "Salarios", validaciones y pago reflejado en el resumen de finanzas).
+- Paquetes nuevos: ninguno.
+
+## [Fase 7] Encargos
+
+- Nueva entidad/tabla `Encargo` con cliente, teléfono, descripción, cantidad, precio total, fecha de pedido, fecha de entrega, notas y estado (`Pendiente`, `Entregado`, `Cancelado`).
+- `EncargoService`: agregar (siempre nace pendiente), modificar (solo pendientes), cancelar (guardando el motivo en notas), entregar y consultar filtrando por estado.
+- Al entregar un encargo con precio mayor a cero se crea en la misma transacción un ingreso en `Finanzas` con la categoría "Encargos" y se guarda la referencia `Encargo.FinanzaId`. Si el precio es 0 no se crea movimiento de dinero.
+- Los encargos no descuentan stock ni crean movimientos de inventario (se elaboran o consiguen aparte).
+- Reglas: cliente y descripción obligatorios, cantidad mayor a cero, precio no negativo, fecha de entrega no anterior al pedido, no se entrega dos veces ni se cancela uno entregado, y la categoría "Encargos" debe existir y estar activa.
+- Migración `AgregarEncargos` (precio en centavos, índices por estado y fecha de entrega).
+- Pruebas: 69 en total (alta/edición/cancelación, entrega con ingreso en finanzas, encargo sin cobro, categoría inactiva, filtros por estado y stock intacto).
+- Paquetes nuevos: ninguno.

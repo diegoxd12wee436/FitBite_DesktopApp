@@ -1,126 +1,139 @@
-﻿using FitBite_DesktopApp.Domain;
-using FitBite_DesktopApp.Infrastructure;
-using System.Web;
+﻿using FitBite_DesktopApp.Application.Abstractions;
+using FitBite_DesktopApp.Application.Exceptions;
+using FitBite_DesktopApp.Domain;
 
 namespace FitBite_DesktopApp.Application.Services
 {
+    // Reglas de negocio de productos. No conoce EF ni SQLite: solo habla con el UnitOfWork.
     public class ProductoService
     {
-        /*
-         Crud de productos, para poder agregar, eliminar, modificar y listar productos en la base de datos
-        */
+        private readonly IUnitOfWorkFactory _uowFactory;
 
-
-        // 1. Agregar un producto a la base de datos
-        public void AgregarProducto(Productos product)
+        public ProductoService(IUnitOfWorkFactory uowFactory)
         {
-            //validacion de que el producto no sea nulo
-            if (product == null || string.IsNullOrEmpty(product.Nombre))
-            {
-                throw new ArgumentNullException("El producto no puede ser nulo (tiene que agregar un producto)");
-            }
-
-            using( var db = new FitBiteDBContext())
-            {
-                db.Productos.Add(product);
-                db.SaveChanges();
-            }
+            _uowFactory = uowFactory;
         }
 
-
-
-
-
-        //2. Mostrar todos los productos que esten activos en la base de datos (READ)
-
-       public List<Productos> GetProductosActivos()
+        public async Task<List<Producto>> ObtenerActivosAsync(CancellationToken ct = default)
         {
-            using (var db  = new FitBiteDBContext())
-            {
-                return db.Productos.Where(p => p.Activo).ToList(); 
-                //RETORNA DE UNA TODOS LOS PRODUCTOS EN UN LIST  activos
-            }
-            
-        }
-        //3. Buscar un producto por su id en la base de datos (READ)
-
-        public Productos? GetProductosId(int id)
-        {
-            using (var db = new FitBiteDBContext())
-            {
-                return db.Productos?.Find(id);
-
-            }
+            using var uow = _uowFactory.Create();
+            return await uow.Productos.ObtenerActivosAsync(ct);
         }
 
-        //Eliminar un producto de la base de datos (DELETE)
-        public void DesactivarProducto(int id)
+        public async Task<List<Producto>> ObtenerTodosAsync(CancellationToken ct = default)
         {
-            using (var db = new FitBiteDBContext())
+            using var uow = _uowFactory.Create();
+            return await uow.Productos.ObtenerTodosAsync(ct);
+        }
+
+        public async Task<Producto?> ObtenerPorIdAsync(int id, CancellationToken ct = default)
+        {
+            using var uow = _uowFactory.Create();
+            return await uow.Productos.ObtenerPorIdAsync(id, ct);
+        }
+
+        public async Task<List<Producto>> ObtenerStockBajoAsync(CancellationToken ct = default)
+        {
+            using var uow = _uowFactory.Create();
+            return await uow.Productos.ObtenerStockBajoAsync(ct);
+        }
+
+        public async Task<Producto> AgregarAsync(Producto producto, CancellationToken ct = default)
+        {
+            ValidarDatos(producto, esNuevo: true);
+
+            using var uow = _uowFactory.Create();
+            await ValidarCategoriaAsync(uow, producto.CategoriaId, ct);
+
+            await uow.Productos.AgregarAsync(producto, ct);
+
+            // Si nace con stock, dejamos el movimiento de entrada para que el historial cuadre.
+            if (producto.StockActual > 0)
             {
-                var producto = db.Productos.Find(id);
-                if(producto !=null)
+                await uow.MovimientosInventario.AgregarAsync(new MovimientoInventario
                 {
-                    producto.Activo = false; //marcar como inactivo en lugar de eliminar buena practica
-                    db.SaveChanges();
-                }
+                    Tipo = TipoMovimientoInventario.Entrada,
+                    Cantidad = producto.StockActual,
+                    Motivo = "Stock inicial",
+                    Producto = producto
+                }, ct);
             }
+
+            await uow.SaveChangesAsync(ct);
+            return producto;
         }
 
-        public void ModificarProducto(Productos product)
+        public async Task ModificarAsync(Producto producto, CancellationToken ct = default)
         {
-            using( var db = new FitBiteDBContext())
-            {
-                var productExistente = db.Productos.Find(product.Id);
-                if (productExistente != null)
-                {
-                    productExistente.Nombre = product.Nombre;
-                    productExistente.CostoUnitario = product.CostoUnitario;
-                    productExistente.PrecioVenta = product.PrecioVenta;
-                    productExistente.StockActual = product.StockActual;
-                    productExistente.StockMinimo = product.StockMinimo;
-                    productExistente.Activo = product.Activo;
-                    productExistente.UnidadMedida = product.UnidadMedida;
-                    productExistente.CategoriaId = product.CategoriaId;
-                                    
+            ArgumentNullException.ThrowIfNull(producto);
+            ValidarDatos(producto, esNuevo: false);
 
-                    db.SaveChanges();
-                }
-                
-            }
+            using var uow = _uowFactory.Create();
+            var existente = await uow.Productos.ObtenerPorIdAsync(producto.Id, ct)
+                ?? throw new NoEncontradoException("No se encontro el producto que quieres modificar.");
+
+            await ValidarCategoriaAsync(uow, producto.CategoriaId, ct);
+
+            existente.Nombre = producto.Nombre;
+            existente.CostoUnitario = producto.CostoUnitario;
+            existente.PrecioVenta = producto.PrecioVenta;
+            existente.StockMinimo = producto.StockMinimo;
+            existente.UnidadMedida = producto.UnidadMedida;
+            existente.CategoriaId = producto.CategoriaId;
+            // OJO: StockActual y Activo NO se cambian aqui.
+            // El stock se mueve solo con entradas/salidas/ventas para dejar historial.
+
+            await uow.SaveChangesAsync(ct);
         }
 
-
-        //PObtener productos con stock bajo (READ)
-        public List<Productos> GetProductosStockMin()
+        // Baja logica: el producto no se borra, solo deja de aparecer para vender.
+        public async Task DesactivarAsync(int id, CancellationToken ct = default)
         {
-            var productosStockMin = new List<Productos>();
-            using (var db = new FitBiteDBContext())
-            {
-                 productosStockMin = db.Productos.Where(p => p.StockActual <= p.StockMinimo &&  p.Activo).ToList();
+            using var uow = _uowFactory.Create();
+            var producto = await uow.Productos.ObtenerPorIdAsync(id, ct)
+                ?? throw new NoEncontradoException("No se encontro el producto que quieres desactivar.");
 
-
-            }
-            return productosStockMin;
-
+            producto.Activo = false;
+            await uow.SaveChangesAsync(ct);
         }
 
-       
+        public async Task ReactivarAsync(int id, CancellationToken ct = default)
+        {
+            using var uow = _uowFactory.Create();
+            var producto = await uow.Productos.ObtenerPorIdAsync(id, ct)
+                ?? throw new NoEncontradoException("No se encontro el producto que quieres reactivar.");
 
+            producto.Activo = true;
+            await uow.SaveChangesAsync(ct);
+        }
 
+        private static void ValidarDatos(Producto producto, bool esNuevo)
+        {
+            ArgumentNullException.ThrowIfNull(producto);
 
-        //4. Modificar un producto en la base de datos (UPDATE)
+            if (string.IsNullOrWhiteSpace(producto.Nombre))
+                throw new ReglaNegocioException("El nombre del producto es obligatorio.");
 
+            if (producto.PrecioVenta <= 0)
+                throw new ReglaNegocioException("El precio de venta debe ser mayor a cero.");
 
+            if (producto.CostoUnitario < 0)
+                throw new ReglaNegocioException("El costo unitario no puede ser negativo.");
 
-        // 5. Eliminar un producto de la base de datos (DELETE)
+            if (producto.StockMinimo < 0)
+                throw new ReglaNegocioException("El stock minimo no puede ser negativo.");
 
+            if (esNuevo && producto.StockActual < 0)
+                throw new ReglaNegocioException("El stock inicial no puede ser negativo.");
 
+            producto.Nombre = producto.Nombre.Trim();
+        }
 
-
-
-
-
-
+        private static async Task ValidarCategoriaAsync(IUnitOfWork uow, int categoriaId, CancellationToken ct)
+        {
+            var categoria = await uow.Categorias.ObtenerPorIdAsync(categoriaId, ct);
+            if (categoria == null)
+                throw new ReglaNegocioException("Selecciona una categoria valida para el producto.");
+        }
     }
 }
