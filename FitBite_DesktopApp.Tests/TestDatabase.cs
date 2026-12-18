@@ -76,6 +76,15 @@ namespace FitBite_DesktopApp.Tests
             return producto;
         }
 
+        public async Task<Empleado> CrearEmpleadoAsync(string nombre = "Ana", string? puesto = "Cocina")
+        {
+            using var uow = UowFactory.Create();
+            var empleado = new Empleado { Nombre = nombre, Puesto = puesto, Activo = true };
+            await uow.Empleados.AgregarAsync(empleado);
+            await uow.SaveChangesAsync();
+            return empleado;
+        }
+
         public async Task<Producto?> LeerProductoAsync(int id)
         {
             using var uow = UowFactory.Create();

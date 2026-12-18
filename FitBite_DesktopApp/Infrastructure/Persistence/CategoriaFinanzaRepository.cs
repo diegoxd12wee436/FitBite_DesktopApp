@@ -30,6 +30,13 @@ namespace FitBite_DesktopApp.Infrastructure.Persistence
         public Task<CategoriaFinanza?> ObtenerPorIdAsync(int id, CancellationToken ct = default) =>
             _db.CategoriasFinanza.FirstOrDefaultAsync(c => c.Id == id, ct);
 
+        public Task<CategoriaFinanza?> ObtenerPorNombreAsync(string nombre, TipoMovimiento tipo, CancellationToken ct = default)
+        {
+            string normalizado = nombre.Trim().ToLower();
+            return _db.CategoriasFinanza.FirstOrDefaultAsync(
+                c => c.Nombre.ToLower() == normalizado && c.Tipo == tipo, ct);
+        }
+
         public async Task AgregarAsync(CategoriaFinanza categoria, CancellationToken ct = default) =>
             await _db.CategoriasFinanza.AddAsync(categoria, ct);
 

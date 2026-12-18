@@ -69,3 +69,14 @@ Aquí se explica en español sencillo qué cambió en cada entrega. Todo el trab
 - `App.xaml.cs` registra el logger a archivo, migra la base antes de arrancar los servicios en segundo plano y registra el inicio y los errores de arranque.
 - Pruebas: 49 en total (logger escribe mensajes/niveles/errores, respaldo diario sin duplicar, respaldo manual con datos que se puede abrir, retención de 30 y error sin base de datos).
 - Paquetes nuevos: ninguno.
+
+## [Fase 6] Empleados, asistencias y pagos
+
+- Nuevas entidades/tablas: `Empleado` (nombre, puesto, teléfono, activo), `AsistenciaEmpleado` (fecha, hora de entrada, hora de salida, notas) y `PagoEmpleado` (fecha, monto, descripción y referencia al gasto de finanzas).
+- `EmpleadoService`: agregar, modificar (sin tocar `Activo`), desactivar y reactivar; solo se desactiva, no se borra, para conservar asistencias y pagos.
+- `AsistenciaService`: registra entrada, salida y consulta con filtros por empleado y rango de fechas. Reglas: una asistencia por empleado y día, empleado activo, la salida no puede ser anterior a la entrada y no se registra dos veces.
+- `PagoEmpleadoService`: al registrar un pago (`monto > 0`) crea en la misma transacción un gasto en `Finanzas` con la categoría "Salarios" (busca la categoría por nombre, debe existir y estar activa) y guarda la relación `PagoEmpleado.FinanzaId`. Así el pago aparece solo en los reportes de finanzas sin duplicarse.
+- Los pagos se pueden hacer también a empleados inactivos (por ejemplo, liquidaciones).
+- Migración `AgregarEmpleadosAsistenciasPagos` con índice único `(EmpleadoId, Fecha)` en asistencias y `Monto` en centavos.
+- Pruebas: 61 en total (empleados, asistencias, pagos que generan gasto "Salarios", validaciones y pago reflejado en el resumen de finanzas).
+- Paquetes nuevos: ninguno.

@@ -116,6 +116,47 @@ namespace FitBite_DesktopApp.Infrastructure
                     new CategoriaFinanza { Id = 9, Nombre = "Otros ingresos", Tipo = TipoMovimiento.Ingreso, Activo = true });
             });
 
+            modelBuilder.Entity<Empleado>(e =>
+            {
+                e.Property(x => x.Nombre).IsRequired().HasMaxLength(120);
+                e.Property(x => x.Puesto).HasMaxLength(80);
+                e.Property(x => x.Telefono).HasMaxLength(30);
+                e.HasIndex(x => x.Activo);
+            });
+
+            modelBuilder.Entity<AsistenciaEmpleado>(e =>
+            {
+                e.Property(a => a.Notas).HasMaxLength(200);
+
+                e.HasOne(a => a.Empleado)
+                    .WithMany()
+                    .HasForeignKey(a => a.EmpleadoId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                // Un empleado solo puede tener una asistencia por dia.
+                e.HasIndex(a => new { a.EmpleadoId, a.Fecha }).IsUnique();
+                e.HasIndex(a => a.Fecha);
+            });
+
+            modelBuilder.Entity<PagoEmpleado>(e =>
+            {
+                e.Property(p => p.Monto).HasConversion<DineroCentavosConverter>();
+                e.Property(p => p.Descripcion).HasMaxLength(200);
+
+                e.HasOne(p => p.Empleado)
+                    .WithMany()
+                    .HasForeignKey(p => p.EmpleadoId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                // El gasto de finanzas es obligatorio: cada pago tiene su movimiento "Salarios".
+                e.HasOne(p => p.Finanza)
+                    .WithMany()
+                    .HasForeignKey(p => p.FinanzaId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                e.HasIndex(p => p.Fecha);
+            });
+
             modelBuilder.Entity<ConfiguracionNegocio>(e =>
             {
                 e.Property(c => c.NombreNegocio).IsRequired().HasMaxLength(120);
@@ -142,5 +183,8 @@ namespace FitBite_DesktopApp.Infrastructure
         public DbSet<MetodoPago> MetodosPago { get; set; }
         public DbSet<CategoriaFinanza> CategoriasFinanza { get; set; }
         public DbSet<ConfiguracionNegocio> ConfiguracionNegocio { get; set; }
+        public DbSet<Empleado> Empleados { get; set; }
+        public DbSet<AsistenciaEmpleado> AsistenciasEmpleados { get; set; }
+        public DbSet<PagoEmpleado> PagosEmpleados { get; set; }
     }
 }

@@ -12,6 +12,9 @@ namespace FitBite_DesktopApp.Application.Abstractions
         IMetodoPagoRepository MetodosPago { get; }
         ICategoriaFinanzaRepository CategoriasFinanza { get; }
         IConfiguracionNegocioRepository ConfiguracionNegocio { get; }
+        IEmpleadoRepository Empleados { get; }
+        IAsistenciaEmpleadoRepository Asistencias { get; }
+        IPagoEmpleadoRepository PagosEmpleados { get; }
 
         Task<int> SaveChangesAsync(CancellationToken ct = default);
     }
