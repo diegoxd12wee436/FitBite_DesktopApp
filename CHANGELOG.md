@@ -47,3 +47,14 @@ Aquí se explica en español sencillo qué cambió en cada entrega. Todo el trab
 - Migración `AgregarFechaHoraVenta`: agrega la columna y a las ventas viejas les pone su fecha a medianoche.
 - Pruebas: 35 en total (rangos de periodos, resumen diario/semanal/mensual/anual, exclusión de ventas anuladas y venta real con anulación).
 - Paquetes nuevos: ninguno.
+
+## [Fase 4] Inventario: entradas, salidas y ajustes
+
+- Nuevo `InventarioService` con `RegistrarEntradaAsync`, `RegistrarSalidaAsync`, `AjustarStockAsync` y `ObtenerHistorialAsync`.
+- Cada cambio de stock actualiza el producto y deja su `MovimientoInventario` en la misma transacción, así el historial siempre cuadra.
+- Salida sin stock suficiente lanza `StockInsuficienteException` y no toca nada. Cantidades menores o iguales a cero y ajustes negativos lanzan `ReglaNegocioException`.
+- El ajuste a conteo físico guarda solo la diferencia: como entrada si sube el stock o como salida si baja.
+- Historial filtrable por producto, tipo (Entrada/Salida), fecha inicial y fecha final, ordenado del más reciente al más viejo e incluyendo el producto.
+- Productos: el stock solo cambia por entradas, salidas, ajustes o ventas (con su movimiento); modificar un producto no lo toca.
+- Pruebas: 44 en total (entradas, salidas, ajustes, filtros del historial y venta + anulación reflejadas en el historial).
+- Paquetes nuevos: ninguno.

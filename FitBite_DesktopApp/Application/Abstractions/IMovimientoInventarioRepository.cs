@@ -6,5 +6,13 @@ namespace FitBite_DesktopApp.Application.Abstractions
     public interface IMovimientoInventarioRepository
     {
         Task AgregarAsync(MovimientoInventario movimiento, CancellationToken ct = default);
+
+        // Historial con filtros opcionales; incluye el producto para mostrarlo en pantalla.
+        Task<List<MovimientoInventario>> ObtenerHistorialAsync(
+            int? productoId = null,
+            DateOnly? desde = null,
+            DateOnly? hasta = null,
+            TipoMovimientoInventario? tipo = null,
+            CancellationToken ct = default);
     }
 }
