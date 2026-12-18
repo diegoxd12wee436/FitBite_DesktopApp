@@ -58,3 +58,14 @@ Aquí se explica en español sencillo qué cambió en cada entrega. Todo el trab
 - Productos: el stock solo cambia por entradas, salidas, ajustes o ventas (con su movimiento); modificar un producto no lo toca.
 - Pruebas: 44 en total (entradas, salidas, ajustes, filtros del historial y venta + anulación reflejadas en el historial).
 - Paquetes nuevos: ninguno.
+
+## [Fase 5] Respaldos automáticos y logging a archivo
+
+- `RespaldoService`: hace un respaldo diario de `fitbite.db` (`RespaldarSiCorrespondeAsync`) o uno manual (`CrearRespaldoAsync`). Conserva los últimos 30 respaldos y borra los más viejos.
+- La carpeta de respaldos sale de `ConfiguracionNegocio.RutaRespaldo`; si está vacía se usa `%LocalAppData%\Fitbite\respaldos`.
+- Los archivos se llaman `fitbite_yyyyMMdd_HHmmss_fff.db` y se copian con la API de respaldo en línea de SQLite (copia consistente aunque la app esté escribiendo, sin `File.Copy`).
+- `RespaldoAutomaticoHostedService` (BackgroundService) revisa cada hora si falta el respaldo de hoy; al abrir la app hace el primer chequeo. Si falla, lo registra en el log y reintenta después sin cerrar la app.
+- Logging propio a archivo de texto (sin paquetes nuevos): `ArchivoLoggerProvider` escribe un archivo por día `%LocalAppData%\Fitbite\logs\fitbite_yyyy-MM-dd.log` con fecha, nivel (`INF`, `WRN`, `ERR`...), categoría, mensaje y excepción si hay.
+- `App.xaml.cs` registra el logger a archivo, migra la base antes de arrancar los servicios en segundo plano y registra el inicio y los errores de arranque.
+- Pruebas: 49 en total (logger escribe mensajes/niveles/errores, respaldo diario sin duplicar, respaldo manual con datos que se puede abrir, retención de 30 y error sin base de datos).
+- Paquetes nuevos: ninguno.

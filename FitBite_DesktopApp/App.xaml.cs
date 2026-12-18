@@ -2,6 +2,7 @@
 using FitBite_DesktopApp.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using System.Windows;
 
 namespace FitBite_DesktopApp
@@ -19,6 +20,7 @@ namespace FitBite_DesktopApp
                 {
                     services.AddApplication();
                     services.AddInfrastructure();
+                    services.AddArchivoLogging();
                     services.AddSingleton<MainWindow>();
                 })
                 .Build();
@@ -28,15 +30,19 @@ namespace FitBite_DesktopApp
         {
             base.OnStartup(e);
 
+            var logger = _host.Services.GetRequiredService<ILoggerFactory>().CreateLogger("FitBite_DesktopApp.App");
+
             try
             {
-                await _host.StartAsync();
-
-                // Crea la base si no existe o aplica las migraciones nuevas antes de abrir la ventana.
+                // Primero dejamos la base lista y despues arrancamos los servicios en segundo plano
+                // (el respaldo automatico necesita las tablas ya migradas).
                 await _host.Services.MigrarBaseDatosAsync();
+                await _host.StartAsync();
+                logger.LogInformation("FitBite inicio correctamente. Base de datos en {Ruta}", RutaBaseDatos.RutaPorDefecto());
             }
             catch (Exception ex)
             {
+                logger.LogError(ex, "No se pudo iniciar FitBite");
                 MessageBox.Show(
                     $"No se pudo iniciar la base de datos:\n{ex.Message}",
                     "FitBite",
@@ -52,8 +58,14 @@ namespace FitBite_DesktopApp
 
         protected override async void OnExit(ExitEventArgs e)
         {
-            await _host.StopAsync();
-            _host.Dispose();
+            try
+            {
+                await _host.StopAsync();
+            }
+            finally
+            {
+                _host.Dispose();
+            }
             base.OnExit(e);
         }
     }

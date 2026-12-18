@@ -14,6 +14,7 @@ namespace FitBite_DesktopApp.Tests
         private readonly ServiceProvider _provider;
 
         public IUnitOfWorkFactory UowFactory { get; }
+        public string Ruta => _ruta;
 
         public TestDatabase()
         {
