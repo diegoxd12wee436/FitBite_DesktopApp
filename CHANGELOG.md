@@ -131,3 +131,12 @@ El `Token` se obtiene con @BotFather y el chat id se puede ver en los logs al es
 - Ayuda actualizada con los comandos nuevos y aviso claro cuando el mensaje no empieza con `/`.
 - Pruebas: 90 en total (venta con descuento de stock y reflejo en finanzas, nombre con espacios y decimal con coma, sin stock/excedido sin venta, formato incorrecto, producto inexistente/ambiguo, `/stock` disponible y agotado, `/entrada` en bloque con movimiento y alias).
 - Paquetes nuevos: ninguno.
+
+## [Herramientas] Editor de diseno local con Node.js
+
+- Se descarto Figma (limite del plan Starter) y Penpot con Docker (pesado e inestable en esta PC); se desinstalo Docker de WSL y se borraron los accesos de Penpot.
+- El diseno de pantallas se hace ahora en un editor local basado en Excalidraw (MIT) que corre con Node.js en `http://127.0.0.1:3000`, sin Docker ni internet.
+- La instalacion vive fuera del repo en `C:\Users\pirat\fitbite-design` y se abre con el acceso directo **Abrir Diseno FitBite** del escritorio.
+- Incluye plantilla con los colores de FitBite, fuente Nunito local, guardado automatico en el navegador, exportacion a `.excalidraw`/PNG/SVG y opcion para restaurar la plantilla.
+- Guia de uso y reinstalacion en `docs/EDITOR_LOCAL.md`; `docs/DESIGN.md` actualizado.
+- Paquetes nuevos en la solucion .NET: ninguno.

@@ -1,10 +1,11 @@
 # Diseño de FitBite
 
-## Penpot local (herramienta actual)
+## Editor de diseño local (herramienta actual)
 
-- Figma dejó de servir por el límite del plan Starter, así que el diseño se movió a **Penpot local** (software libre, corre en WSL + Docker).
-- Instalación y guía de uso paso a paso: [`docs/PENPOT.md`](PENPOT.md).
-- URL local: `http://127.0.0.1:9001` (se abre con el acceso directo **Iniciar Penpot** del escritorio).
+- Figma dejó de servir por el límite del plan Starter y Penpot con Docker se descartó porque era pesado e inestable en esta PC.
+- El diseño se hace en un **editor local basado en Excalidraw** que corre con **Node.js**, sin Docker y sin internet: `http://127.0.0.1:3000`.
+- Se abre con el acceso directo **Abrir Diseno FitBite** del escritorio. La instalación vive fuera del repo, en `C:\Users\pirat\fitbite-design`.
+- Guía de uso y reinstalación: [`docs/EDITOR_LOCAL.md`](EDITOR_LOCAL.md).
 
 ## Figma (referencia anterior)
 
