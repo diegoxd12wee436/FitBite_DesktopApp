@@ -68,6 +68,13 @@ npm run build
 4. Diseña primero lo importante de cada pantalla: barra lateral o navegación, título, botones grandes y tarjetas.
 5. Cuando esté aprobado, exporta una imagen de cada pantalla para pasarla a XAML.
 
+## Modo Maestro (verte la pantalla para explicarte)
+
+- Skydive es una función de la app de escritorio de ChatGPT (requiere plan de pago) y no se puede instalar como herramienta aparte aquí. En su lugar hay un **Modo Maestro** local por capturas bajo pedido.
+- Script: `C:\Users\pirat\fitbite-design\maestro\capturar-pantalla.ps1` (también hay un `LEEME.md` en esa carpeta).
+- Uso: escribes algo como **"Maestro, mira mi pantalla y dime qué hago"**; el agente ejecuta el script, lee `pantalla-actual.png`, ve tu pantalla y te guía paso a paso. Después de cada paso pides otra captura ("listo", "siguiente", "mira otra vez").
+- Es bajo pedido (no video continuo), todo queda en esta PC y solo se comparte la imagen dentro de la conversación. La foto se sobrescribe en cada captura y puedes borrarla cuando quieras.
+
 ## Notas
 
 - No necesita internet: fuentes, idioma y librerías están locales.
