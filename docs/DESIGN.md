@@ -1,6 +1,12 @@
 # Diseño de FitBite
 
-## Figma
+## Penpot local (herramienta actual)
+
+- Figma dejó de servir por el límite del plan Starter, así que el diseño se movió a **Penpot local** (software libre, corre en WSL + Docker).
+- Instalación y guía de uso paso a paso: [`docs/PENPOT.md`](PENPOT.md).
+- URL local: `http://127.0.0.1:9001` (se abre con el acceso directo **Iniciar Penpot** del escritorio).
+
+## Figma (referencia anterior)
 
 - Archivo: [Fitbite en Figma](https://www.figma.com/design/3S1Z7spLIvFDb4I8XPT15r/Fitbite?node-id=0-1&p=f&t=0z8erg4SVphn1IZ3-0)
 - fileKey: `3S1Z7spLIvFDb4I8XPT15r`
