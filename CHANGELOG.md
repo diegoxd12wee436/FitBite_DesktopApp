@@ -140,3 +140,26 @@ El `Token` se obtiene con @BotFather y el chat id se puede ver en los logs al es
 - Incluye plantilla con los colores de FitBite, fuente Nunito local, guardado automatico en el navegador, exportacion a `.excalidraw`/PNG/SVG y opcion para restaurar la plantilla.
 - Guia de uso y reinstalacion en `docs/EDITOR_LOCAL.md`; `docs/DESIGN.md` actualizado.
 - Paquetes nuevos en la solucion .NET: ninguno.
+
+## [Fase 10] Foto opcional por producto y base alterna para pruebas
+
+- `Producto` ahora tiene `ImagenRuta` (opcional). Si viene vacia o el archivo no existe, la interfaz usa un respaldo visual.
+- `ProductoService.ModificarAsync` copia `ImagenRuta` al editar un producto; el stock y el estado activo siguen cambiando solo por sus propios flujos.
+- Migracion `AgregarImagenProducto`: agrega la columna `ImagenRuta` con largo maximo 400 a `Productos`.
+- `FITBITE_DB_PATH` permite abrir la app con otra base SQLite (util para pruebas y demostraciones) sin tocar la base real del negocio; si no se define, se sigue usando `%LocalAppData%\Fitbite\fitbite.db`.
+- Pruebas: se actualizo la prueba de modificacion de producto para verificar que guarda la foto. Siguen siendo 90 pruebas en total.
+- Paquetes nuevos: ninguno.
+
+## [Fase 11] POS de Vender en XAML/WPF
+
+- Se implemento la pantalla de Vender directamente en XAML sobre los servicios reales, con arquitectura MVVM: `UI/ViewModels` maneja el estado y `UI/Views/PosView.xaml` solo presenta.
+- Ventana principal con barra de titulo nativa de Windows, barra lateral de 216 px (Operacion y Sistema, logo FitBite y resumen real de ventas de hoy), barra de herramientas con el nombre del negocio y boton "Ventas de hoy", y barra de estado con atajos F2/F8 y fecha.
+- Catalogo en dos columnas con foto opcional y respaldo, precio, disponibilidad, stock bajo destacado, agotados sin boton de agregar, buscador con F2, pestañas de categoria y estados vacios con boton para quitar filtros.
+- Ticket fijo a la derecha: cantidades con mas y menos, total unico grande, metodos de pago cargados de la base con Efectivo preseleccionado, efectivo recibido, cambio, montos rapidos y boton Cobrar (F8).
+- Cobro real con `VentaService`: muestra dialogo de exito con el cambio, limpia el ticket, actualiza stock y refresca el resumen de ventas de hoy en la barra lateral.
+- Ventana "Ventas de hoy": lista las ventas reales del dia, permite anular con confirmacion y avisa que el stock se devuelve automaticamente.
+- Atajos de teclado: F2 enfoca el buscador (o vuelve a Vender), Enter agrega el primer producto disponible, Enter en efectivo cobra, F8 cobra, Esc cierra el dialogo o ventana activa y limpia la busqueda.
+- Estilos y recursos nuevos: paleta neutra con verde profundo como acento, tipografia del sistema, fuente Baloo 2 ExtraBold embebida solo para el logo, 23 iconos Lucide en `UI/Themes/Icons.xaml` y convertidores de visibilidad, icono e imagen.
+- Modulos aun no implementados (Encargos, Productos, Inventario, Finanzas, Empleados, Ajustes, Ayuda) muestran una pantalla "Proximamente" con boton para volver a Vender.
+- Pruebas: 90 pruebas de backend en verde; la interfaz se verifico manualmente con una base demo temporal (productos con y sin foto, encargos pendientes, ventas del dia, cobro y anulacion).
+- Paquetes nuevos: ninguno (se usa WPF y lo ya instalado).

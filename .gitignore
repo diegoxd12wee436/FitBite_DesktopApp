@@ -361,3 +361,7 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Archivos locales de diseño y revisión visual (no van al repositorio)
+.design-preview/
+.tastemaker/
