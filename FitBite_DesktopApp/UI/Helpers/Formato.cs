@@ -1,0 +1,100 @@
+using System.Globalization;
+using System.Text;
+
+namespace FitBite_DesktopApp.UI.Helpers
+{
+    // Formatos de la interfaz: moneda con el simbolo del negocio, fechas cortas y numeros.
+    public static class Formato
+    {
+        public static readonly CultureInfo Cultura = CultureInfo.GetCultureInfo("es-NI");
+
+        private static readonly string[] Dias = { "Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb" };
+        private static readonly string[] Meses = { "ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic" };
+
+        public static string Moneda(decimal monto, string simbolo)
+        {
+            string numero = monto == decimal.Truncate(monto)
+                ? monto.ToString("N0", Cultura)
+                : monto.ToString("N2", Cultura);
+            return $"{simbolo}{numero}";
+        }
+
+        public static string Cantidad(decimal cantidad) => cantidad.ToString("0.##", Cultura);
+
+        public static string FechaCorta(DateTime fecha) =>
+            $"{Dias[(int)fecha.DayOfWeek]} {fecha.Day} {Meses[fecha.Month - 1]}";
+
+        public static string FechaHora(DateTime fecha) =>
+            $"{FechaCorta(fecha)} · {fecha:HH:mm}";
+
+        // Deja solo digitos y un separador decimal; acepta coma o punto.
+        public static string LimpiarNumero(string? texto)
+        {
+            if (string.IsNullOrWhiteSpace(texto))
+                return string.Empty;
+
+            var sb = new StringBuilder(texto.Length);
+            bool hayPunto = false;
+
+            foreach (char c in texto.Trim())
+            {
+                if (char.IsDigit(c))
+                {
+                    sb.Append(c);
+                }
+                else if ((c == '.' || c == ',') && !hayPunto)
+                {
+                    hayPunto = true;
+                    sb.Append('.');
+                }
+            }
+
+            string limpio = sb.ToString();
+            if (limpio.StartsWith('.'))
+                limpio = "0" + limpio;
+
+            int punto = limpio.IndexOf('.');
+            if (punto >= 0 && limpio.Length - punto - 1 > 2)
+                limpio = limpio[..(punto + 3)];
+
+            // Quita ceros a la izquierda que no aportan (deja "0." mientras se escribe un decimal).
+            int inicio = 0;
+            while (inicio < limpio.Length - 1 && limpio[inicio] == '0' && limpio[inicio + 1] != '.')
+                inicio++;
+
+            if (inicio > 0)
+                limpio = limpio[inicio..];
+
+            if (limpio.Length > 12)
+                limpio = limpio[..12];
+
+            return limpio;
+        }
+
+        public static decimal? ParsearMonto(string? texto)
+        {
+            if (string.IsNullOrWhiteSpace(texto))
+                return null;
+
+            return decimal.TryParse(texto, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal monto)
+                ? monto
+                : null;
+        }
+
+        // Minusculas y sin tildes para buscar "cafe" y encontrar "Café".
+        public static string NormalizarBusqueda(string? texto)
+        {
+            if (string.IsNullOrWhiteSpace(texto))
+                return string.Empty;
+
+            string descompuesto = texto.Trim().Normalize(NormalizationForm.FormD);
+            var sb = new StringBuilder(descompuesto.Length);
+            foreach (char c in descompuesto)
+            {
+                if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
+                    sb.Append(char.ToLowerInvariant(c));
+            }
+            return sb.ToString();
+        }
+    }
+}

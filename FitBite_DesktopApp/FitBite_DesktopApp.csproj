@@ -9,7 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="UI\" />
+    <Resource Include="Resources\Fonts\Baloo2-ExtraBold.ttf" />
   </ItemGroup>
 
   <ItemGroup>

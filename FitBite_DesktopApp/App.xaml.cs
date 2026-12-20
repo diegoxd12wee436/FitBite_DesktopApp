@@ -21,6 +21,8 @@ namespace FitBite_DesktopApp
                     services.AddApplication();
                     services.AddInfrastructure();
                     services.AddArchivoLogging();
+                    services.AddSingleton<UI.ViewModels.PosViewModel>();
+                    services.AddSingleton<UI.ViewModels.ShellViewModel>();
                     services.AddSingleton<MainWindow>();
                 })
                 .Build();
