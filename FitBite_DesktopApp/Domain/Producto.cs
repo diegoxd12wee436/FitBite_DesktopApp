@@ -14,6 +14,9 @@
         // unidad de medida solo para productos que sean insumos
         public string? UnidadMedida { get; set; }
 
+        // Ruta opcional de la foto del producto (se muestra en el POS si existe).
+        public string? ImagenRuta { get; set; }
+
         // relaciones: cada producto pertenece a una categoria
         public int CategoriaId { get; set; }
         public Categoria? Categoria { get; set; }

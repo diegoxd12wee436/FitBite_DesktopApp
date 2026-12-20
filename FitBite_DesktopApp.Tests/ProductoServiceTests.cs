@@ -72,6 +72,7 @@ namespace FitBite_DesktopApp.Tests
             original.PrecioVenta = 28m;
             original.StockActual = 999m;
             original.Activo = false;
+            original.ImagenRuta = @"C:\fotos\pudin.jpg";
             await service.ModificarAsync(original);
 
             var guardado = await db.LeerProductoAsync(original.Id);
@@ -80,6 +81,7 @@ namespace FitBite_DesktopApp.Tests
             Assert.Equal(28m, guardado.PrecioVenta);
             Assert.Equal(5m, guardado.StockActual); // el stock no se toca desde aqui
             Assert.True(guardado.Activo);
+            Assert.Equal(@"C:\fotos\pudin.jpg", guardado.ImagenRuta);
         }
 
         [Fact]

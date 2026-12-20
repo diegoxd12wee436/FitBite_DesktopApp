@@ -79,6 +79,7 @@ namespace FitBite_DesktopApp.Application.Services
             existente.PrecioVenta = producto.PrecioVenta;
             existente.StockMinimo = producto.StockMinimo;
             existente.UnidadMedida = producto.UnidadMedida;
+            existente.ImagenRuta = producto.ImagenRuta;
             existente.CategoriaId = producto.CategoriaId;
             // OJO: StockActual y Activo NO se cambian aqui.
             // El stock se mueve solo con entradas/salidas/ventas para dejar historial.

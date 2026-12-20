@@ -25,6 +25,7 @@ namespace FitBite_DesktopApp.Infrastructure
             modelBuilder.Entity<Producto>(e =>
             {
                 e.Property(p => p.Nombre).IsRequired().HasMaxLength(120);
+                e.Property(p => p.ImagenRuta).HasMaxLength(400);
 
                 // Dinero: decimal en dominio <-> centavos (long) en la base.
                 e.Property(p => p.CostoUnitario).HasConversion<DineroCentavosConverter>();

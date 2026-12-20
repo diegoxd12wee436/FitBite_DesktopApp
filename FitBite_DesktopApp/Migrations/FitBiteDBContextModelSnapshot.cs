@@ -462,6 +462,10 @@ namespace FitBite_DesktopApp.Migrations
                     b.Property<long>("CostoUnitario")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("ImagenRuta")
+                        .HasMaxLength(400)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(120)

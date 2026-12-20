@@ -9,6 +9,18 @@ namespace FitBite_DesktopApp.Infrastructure
     {
         public static string RutaPorDefecto()
         {
+            // Permite abrir la app contra otra base (util para pruebas o demos)
+            // sin tocar la base real del negocio.
+            string? rutaPrueba = Environment.GetEnvironmentVariable("FITBITE_DB_PATH");
+            if (!string.IsNullOrWhiteSpace(rutaPrueba))
+            {
+                string rutaCompleta = Path.GetFullPath(rutaPrueba);
+                string? carpetaPrueba = Path.GetDirectoryName(rutaCompleta);
+                if (!string.IsNullOrEmpty(carpetaPrueba))
+                    Directory.CreateDirectory(carpetaPrueba);
+                return rutaCompleta;
+            }
+
             string carpeta = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "Fitbite");
