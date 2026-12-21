@@ -4,15 +4,17 @@ using System.Windows.Input;
 
 namespace FitBite_DesktopApp.UI.ViewModels
 {
-    // Ventana principal: barra lateral de modulos y el modulo Vender activo.
+    // Ventana principal: barra lateral de modulos y el modulo activo (Vender, Encargos...).
     public sealed class ShellViewModel : ObservableObject
     {
         private ModuloNavegacionViewModel _moduloActivo;
 
-        public ShellViewModel(PosViewModel pos)
+        public ShellViewModel(PosViewModel pos, EncargosViewModel encargos)
         {
             Pos = pos;
+            Encargos = encargos;
             Pos.PropertyChanged += AlCambiarPos;
+            Encargos.PropertyChanged += AlCambiarEncargos;
 
             ModulosOperacion.Add(new ModuloNavegacionViewModel(
                 "vender", "Vender", "shopping-bag", "Cobra productos del catálogo y calcula el cambio."));
@@ -35,34 +37,64 @@ namespace FitBite_DesktopApp.UI.ViewModels
             _moduloActivo = ModulosOperacion[0];
             _moduloActivo.FijarActivo(true);
 
-            SeleccionarModuloCommand = new RelayCommand(p =>
+            SeleccionarModuloCommand = new AsyncRelayCommand(p =>
             {
                 if (p is ModuloNavegacionViewModel modulo)
-                    Seleccionar(modulo);
+                    return SeleccionarAsync(modulo);
+                return Task.CompletedTask;
             });
-            VolverAVenderCommand = new RelayCommand(_ => Seleccionar(ModulosOperacion[0]));
+            VolverAVenderCommand = new AsyncRelayCommand(_ => SeleccionarAsync(ModulosOperacion[0]));
         }
 
         public PosViewModel Pos { get; }
+        public EncargosViewModel Encargos { get; }
         public ObservableCollection<ModuloNavegacionViewModel> ModulosOperacion { get; } = new();
         public ObservableCollection<ModuloNavegacionViewModel> ModulosSistema { get; } = new();
         public ICommand SeleccionarModuloCommand { get; }
         public ICommand VolverAVenderCommand { get; }
 
         public bool EsModuloVender => _moduloActivo.Clave == "vender";
-        public bool EsModuloPlaceholder => !EsModuloVender;
+        public bool EsModuloEncargos => _moduloActivo.Clave == "encargos";
+        public bool EsModuloPlaceholder => !EsModuloVender && !EsModuloEncargos;
         public string ModuloActualTitulo => _moduloActivo.Titulo;
         public string ModuloActualDescripcion => _moduloActivo.Descripcion;
         public string ModuloActualIconoClave => _moduloActivo.IconoClave;
-        public string ResumenEstado => EsModuloVender ? Pos.ResumenEstado : "Módulo en preparación";
+
+        // La barra de herramientas muestra "Punto de venta" para Vender y el nombre del modulo en el resto.
+        public string TituloBarraHerramientas => EsModuloVender ? "Punto de venta" : ModuloActualTitulo;
+
+        public string EstadoTexto
+        {
+            get
+            {
+                if (EsModuloPlaceholder)
+                    return "En preparación";
+                if (EsModuloVender)
+                    return Pos.EstadoTexto;
+                return "Listo";
+            }
+        }
+
+        public string ResumenEstado
+        {
+            get
+            {
+                if (EsModuloVender)
+                    return Pos.ResumenEstado;
+                if (EsModuloEncargos)
+                    return Encargos.ResumenEstado;
+                return "Módulo en preparación";
+            }
+        }
 
         public async Task InicializarAsync()
         {
             await Pos.InicializarAsync();
+            await Encargos.InicializarAsync();
             ActualizarBadgeEncargos();
         }
 
-        private void Seleccionar(ModuloNavegacionViewModel modulo)
+        private async Task SeleccionarAsync(ModuloNavegacionViewModel modulo)
         {
             if (ReferenceEquals(_moduloActivo, modulo))
                 return;
@@ -72,25 +104,39 @@ namespace FitBite_DesktopApp.UI.ViewModels
             _moduloActivo.FijarActivo(true);
 
             Avisar(nameof(EsModuloVender));
+            Avisar(nameof(EsModuloEncargos));
             Avisar(nameof(EsModuloPlaceholder));
             Avisar(nameof(ModuloActualTitulo));
             Avisar(nameof(ModuloActualDescripcion));
             Avisar(nameof(ModuloActualIconoClave));
+            Avisar(nameof(TituloBarraHerramientas));
+            Avisar(nameof(EstadoTexto));
             Avisar(nameof(ResumenEstado));
+
+            if (EsModuloEncargos)
+                await Encargos.RefrescarAsync();
         }
 
         private void AlCambiarPos(object? sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName == nameof(PosViewModel.EncargosPendientes))
+            if (e.PropertyName == nameof(PosViewModel.ResumenEstado))
+                Avisar(nameof(ResumenEstado));
+            else if (e.PropertyName == nameof(PosViewModel.EstadoTexto) && EsModuloVender)
+                Avisar(nameof(EstadoTexto));
+        }
+
+        private void AlCambiarEncargos(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(EncargosViewModel.Pendientes))
                 ActualizarBadgeEncargos();
-            else if (e.PropertyName == nameof(PosViewModel.ResumenEstado))
+            else if (e.PropertyName == nameof(EncargosViewModel.ResumenEstado))
                 Avisar(nameof(ResumenEstado));
         }
 
         private void ActualizarBadgeEncargos()
         {
             var encargos = ModulosOperacion.FirstOrDefault(m => m.Clave == "encargos");
-            encargos?.FijarBadge(Pos.EncargosPendientes > 0 ? Pos.EncargosPendientes.ToString() : string.Empty);
+            encargos?.FijarBadge(Encargos.Pendientes > 0 ? Encargos.Pendientes.ToString() : string.Empty);
         }
     }
 }

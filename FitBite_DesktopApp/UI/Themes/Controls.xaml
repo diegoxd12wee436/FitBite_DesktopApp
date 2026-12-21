@@ -240,6 +240,12 @@
         <Setter Property="FontSize" Value="14.5"/>
     </Style>
 
+    <Style x:Key="Estilo.BotonPrimarioChico" TargetType="Button" BasedOn="{StaticResource Estilo.BotonPrimario}">
+        <Setter Property="Height" Value="36"/>
+        <Setter Property="Padding" Value="12,0"/>
+        <Setter Property="FontSize" Value="13.5"/>
+    </Style>
+
     <Style x:Key="Estilo.BotonPeligro" TargetType="Button">
         <Setter Property="Template" Value="{StaticResource PlantillaBotonOscuro}"/>
         <Setter Property="Background" Value="{StaticResource Pincel.Peligro}"/>
@@ -521,7 +527,54 @@
         </Setter>
     </Style>
 
-    <!-- ===== Botones pequenos del ticket ===== -->
+    <!-- ===== Campo de texto de varias lineas ===== -->
+    <Style x:Key="Estilo.CampoTextoArea" TargetType="TextBox">
+        <Setter Property="Height" Value="72"/>
+        <Setter Property="FontSize" Value="14.5"/>
+        <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}"/>
+        <Setter Property="Background" Value="{StaticResource Pincel.Superficie}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Pincel.Borde}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CaretBrush" Value="{StaticResource Pincel.Primario}"/>
+        <Setter Property="SelectionBrush" Value="{StaticResource Pincel.Primario}"/>
+        <Setter Property="SelectionOpacity" Value="0.25"/>
+        <Setter Property="AcceptsReturn" Value="True"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="VerticalContentAlignment" Value="Top"/>
+        <Setter Property="Padding" Value="10,8"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Border x:Name="Borde" Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="4" SnapsToDevicePixels="True">
+                        <Grid>
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"
+                                          VerticalAlignment="Stretch" Focusable="False"
+                                          HorizontalScrollBarVisibility="Disabled"
+                                          VerticalScrollBarVisibility="Auto"/>
+                            <Border x:Name="Foco" Margin="1" BorderBrush="{StaticResource Pincel.Primario}"
+                                    BorderThickness="2" CornerRadius="3" Visibility="Collapsed"
+                                    IsHitTestVisible="False"/>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Foco" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="Borde" Property="BorderBrush" Value="{StaticResource Pincel.Primario}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Borde" Property="Background" Value="{StaticResource Pincel.SuperficieAlt}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===== Botones pequeños del ticket ===== -->
     <Style x:Key="Estilo.BotonStepper" TargetType="Button">
         <Setter Property="Width" Value="26"/>
         <Setter Property="Height" Value="26"/>

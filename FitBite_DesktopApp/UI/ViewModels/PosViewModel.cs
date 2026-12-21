@@ -12,7 +12,8 @@ namespace FitBite_DesktopApp.UI.ViewModels
     {
         Exito,
         Error,
-        Confirmacion
+        Confirmacion,
+        ConfirmacionPrimaria
     }
 
     // Logica de la pantalla Vender: catalogo, ticket, cobro en efectivo y ventas del dia.
@@ -22,7 +23,6 @@ namespace FitBite_DesktopApp.UI.ViewModels
         private readonly VentaService _ventaService;
         private readonly MetodoPagoService _metodoPagoService;
         private readonly ConfiguracionNegocioService _configuracionService;
-        private readonly EncargoService _encargoService;
         private readonly DispatcherTimer _reloj;
 
         private readonly List<ProductoVentaViewModel> _todosLosProductos = new();
@@ -55,7 +55,6 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
         private string _estadoTexto = "Cargando...";
         private string _fechaHoraTexto = string.Empty;
-        private int _encargosPendientes;
         private int _ventasHoyCantidad;
         private decimal _ventasHoyTotal;
 
@@ -63,14 +62,12 @@ namespace FitBite_DesktopApp.UI.ViewModels
             ProductoService productoService,
             VentaService ventaService,
             MetodoPagoService metodoPagoService,
-            ConfiguracionNegocioService configuracionService,
-            EncargoService encargoService)
+            ConfiguracionNegocioService configuracionService)
         {
             _productoService = productoService;
             _ventaService = ventaService;
             _metodoPagoService = metodoPagoService;
             _configuracionService = configuracionService;
-            _encargoService = encargoService;
 
             AgregarProductoCommand = new RelayCommand(p => { if (p is ProductoVentaViewModel producto) AgregarProducto(producto); });
             AumentarLineaCommand = new RelayCommand(p => { if (p is LineaTicketViewModel linea) AumentarLinea(linea); });
@@ -128,7 +125,6 @@ namespace FitBite_DesktopApp.UI.ViewModels
         public string SimboloMoneda => _simboloMoneda;
         public string FechaHoraTexto => _fechaHoraTexto;
         public string EstadoTexto => _estadoTexto;
-        public int EncargosPendientes => _encargosPendientes;
         public string VentasHoyTotalTexto => Formato.Moneda(_ventasHoyTotal, _simboloMoneda);
 
         public string TextoBusqueda
@@ -313,7 +309,6 @@ namespace FitBite_DesktopApp.UI.ViewModels
                 await RecargarCatalogoAsync();
                 await CargarMetodosPagoAsync();
                 await RecargarVentasHoyAsync();
-                await RecargarEncargosPendientesAsync();
 
                 _inicializado = true;
                 FijarEstado("Listo");
@@ -798,13 +793,6 @@ namespace FitBite_DesktopApp.UI.ViewModels
             Avisar(nameof(ResumenHoyDetalle));
             Avisar(nameof(VentasDiaResumen));
             Avisar(nameof(VentasDiaVacio));
-        }
-
-        private async Task RecargarEncargosPendientesAsync()
-        {
-            var pendientes = await _encargoService.ObtenerTodosAsync(EstadoEncargo.Pendiente);
-            _encargosPendientes = pendientes.Count;
-            Avisar(nameof(EncargosPendientes));
         }
 
         private async Task AbrirVentasDiaAsync()

@@ -24,6 +24,9 @@ namespace FitBite_DesktopApp.UI.Helpers
         public static string FechaCorta(DateTime fecha) =>
             $"{Dias[(int)fecha.DayOfWeek]} {fecha.Day} {Meses[fecha.Month - 1]}";
 
+        public static string FechaCorta(DateOnly fecha) =>
+            FechaCorta(fecha.ToDateTime(TimeOnly.MinValue));
+
         public static string FechaHora(DateTime fecha) =>
             $"{FechaCorta(fecha)} · {fecha:HH:mm}";
 

@@ -6,7 +6,7 @@ using FitBite_DesktopApp.UI.ViewModels;
 
 namespace FitBite_DesktopApp
 {
-    // Ventana principal: barra de titulo, navegacion lateral, atajos y dialogos superpuestos.
+    // Ventana principal: navegacion lateral, atajos y dialogos superpuestos.
     public partial class MainWindow : Window
     {
         private readonly ShellViewModel _vm;
@@ -27,6 +27,7 @@ namespace FitBite_DesktopApp
             _vm = vm;
             DataContext = vm;
             vm.Pos.PropertyChanged += Pos_PropertyChanged;
+            vm.Encargos.PropertyChanged += Encargos_PropertyChanged;
         }
 
         private async void Window_Loaded(object sender, RoutedEventArgs e)
@@ -41,11 +42,15 @@ namespace FitBite_DesktopApp
                 VistaPos.EnfocarBuscador();
         }
 
+        private bool HayOverlayAbierto =>
+            _vm.Pos.DialogoVisible || _vm.Pos.VentasDiaVisible ||
+            _vm.Encargos.DialogoVisible || _vm.Encargos.FormularioVisible;
+
         private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key == Key.F2)
             {
-                if (_vm.Pos.DialogoVisible || _vm.Pos.VentasDiaVisible)
+                if (HayOverlayAbierto)
                     return;
 
                 if (!_vm.EsModuloVender)
@@ -56,7 +61,7 @@ namespace FitBite_DesktopApp
             }
             else if (e.Key == Key.F8)
             {
-                if (_vm.Pos.DialogoVisible || _vm.Pos.VentasDiaVisible || !_vm.EsModuloVender)
+                if (HayOverlayAbierto || !_vm.EsModuloVender)
                     return;
 
                 if (_vm.Pos.CobrarCommand.CanExecute(null))
@@ -69,6 +74,16 @@ namespace FitBite_DesktopApp
                 if (_vm.Pos.DialogoVisible)
                 {
                     _vm.Pos.CerrarDialogo();
+                    e.Handled = true;
+                }
+                else if (_vm.Encargos.DialogoVisible)
+                {
+                    _vm.Encargos.CerrarDialogo();
+                    e.Handled = true;
+                }
+                else if (_vm.Encargos.FormularioVisible)
+                {
+                    _vm.Encargos.CerrarFormularioCommand.Execute(null);
                     e.Handled = true;
                 }
                 else if (_vm.Pos.VentasDiaVisible)
@@ -113,6 +128,44 @@ namespace FitBite_DesktopApp
                 else if (!_vm.Pos.DialogoVisible && _vm.EsModuloVender)
                 {
                     VistaPos.EnfocarBuscador();
+                }
+            }
+        }
+
+        private void Encargos_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(EncargosViewModel.FormularioVisible))
+            {
+                if (_vm.Encargos.FormularioVisible)
+                {
+                    Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+                    {
+                        CampoFormularioCliente.Focus();
+                        CampoFormularioCliente.SelectAll();
+                        Keyboard.Focus(CampoFormularioCliente);
+                    }));
+                }
+                else if (!_vm.Encargos.DialogoVisible && _vm.EsModuloEncargos)
+                {
+                    VistaEncargos.EnfocarNuevoEncargo();
+                }
+            }
+            else if (e.PropertyName == nameof(EncargosViewModel.DialogoVisible))
+            {
+                if (_vm.Encargos.DialogoVisible)
+                {
+                    // En confirmaciones se enfoca Cancelar para evitar acciones por accidente.
+                    Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+                    {
+                        if (_vm.Encargos.DialogoTieneSecundario)
+                            BotonDialogoEncargosCancelar.Focus();
+                        else
+                            BotonDialogoEncargosAceptar.Focus();
+                    }));
+                }
+                else if (!_vm.Encargos.FormularioVisible && _vm.EsModuloEncargos)
+                {
+                    VistaEncargos.EnfocarNuevoEncargo();
                 }
             }
         }
