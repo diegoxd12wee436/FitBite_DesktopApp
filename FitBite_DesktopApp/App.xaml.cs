@@ -22,6 +22,7 @@ namespace FitBite_DesktopApp
                     services.AddInfrastructure();
                     services.AddArchivoLogging();
                     services.AddSingleton<UI.ViewModels.PosViewModel>();
+                    services.AddSingleton<UI.ViewModels.EncargosViewModel>();
                     services.AddSingleton<UI.ViewModels.ShellViewModel>();
                     services.AddSingleton<MainWindow>();
                 })
@@ -33,6 +34,10 @@ namespace FitBite_DesktopApp
             base.OnStartup(e);
 
             var logger = _host.Services.GetRequiredService<ILoggerFactory>().CreateLogger("FitBite_DesktopApp.App");
+            DispatcherUnhandledException += (_, args) =>
+            {
+                logger.LogError(args.Exception, "Excepcion no controlada en la interfaz");
+            };
 
             try
             {
