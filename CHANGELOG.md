@@ -163,3 +163,16 @@ El `Token` se obtiene con @BotFather y el chat id se puede ver en los logs al es
 - Modulos aun no implementados (Encargos, Productos, Inventario, Finanzas, Empleados, Ajustes, Ayuda) muestran una pantalla "Proximamente" con boton para volver a Vender.
 - Pruebas: 90 pruebas de backend en verde; la interfaz se verifico manualmente con una base demo temporal (productos con y sin foto, encargos pendientes, ventas del dia, cobro y anulacion).
 - Paquetes nuevos: ninguno (se usa WPF y lo ya instalado).
+
+## [Fase 12] Pantalla de Encargos en XAML/WPF
+
+- Se implementó la pantalla Encargos directamente en XAML sobre `EncargoService`: `EncargosViewModel`, `EncargoItemViewModel`, `FiltroEncargoViewModel` y `UI/Views/EncargosView.xaml`.
+- Lista filtrable (Pendientes inicial, Entregados, Cancelados, Todos) con resumen real de pendientes y monto por cobrar, tarjetas con datos del encargo, notas y precio o "Sin cobro", e insignias de estado.
+- Acciones solo para pendientes: Editar, Cancelar (confirmación roja) y Entregar (confirmación verde que avisa del ingreso en Finanzas); los estados vacíos explican qué sigue y permiten crear un encargo.
+- Formulario emergente para nuevo encargo o edición con validaciones (cliente, descripción, cantidad, precio, fecha de entrega no anterior al pedido); el error se muestra en un pie fijo siempre visible.
+- El contador de pendientes de la barra lateral pasó de `PosViewModel` a `EncargosViewModel` y se actualiza al crear, entregar o cancelar; la barra de herramientas y la barra de estado cambian según el módulo activo (título, "Ventas de hoy" y atajos F2/F8 solo en Vender).
+- Se agregaron estilos reutilizables de campo multilínea y botón primario chico, y utilidades de formato de fecha para encargos.
+- Atajos: Esc cierra el diálogo o formulario de Encargos; Enter confirma el diálogo enfocado, guarda el formulario (salvo en campos multilínea) y en confirmaciones el foco inicia en Cancelar para evitar acciones accidentales.
+- Se registra en el log cualquier excepción no controlada de la interfaz para facilitar el diagnóstico.
+- Pruebas: 90 pruebas de backend en verde; la interfaz se verificó manualmente con la base demo (alta, edición con validación, entrega, cancelación, filtros, estados vacíos, Esc/Enter y tamaño mínimo 1280x720 lógico).
+- Paquetes nuevos: ninguno.

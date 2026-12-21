@@ -26,9 +26,9 @@
   - Grupo **OPERACIÓN**: Vender, Encargos (con contador de pendientes), Productos, Inventario, Finanzas, Empleados.
   - Grupo **SISTEMA**: Ajustes, Ayuda.
   - Pie con el resumen real de ventas de hoy.
-- Barra de herramientas de 44 px: nombre de la pantalla, nombre del negocio desde `ConfiguracionNegocio` y botón "Ventas de hoy".
-- Barra de estado de 28 px: estado, resumen del ticket, atajos F2 (Buscar) y F8 (Cobrar) y fecha y hora.
-- El contenido del módulo activo ocupa el resto; los módulos aún no implementados muestran una pantalla "Próximamente" con botón para volver a Vender.
+- Barra de herramientas de 44 px: título del módulo activo ("Punto de venta" en Vender, el nombre del módulo en el resto), nombre del negocio desde `ConfiguracionNegocio` y botón "Ventas de hoy" (visible solo en Vender).
+- Barra de estado de 28 px: estado del módulo, resumen contextual (ticket en Vender, resumen de encargos en Encargos), atajos F2 (Buscar) y F8 (Cobrar) solo en Vender, y fecha y hora.
+- El contenido del módulo activo ocupa el resto; los módulos aún no implementados (Productos, Inventario, Finanzas, Empleados, Ajustes, Ayuda) muestran una pantalla "Próximamente" con botón para volver a Vender.
 
 ## Pantalla de Vender (POS)
 
@@ -38,7 +38,19 @@
 - Ticket fijo a la derecha de 384 px: líneas con control de cantidad, total único grande, métodos de pago desde la base (Efectivo preseleccionado), efectivo recibido, cambio, montos rápidos y botón verde "Cobrar".
 - Atajos: F2 enfoca el buscador, Enter agrega el primer producto disponible, F8 cobra, Esc cierra diálogos/overlays o limpia la búsqueda.
 - Ventana "Ventas de hoy" con las ventas reales del día y opción de anular (devuelve el stock automáticamente).
-- Diálogos propios de éxito, error y confirmación; en confirmaciones el foco inicia en Cancelar.
+- Diálogos propios de éxito, error y confirmación; en confirmaciones el foco inicia en Cancelar y Enter/Esc cancelan sin ejecutar la acción.
+
+## Pantalla de Encargos
+
+- Lista de pedidos especiales sobre `EncargoService`, con pestañas de filtro: Pendientes (inicial), Entregados, Cancelados y Todos.
+- Encabezado con resumen real: pendientes y monto por cobrar (o entregados/cancelados cuando no hay pendientes), y botón "Nuevo encargo".
+- Tarjetas con inicial del cliente, nombre, teléfono, descripción, cantidad, fecha del pedido, fecha de entrega, notas opcionales, precio total (o "Sin cobro") e insignia de estado.
+- Acciones solo en pendientes: Editar, Cancelar (rojo suave) y Entregar (verde). Los entregados y cancelados quedan como historial sin acciones.
+- Estados vacíos diferenciados: sin encargos, sin pendientes, sin entregados o sin cancelados, con botón para crear un encargo.
+- Formulario emergente para crear o editar: cliente y descripción obligatorios, teléfono, fecha de entrega opcional (dd/mm/aaaa), cantidad mayor a cero, precio total opcional no negativo y notas. El error de validación se muestra en el pie fijo del formulario.
+- Al entregar un encargo con precio se avisa que se registrará un ingreso en Finanzas; la confirmación de entrega usa botón verde y la de cancelar botón rojo, con foco inicial en Cancelar.
+- El contador de pendientes de la barra lateral y el resumen de la barra de estado se actualizan al crear, entregar o cancelar.
+- Esc cierra el diálogo o el formulario; Enter en formularios guarda (salvo en campos multilínea) y en diálogos activa el botón enfocado.
 
 ## Reglas alineadas al backend real
 
