@@ -352,6 +352,40 @@
             </MultiTrigger>
         </Style.Triggers>
     </Style>
+
+    <!-- Boton positivo suave: reactivar sin confirmacion destructiva -->
+    <Style x:Key="Estilo.BotonPrimarioSuave" TargetType="Button">
+        <Setter Property="Template" Value="{StaticResource PlantillaBotonClaro}"/>
+        <Setter Property="Background" Value="{StaticResource Pincel.Superficie}"/>
+        <Setter Property="Foreground" Value="{StaticResource Pincel.PrimarioOscuro}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Pincel.PrimarioLinea}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Height" Value="30"/>
+        <Setter Property="Padding" Value="10,0"/>
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Style.Triggers>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsMouseOver" Value="True"/>
+                    <Condition Property="IsEnabled" Value="True"/>
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{StaticResource Pincel.PrimarioSuave}"/>
+                <Setter Property="BorderBrush" Value="{StaticResource Pincel.Primario}"/>
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsPressed" Value="True"/>
+                    <Condition Property="IsEnabled" Value="True"/>
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{StaticResource Pincel.PrimarioLinea}"/>
+            </MultiTrigger>
+        </Style.Triggers>
+    </Style>
+
     <!-- ===== Boton solo icono ===== -->
     <Style x:Key="Estilo.BotonIcono" TargetType="Button">
         <Setter Property="Width" Value="32"/>
@@ -504,7 +538,7 @@
                             BorderThickness="{TemplateBinding BorderThickness}"
                             CornerRadius="4" SnapsToDevicePixels="True">
                         <Grid>
-                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"
+                            <ScrollViewer x:Name="PART_ContentHost"
                                           VerticalAlignment="Center" Focusable="False"
                                           HorizontalScrollBarVisibility="Hidden"
                                           VerticalScrollBarVisibility="Hidden"/>
@@ -551,7 +585,7 @@
                             BorderThickness="{TemplateBinding BorderThickness}"
                             CornerRadius="4" SnapsToDevicePixels="True">
                         <Grid>
-                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"
+                            <ScrollViewer x:Name="PART_ContentHost"
                                           VerticalAlignment="Stretch" Focusable="False"
                                           HorizontalScrollBarVisibility="Disabled"
                                           VerticalScrollBarVisibility="Auto"/>
@@ -567,6 +601,179 @@
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Borde" Property="Background" Value="{StaticResource Pincel.SuperficieAlt}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===== Desplegable (ComboBox) sobrio ===== -->
+    <Style x:Key="Estilo.ComboBoxItem" TargetType="ComboBoxItem">
+        <Setter Property="Padding" Value="10,8"/>
+        <Setter Property="FontSize" Value="14.5"/>
+        <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBoxItem">
+                    <Border x:Name="Fondo" Background="Transparent" CornerRadius="3"
+                            Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                        <Grid>
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                            <Border x:Name="AnilloFoco" Margin="0" BorderBrush="{StaticResource Pincel.Primario}"
+                                    BorderThickness="2" CornerRadius="3" Visibility="Collapsed"
+                                    IsHitTestVisible="False"/>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="Fondo" Property="Background" Value="{StaticResource Pincel.SuperficieAlt}"/>
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Fondo" Property="Background" Value="{StaticResource Pincel.PrimarioSuave}"/>
+                            <Setter Property="Foreground" Value="{StaticResource Pincel.PrimarioOscuro}"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="AnilloFoco" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Estilo.ComboBox" TargetType="ComboBox">
+        <Setter Property="Height" Value="40"/>
+        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}"/>
+        <Setter Property="Background" Value="{StaticResource Pincel.Superficie}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Pincel.Borde}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="MaxDropDownHeight" Value="260"/>
+        <Setter Property="ItemContainerStyle" Value="{StaticResource Estilo.ComboBoxItem}"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBox">
+                    <Grid x:Name="Raiz" Background="Transparent">
+                        <ToggleButton x:Name="BotonDesplegar" Focusable="False" ClickMode="Press"
+                                      Background="{TemplateBinding Background}"
+                                      BorderBrush="{TemplateBinding BorderBrush}"
+                                      BorderThickness="{TemplateBinding BorderThickness}"
+                                      IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border x:Name="Fondo" Background="{TemplateBinding Background}"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                            CornerRadius="4" SnapsToDevicePixels="True">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="36"/>
+                                            </Grid.ColumnDefinitions>
+                                            <ContentPresenter Grid.Column="0" Margin="12,0,0,0"
+                                                              VerticalAlignment="Center" HorizontalAlignment="Left"
+                                                              Content="{Binding SelectionBoxItem, RelativeSource={RelativeSource AncestorType=ComboBox}}"
+                                                              ContentTemplate="{Binding SelectionBoxItemTemplate, RelativeSource={RelativeSource AncestorType=ComboBox}}"
+                                                              ContentStringFormat="{Binding SelectionBoxItemStringFormat, RelativeSource={RelativeSource AncestorType=ComboBox}}"/>
+                                            <Path Grid.Column="1" Width="12" Height="12" Stretch="Uniform"
+                                                  HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                  Data="{StaticResource Icono.chevron-down}"
+                                                  Stroke="{StaticResource Pincel.TextoSecundario}" StrokeThickness="2"
+                                                  StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                        </Grid>
+                                    </Border>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+
+                        <Border x:Name="Foco" Margin="1" BorderBrush="{StaticResource Pincel.Primario}"
+                                BorderThickness="2" CornerRadius="3" Visibility="Collapsed"
+                                IsHitTestVisible="False"/>
+
+                        <Popup x:Name="PART_Popup" Placement="Bottom" Focusable="False"
+                               AllowsTransparency="True" PopupAnimation="None"
+                               IsOpen="{TemplateBinding IsDropDownOpen}">
+                            <Border Background="{StaticResource Pincel.Superficie}"
+                                    BorderBrush="{StaticResource Pincel.BordeFuerte}" BorderThickness="1"
+                                    CornerRadius="4" Padding="4" Margin="0,4,0,0"
+                                    MinWidth="{Binding ActualWidth, ElementName=Raiz}">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                              Focusable="False">
+                                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                </ScrollViewer>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="BotonDesplegar" Property="BorderBrush" Value="{StaticResource Pincel.BordeFuerte}"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Foco" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="BotonDesplegar" Property="BorderBrush" Value="{StaticResource Pincel.Primario}"/>
+                        </Trigger>
+                        <Trigger Property="IsDropDownOpen" Value="True">
+                            <Setter TargetName="BotonDesplegar" Property="BorderBrush" Value="{StaticResource Pincel.Primario}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="BotonDesplegar" Property="Background" Value="{StaticResource Pincel.SuperficieAlt}"/>
+                            <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSuave}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===== Casilla de verificacion ===== -->
+    <Style x:Key="Estilo.Casilla" TargetType="CheckBox">
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSecundario}"/>
+        <Setter Property="FontSize" Value="13.5"/>
+        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <Grid Background="Transparent">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border x:Name="Caja" Width="18" Height="18" CornerRadius="3" VerticalAlignment="Center"
+                                Background="{StaticResource Pincel.Superficie}"
+                                BorderBrush="{StaticResource Pincel.BordeFuerte}" BorderThickness="1.5"
+                                SnapsToDevicePixels="True">
+                            <Path x:Name="Marca" Width="12" Height="12" Stretch="Uniform"
+                                  Data="{StaticResource Icono.check}" Stroke="#FFFFFF" StrokeThickness="2.6"
+                                  StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Visibility="Collapsed"/>
+                        </Border>
+                        <ContentPresenter Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center"
+                                          RecognizesAccessKey="True"/>
+                        <Border x:Name="AnilloFoco" Grid.ColumnSpan="2" Margin="-4,-3"
+                                BorderBrush="{StaticResource Pincel.Primario}" BorderThickness="2"
+                                CornerRadius="4" Visibility="Collapsed" IsHitTestVisible="False"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Caja" Property="Background" Value="{StaticResource Pincel.Primario}"/>
+                            <Setter TargetName="Caja" Property="BorderBrush" Value="{StaticResource Pincel.Primario}"/>
+                            <Setter TargetName="Marca" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Caja" Property="BorderBrush" Value="{StaticResource Pincel.Primario}"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="AnilloFoco" Property="Visibility" Value="Visible"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

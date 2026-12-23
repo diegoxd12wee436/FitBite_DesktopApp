@@ -23,6 +23,7 @@ namespace FitBite_DesktopApp
                     services.AddArchivoLogging();
                     services.AddSingleton<UI.ViewModels.PosViewModel>();
                     services.AddSingleton<UI.ViewModels.EncargosViewModel>();
+                    services.AddSingleton<UI.ViewModels.ProductosViewModel>();
                     services.AddSingleton<UI.ViewModels.ShellViewModel>();
                     services.AddSingleton<MainWindow>();
                 })

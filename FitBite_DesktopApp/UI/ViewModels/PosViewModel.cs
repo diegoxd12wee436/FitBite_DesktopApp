@@ -323,6 +323,25 @@ namespace FitBite_DesktopApp.UI.ViewModels
             }
         }
 
+        // Se llama al volver a Vender para reflejar cambios hechos en Productos o Inventario.
+        public async Task RefrescarCatalogoAsync()
+        {
+            if (!_inicializado)
+            {
+                await InicializarAsync();
+                return;
+            }
+
+            try
+            {
+                await RecargarCatalogoAsync();
+            }
+            catch
+            {
+                // Si falla, se conserva el catalogo que ya estaba cargado.
+            }
+        }
+
         public void AgregarPrimerResultado()
         {
             var primero = ProductosVisibles.FirstOrDefault(p => p.EsDisponible);

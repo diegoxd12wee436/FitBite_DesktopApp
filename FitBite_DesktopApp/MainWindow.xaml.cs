@@ -1,6 +1,8 @@
 ﻿using System.ComponentModel;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 using FitBite_DesktopApp.UI.ViewModels;
 
@@ -28,6 +30,7 @@ namespace FitBite_DesktopApp
             DataContext = vm;
             vm.Pos.PropertyChanged += Pos_PropertyChanged;
             vm.Encargos.PropertyChanged += Encargos_PropertyChanged;
+            vm.Productos.PropertyChanged += Productos_PropertyChanged;
         }
 
         private async void Window_Loaded(object sender, RoutedEventArgs e)
@@ -44,7 +47,8 @@ namespace FitBite_DesktopApp
 
         private bool HayOverlayAbierto =>
             _vm.Pos.DialogoVisible || _vm.Pos.VentasDiaVisible ||
-            _vm.Encargos.DialogoVisible || _vm.Encargos.FormularioVisible;
+            _vm.Encargos.DialogoVisible || _vm.Encargos.FormularioVisible ||
+            _vm.Productos.DialogoVisible || _vm.Productos.FormularioVisible || _vm.Productos.CategoriasVisible;
 
         private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
         {
@@ -81,9 +85,24 @@ namespace FitBite_DesktopApp
                     _vm.Encargos.CerrarDialogo();
                     e.Handled = true;
                 }
+                else if (_vm.Productos.DialogoVisible)
+                {
+                    _vm.Productos.CerrarDialogo();
+                    e.Handled = true;
+                }
                 else if (_vm.Encargos.FormularioVisible)
                 {
                     _vm.Encargos.CerrarFormularioCommand.Execute(null);
+                    e.Handled = true;
+                }
+                else if (_vm.Productos.FormularioVisible)
+                {
+                    _vm.Productos.CerrarFormularioCommand.Execute(null);
+                    e.Handled = true;
+                }
+                else if (_vm.Productos.CategoriasVisible)
+                {
+                    _vm.Productos.CerrarCategoriasCommand.Execute(null);
                     e.Handled = true;
                 }
                 else if (_vm.Pos.VentasDiaVisible)
@@ -92,6 +111,10 @@ namespace FitBite_DesktopApp
                     e.Handled = true;
                 }
                 else if (_vm.EsModuloVender && VistaPos.LimpiarBusquedaConEsc())
+                {
+                    e.Handled = true;
+                }
+                else if (_vm.EsModuloProductos && VistaProductos.LimpiarBusquedaConEsc())
                 {
                     e.Handled = true;
                 }
@@ -168,6 +191,114 @@ namespace FitBite_DesktopApp
                     VistaEncargos.EnfocarNuevoEncargo();
                 }
             }
+        }
+
+        private void Productos_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(ProductosViewModel.FormularioVisible))
+            {
+                if (_vm.Productos.FormularioVisible)
+                {
+                    Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+                    {
+                        CampoProductoNombre.Focus();
+                        CampoProductoNombre.SelectAll();
+                        Keyboard.Focus(CampoProductoNombre);
+                    }));
+                }
+                else if (!_vm.Productos.DialogoVisible && !_vm.Productos.CategoriasVisible && _vm.EsModuloProductos)
+                {
+                    VistaProductos.EnfocarBuscador();
+                }
+            }
+            else if (e.PropertyName == nameof(ProductosViewModel.DialogoVisible))
+            {
+                if (_vm.Productos.DialogoVisible)
+                {
+                    // En confirmaciones se enfoca Cancelar para evitar acciones por accidente.
+                    Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+                    {
+                        if (_vm.Productos.DialogoTieneSecundario)
+                            BotonDialogoProductosCancelar.Focus();
+                        else
+                            BotonDialogoProductosAceptar.Focus();
+                    }));
+                }
+                else if (!_vm.Productos.FormularioVisible && !_vm.Productos.CategoriasVisible && _vm.EsModuloProductos)
+                {
+                    VistaProductos.EnfocarBuscador();
+                }
+            }
+            else if (e.PropertyName == nameof(ProductosViewModel.CategoriasVisible))
+            {
+                if (_vm.Productos.CategoriasVisible)
+                {
+                    Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+                    {
+                        CampoNuevaCategoria.Focus();
+                        CampoNuevaCategoria.SelectAll();
+                        Keyboard.Focus(CampoNuevaCategoria);
+                    }));
+                }
+                else if (!_vm.Productos.DialogoVisible && !_vm.Productos.FormularioVisible && _vm.EsModuloProductos)
+                {
+                    VistaProductos.EnfocarBotonCategorias();
+                }
+            }
+        }
+
+        // Al pulsar Renombrar se activa la edicion inline y se enfoca el campo de esa fila.
+        private void RenombrarCategoria_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not FrameworkElement boton || boton.DataContext is not CategoriaGestionViewModel item)
+                return;
+
+            _vm.Productos.IniciarRenombrarCategoriaCommand.Execute(item);
+
+            Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+            {
+                DependencyObject? contenedor = boton;
+                while (contenedor != null && contenedor is not ContentPresenter)
+                    contenedor = VisualTreeHelper.GetParent(contenedor);
+
+                TextBox? campo = BuscarDescendiente<TextBox>(contenedor ?? boton, "NombreCategoriaEditable");
+                if (campo is null || !ReferenceEquals(campo.DataContext, item))
+                    return;
+
+                campo.Focus();
+                campo.SelectAll();
+                Keyboard.Focus(campo);
+            }));
+        }
+
+        // Enter guarda el nombre; el resto de teclas sigue escribiendo normal.
+        private void NombreCategoriaEditable_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Enter)
+                return;
+
+            e.Handled = true;
+            if (sender is FrameworkElement { DataContext: CategoriaGestionViewModel item }
+                && _vm.Productos.GuardarNombreCategoriaCommand.CanExecute(item))
+            {
+                _vm.Productos.GuardarNombreCategoriaCommand.Execute(item);
+            }
+        }
+
+        private static T? BuscarDescendiente<T>(DependencyObject raiz, string nombre) where T : FrameworkElement
+        {
+            int hijos = VisualTreeHelper.GetChildrenCount(raiz);
+            for (int i = 0; i < hijos; i++)
+            {
+                DependencyObject hijo = VisualTreeHelper.GetChild(raiz, i);
+                if (hijo is T encontrado && encontrado.Name == nombre)
+                    return encontrado;
+
+                T? resultado = BuscarDescendiente<T>(hijo, nombre);
+                if (resultado is not null)
+                    return resultado;
+            }
+            return null;
         }
     }
 }

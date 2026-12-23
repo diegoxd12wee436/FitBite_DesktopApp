@@ -9,12 +9,14 @@ namespace FitBite_DesktopApp.UI.ViewModels
     {
         private ModuloNavegacionViewModel _moduloActivo;
 
-        public ShellViewModel(PosViewModel pos, EncargosViewModel encargos)
+        public ShellViewModel(PosViewModel pos, EncargosViewModel encargos, ProductosViewModel productos)
         {
             Pos = pos;
             Encargos = encargos;
+            Productos = productos;
             Pos.PropertyChanged += AlCambiarPos;
             Encargos.PropertyChanged += AlCambiarEncargos;
+            Productos.PropertyChanged += AlCambiarProductos;
 
             ModulosOperacion.Add(new ModuloNavegacionViewModel(
                 "vender", "Vender", "shopping-bag", "Cobra productos del catálogo y calcula el cambio."));
@@ -48,6 +50,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
         public PosViewModel Pos { get; }
         public EncargosViewModel Encargos { get; }
+        public ProductosViewModel Productos { get; }
         public ObservableCollection<ModuloNavegacionViewModel> ModulosOperacion { get; } = new();
         public ObservableCollection<ModuloNavegacionViewModel> ModulosSistema { get; } = new();
         public ICommand SeleccionarModuloCommand { get; }
@@ -55,7 +58,8 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
         public bool EsModuloVender => _moduloActivo.Clave == "vender";
         public bool EsModuloEncargos => _moduloActivo.Clave == "encargos";
-        public bool EsModuloPlaceholder => !EsModuloVender && !EsModuloEncargos;
+        public bool EsModuloProductos => _moduloActivo.Clave == "productos";
+        public bool EsModuloPlaceholder => !EsModuloVender && !EsModuloEncargos && !EsModuloProductos;
         public string ModuloActualTitulo => _moduloActivo.Titulo;
         public string ModuloActualDescripcion => _moduloActivo.Descripcion;
         public string ModuloActualIconoClave => _moduloActivo.IconoClave;
@@ -83,6 +87,8 @@ namespace FitBite_DesktopApp.UI.ViewModels
                     return Pos.ResumenEstado;
                 if (EsModuloEncargos)
                     return Encargos.ResumenEstado;
+                if (EsModuloProductos)
+                    return Productos.ResumenEstado;
                 return "Módulo en preparación";
             }
         }
@@ -105,6 +111,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
             Avisar(nameof(EsModuloVender));
             Avisar(nameof(EsModuloEncargos));
+            Avisar(nameof(EsModuloProductos));
             Avisar(nameof(EsModuloPlaceholder));
             Avisar(nameof(ModuloActualTitulo));
             Avisar(nameof(ModuloActualDescripcion));
@@ -115,6 +122,10 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
             if (EsModuloEncargos)
                 await Encargos.RefrescarAsync();
+            else if (EsModuloProductos)
+                await Productos.RefrescarAsync();
+            else if (EsModuloVender)
+                await Pos.RefrescarCatalogoAsync();
         }
 
         private void AlCambiarPos(object? sender, PropertyChangedEventArgs e)
@@ -130,6 +141,12 @@ namespace FitBite_DesktopApp.UI.ViewModels
             if (e.PropertyName == nameof(EncargosViewModel.Pendientes))
                 ActualizarBadgeEncargos();
             else if (e.PropertyName == nameof(EncargosViewModel.ResumenEstado))
+                Avisar(nameof(ResumenEstado));
+        }
+
+        private void AlCambiarProductos(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(ProductosViewModel.ResumenEstado))
                 Avisar(nameof(ResumenEstado));
         }
 
