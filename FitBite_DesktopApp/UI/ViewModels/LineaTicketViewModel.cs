@@ -6,7 +6,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
     // Una linea del ticket actual: producto, cantidad y subtotal.
     public sealed class LineaTicketViewModel : ObservableObject
     {
-        private readonly Func<decimal, string> _formatear;
+        private Func<decimal, string> _formatear;
         private decimal _cantidad;
         private decimal _stockMaximo;
 
@@ -19,7 +19,6 @@ namespace FitBite_DesktopApp.UI.ViewModels
             Inicial = producto.Inicial;
             _stockMaximo = producto.StockActual;
             _formatear = formatear;
-            PrecioUnitarioTexto = $"{formatear(PrecioUnitario)} c/u";
         }
 
         public int ProductoId { get; }
@@ -27,9 +26,17 @@ namespace FitBite_DesktopApp.UI.ViewModels
         public decimal PrecioUnitario { get; }
         public BitmapImage? Imagen { get; }
         public string Inicial { get; }
-        public string PrecioUnitarioTexto { get; }
+        public string PrecioUnitarioTexto => $"{_formatear(PrecioUnitario)} c/u";
 
         public decimal Cantidad => _cantidad;
+        // Se actualiza cuando cambia la moneda en Ajustes.
+        public void ActualizarFormateador(Func<decimal, string> formatear)
+        {
+            _formatear = formatear;
+            Avisar(nameof(PrecioUnitarioTexto));
+            Avisar(nameof(ImporteTexto));
+        }
+
         public string CantidadTexto => Formato.Cantidad(_cantidad);
         public decimal Importe => Math.Round(PrecioUnitario * _cantidad, 2, MidpointRounding.AwayFromZero);
         public string ImporteTexto => _formatear(Importe);

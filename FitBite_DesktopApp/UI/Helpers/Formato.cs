@@ -21,14 +21,58 @@ namespace FitBite_DesktopApp.UI.Helpers
 
         public static string Cantidad(decimal cantidad) => cantidad.ToString("0.##", Cultura);
 
+        // Igual que Moneda, pero los negativos salen como "-C$120" y no "C$-120".
+        public static string MonedaConSigno(decimal monto, string simbolo)
+        {
+            return monto < 0 ? $"-{Moneda(-monto, simbolo)}" : Moneda(monto, simbolo);
+        }
+
         public static string FechaCorta(DateTime fecha) =>
             $"{Dias[(int)fecha.DayOfWeek]} {fecha.Day} {Meses[fecha.Month - 1]}";
+
+        // Fecha para rangos de reportes: "1 dic 2026".
+        public static string FechaMedia(DateOnly fecha) => $"{fecha.Day} {Meses[fecha.Month - 1]} {fecha.Year}";
 
         public static string FechaCorta(DateOnly fecha) =>
             FechaCorta(fecha.ToDateTime(TimeOnly.MinValue));
 
         public static string FechaHora(DateTime fecha) =>
             $"{FechaCorta(fecha)} · {fecha:HH:mm}";
+
+        // Deja solo digitos, "/" y "-" para los campos de fecha (dd/mm/aaaa).
+        public static string LimpiarFecha(string? texto)
+        {
+            if (string.IsNullOrWhiteSpace(texto))
+                return string.Empty;
+
+            var sb = new StringBuilder(10);
+            foreach (char c in texto)
+            {
+                if (char.IsDigit(c) || c == '/' || c == '-')
+                    sb.Append(c);
+                if (sb.Length >= 10)
+                    break;
+            }
+            return sb.ToString();
+        }
+
+        // Acepta dd/MM/yyyy, d/M/yyyy, dd-MM-yyyy y formatos equivalentes.
+        public static bool TryParsearFecha(string? texto, out DateOnly fecha)
+        {
+            fecha = default;
+            if (string.IsNullOrWhiteSpace(texto))
+                return false;
+
+            string limpio = texto.Trim();
+            string[] formatos = { "dd/MM/yyyy", "d/M/yyyy", "dd-MM-yyyy", "d-M-yyyy", "dd/MM/yy", "d/M/yy" };
+            if (DateTime.TryParseExact(limpio, formatos, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime valor)
+                || DateTime.TryParse(limpio, Cultura, DateTimeStyles.None, out valor))
+            {
+                fecha = DateOnly.FromDateTime(valor);
+                return true;
+            }
+            return false;
+        }
 
         // Deja solo digitos y un separador decimal; acepta coma o punto.
         public static string LimpiarNumero(string? texto)

@@ -31,6 +31,9 @@ namespace FitBite_DesktopApp
             vm.Pos.PropertyChanged += Pos_PropertyChanged;
             vm.Encargos.PropertyChanged += Encargos_PropertyChanged;
             vm.Productos.PropertyChanged += Productos_PropertyChanged;
+            vm.Inventario.PropertyChanged += Inventario_PropertyChanged;
+            vm.Finanzas.PropertyChanged += Finanzas_PropertyChanged;
+            vm.Empleados.PropertyChanged += Empleados_PropertyChanged;
         }
 
         private async void Window_Loaded(object sender, RoutedEventArgs e)
@@ -48,7 +51,11 @@ namespace FitBite_DesktopApp
         private bool HayOverlayAbierto =>
             _vm.Pos.DialogoVisible || _vm.Pos.VentasDiaVisible ||
             _vm.Encargos.DialogoVisible || _vm.Encargos.FormularioVisible ||
-            _vm.Productos.DialogoVisible || _vm.Productos.FormularioVisible || _vm.Productos.CategoriasVisible;
+            _vm.Productos.DialogoVisible || _vm.Productos.FormularioVisible || _vm.Productos.CategoriasVisible ||
+            _vm.Inventario.FormularioVisible || _vm.Inventario.Dialogo.Visible ||
+            _vm.Finanzas.FormularioVisible || _vm.Finanzas.CategoriasVisible || _vm.Finanzas.Dialogo.Visible ||
+            _vm.Empleados.FormularioVisible || _vm.Empleados.PagoVisible || _vm.Empleados.Dialogo.Visible ||
+            _vm.Ajustes.Dialogo.Visible;
 
         private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
         {
@@ -110,11 +117,60 @@ namespace FitBite_DesktopApp
                     _vm.Pos.CerrarVentasDiaCommand.Execute(null);
                     e.Handled = true;
                 }
+                else if (_vm.Inventario.Dialogo.Visible)
+                {
+                    _vm.Inventario.Dialogo.Cerrar();
+                    e.Handled = true;
+                }
+                else if (_vm.Finanzas.Dialogo.Visible)
+                {
+                    _vm.Finanzas.Dialogo.Cerrar();
+                    e.Handled = true;
+                }
+                else if (_vm.Empleados.Dialogo.Visible)
+                {
+                    _vm.Empleados.Dialogo.Cerrar();
+                    e.Handled = true;
+                }
+                else if (_vm.Ajustes.Dialogo.Visible)
+                {
+                    _vm.Ajustes.Dialogo.Cerrar();
+                    e.Handled = true;
+                }
+                else if (_vm.Inventario.FormularioVisible)
+                {
+                    _vm.Inventario.CerrarFormularioCommand.Execute(null);
+                    e.Handled = true;
+                }
+                else if (_vm.Finanzas.FormularioVisible)
+                {
+                    _vm.Finanzas.CerrarFormularioCommand.Execute(null);
+                    e.Handled = true;
+                }
+                else if (_vm.Finanzas.CategoriasVisible)
+                {
+                    _vm.Finanzas.CerrarCategoriasCommand.Execute(null);
+                    e.Handled = true;
+                }
+                else if (_vm.Empleados.FormularioVisible)
+                {
+                    _vm.Empleados.CerrarFormularioCommand.Execute(null);
+                    e.Handled = true;
+                }
+                else if (_vm.Empleados.PagoVisible)
+                {
+                    _vm.Empleados.CerrarPagoCommand.Execute(null);
+                    e.Handled = true;
+                }
                 else if (_vm.EsModuloVender && VistaPos.LimpiarBusquedaConEsc())
                 {
                     e.Handled = true;
                 }
                 else if (_vm.EsModuloProductos && VistaProductos.LimpiarBusquedaConEsc())
+                {
+                    e.Handled = true;
+                }
+                else if (_vm.EsModuloInventario && VistaInventario.LimpiarBusquedaConEsc())
                 {
                     e.Handled = true;
                 }
@@ -244,6 +300,136 @@ namespace FitBite_DesktopApp
                 {
                     VistaProductos.EnfocarBotonCategorias();
                 }
+            }
+        }
+
+        // Al cerrar un formulario se devuelve el foco al control que lo abrio.
+        private void Inventario_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName != nameof(InventarioViewModel.FormularioVisible))
+                return;
+
+            if (_vm.Inventario.FormularioVisible)
+            {
+                Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+                {
+                    CampoInventarioProducto.Focus();
+                    Keyboard.Focus(CampoInventarioProducto);
+                }));
+            }
+            else if (_vm.EsModuloInventario)
+            {
+                VistaInventario.EnfocarBotonRegistrar();
+            }
+        }
+
+        private void Finanzas_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(FinanzasViewModel.FormularioVisible))
+            {
+                if (_vm.Finanzas.FormularioVisible)
+                {
+                    Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+                    {
+                        CampoFinanzasMonto.Focus();
+                        CampoFinanzasMonto.SelectAll();
+                        Keyboard.Focus(CampoFinanzasMonto);
+                    }));
+                }
+                else if (!_vm.Finanzas.CategoriasVisible && _vm.EsModuloFinanzas)
+                {
+                    VistaFinanzas.EnfocarNuevoMovimiento();
+                }
+            }
+            else if (e.PropertyName == nameof(FinanzasViewModel.CategoriasVisible))
+            {
+                if (_vm.Finanzas.CategoriasVisible)
+                {
+                    Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+                    {
+                        CampoNuevaCategoriaFinanza.Focus();
+                        CampoNuevaCategoriaFinanza.SelectAll();
+                        Keyboard.Focus(CampoNuevaCategoriaFinanza);
+                    }));
+                }
+                else if (!_vm.Finanzas.FormularioVisible && _vm.EsModuloFinanzas)
+                {
+                    VistaFinanzas.EnfocarCategorias();
+                }
+            }
+        }
+
+        private void Empleados_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(EmpleadosViewModel.FormularioVisible))
+            {
+                if (_vm.Empleados.FormularioVisible)
+                {
+                    Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+                    {
+                        CampoEmpleadoNombre.Focus();
+                        CampoEmpleadoNombre.SelectAll();
+                        Keyboard.Focus(CampoEmpleadoNombre);
+                    }));
+                }
+                else if (!_vm.Empleados.PagoVisible && _vm.EsModuloEmpleados)
+                {
+                    VistaEmpleados.EnfocarNuevoEmpleado();
+                }
+            }
+            else if (e.PropertyName == nameof(EmpleadosViewModel.PagoVisible))
+            {
+                if (_vm.Empleados.PagoVisible)
+                {
+                    Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+                    {
+                        CampoPagoMonto.Focus();
+                        CampoPagoMonto.SelectAll();
+                        Keyboard.Focus(CampoPagoMonto);
+                    }));
+                }
+                else if (!_vm.Empleados.FormularioVisible && _vm.EsModuloEmpleados)
+                {
+                    VistaEmpleados.EnfocarNuevoEmpleado();
+                }
+            }
+        }
+
+        // Al pulsar Renombrar se activa la edicion inline y se enfoca el campo de esa fila.
+        private void RenombrarCategoriaFinanza_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not FrameworkElement boton || boton.DataContext is not CategoriaFinanzaGestionViewModel item)
+                return;
+
+            _vm.Finanzas.IniciarRenombrarCategoriaCommand.Execute(item);
+
+            Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+            {
+                DependencyObject? contenedor = boton;
+                while (contenedor != null && contenedor is not ContentPresenter)
+                    contenedor = VisualTreeHelper.GetParent(contenedor);
+
+                TextBox? campo = BuscarDescendiente<TextBox>(contenedor ?? boton, "NombreCategoriaFinanzaEditable");
+                if (campo is null || !ReferenceEquals(campo.DataContext, item))
+                    return;
+
+                campo.Focus();
+                campo.SelectAll();
+                Keyboard.Focus(campo);
+            }));
+        }
+
+        // Enter guarda el nombre; el resto de teclas sigue escribiendo normal.
+        private void NombreCategoriaFinanza_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Enter)
+                return;
+
+            e.Handled = true;
+            if (sender is FrameworkElement { DataContext: CategoriaFinanzaGestionViewModel item }
+                && _vm.Finanzas.GuardarNombreCategoriaCommand.CanExecute(item))
+            {
+                _vm.Finanzas.GuardarNombreCategoriaCommand.Execute(item);
             }
         }
 

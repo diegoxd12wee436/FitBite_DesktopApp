@@ -24,6 +24,15 @@ namespace FitBite_DesktopApp
                     services.AddSingleton<UI.ViewModels.PosViewModel>();
                     services.AddSingleton<UI.ViewModels.EncargosViewModel>();
                     services.AddSingleton<UI.ViewModels.ProductosViewModel>();
+                    services.AddSingleton<UI.ViewModels.InventarioViewModel>();
+                    services.AddSingleton<UI.ViewModels.FinanzasViewModel>();
+                    services.AddSingleton<UI.ViewModels.EmpleadosViewModel>();
+                    services.AddSingleton<UI.ViewModels.AjustesViewModel>();
+                    services.AddSingleton<UI.ViewModels.AyudaViewModel>(sp => new UI.ViewModels.AyudaViewModel(
+                        sp.GetRequiredService<Application.Services.ConfiguracionNegocioService>(),
+                        sp.GetRequiredService<Application.Abstractions.IAlmacenRespaldos>(),
+                        sp.GetRequiredService<Application.Abstractions.IConfiguracionTelegramStore>(),
+                        RutaBaseDatos.RutaPorDefecto()));
                     services.AddSingleton<UI.ViewModels.ShellViewModel>();
                     services.AddSingleton<MainWindow>();
                 })

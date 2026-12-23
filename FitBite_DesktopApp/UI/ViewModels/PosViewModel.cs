@@ -342,6 +342,42 @@ namespace FitBite_DesktopApp.UI.ViewModels
             }
         }
 
+        // Se llama cuando Ajustes guarda el nombre del negocio, la moneda o los metodos de pago.
+        public async Task RefrescarConfiguracionAsync()
+        {
+            if (!_inicializado)
+            {
+                await InicializarAsync();
+                return;
+            }
+
+            try
+            {
+                var configuracion = await _configuracionService.ObtenerAsync();
+                _nombreNegocio = string.IsNullOrWhiteSpace(configuracion.NombreNegocio)
+                    ? "Mi negocio"
+                    : configuracion.NombreNegocio.Trim();
+                _simboloMoneda = string.IsNullOrWhiteSpace(configuracion.Moneda)
+                    ? "$"
+                    : configuracion.Moneda.Trim();
+
+                Avisar(nameof(NombreNegocio));
+                Avisar(nameof(SimboloMoneda));
+
+                foreach (var linea in Lineas)
+                    linea.ActualizarFormateador(monto => Formato.Moneda(monto, _simboloMoneda));
+
+                await RecargarCatalogoAsync();
+                await CargarMetodosPagoAsync();
+                await RecargarVentasHoyAsync();
+                ActualizarTotalesYEstado();
+            }
+            catch
+            {
+                // Si falla, se conserva la configuracion que ya estaba cargada.
+            }
+        }
+
         public void AgregarPrimerResultado()
         {
             var primero = ProductosVisibles.FirstOrDefault(p => p.EsDisponible);

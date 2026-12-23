@@ -1,0 +1,91 @@
+<UserControl x:Class="FitBite_DesktopApp.UI.Views.DialogoModal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Visibility="{Binding Visible, Converter={StaticResource BoolAVisible}}">
+    <!-- Dialogo generico para los modulos: exito, error o confirmacion. Datos en DialogoViewModel. -->
+    <Grid Background="{StaticResource Pincel.VeloModal}">
+        <Border Width="460" Background="{StaticResource Pincel.Superficie}"
+                BorderBrush="{StaticResource Pincel.Borde}" BorderThickness="1" CornerRadius="4"
+                Padding="24,22,24,20" HorizontalAlignment="Center" VerticalAlignment="Center"
+                KeyboardNavigation.TabNavigation="Cycle">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Width="44" Height="44" CornerRadius="22" VerticalAlignment="Top">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="{StaticResource Pincel.PrimarioSuave}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding EsPeligro}" Value="True">
+                                        <Setter Property="Background" Value="{StaticResource Pincel.PeligroSuave}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <Path Width="22" Height="22" Stretch="Uniform"
+                              Data="{Binding IconoClave, Converter={StaticResource Icono}}">
+                            <Path.Style>
+                                <Style TargetType="Path">
+                                    <Setter Property="Stroke" Value="{StaticResource Pincel.Primario}"/>
+                                    <Setter Property="StrokeThickness" Value="2"/>
+                                    <Setter Property="StrokeLineJoin" Value="Round"/>
+                                    <Setter Property="StrokeStartLineCap" Value="Round"/>
+                                    <Setter Property="StrokeEndLineCap" Value="Round"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding EsPeligro}" Value="True">
+                                            <Setter Property="Stroke" Value="{StaticResource Pincel.Peligro}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Path.Style>
+                        </Path>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="14,0,0,0">
+                        <TextBlock Text="{Binding Titulo}" FontFamily="{StaticResource Fuente.Titulo}"
+                                   FontSize="19" FontWeight="Bold" Foreground="{StaticResource Pincel.Texto}"
+                                   TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding Mensaje}" FontSize="14.5"
+                                   Foreground="{StaticResource Pincel.TextoSecundario}" TextWrapping="Wrap"
+                                   Margin="0,4,0,0" LineHeight="21"/>
+                    </StackPanel>
+                </Grid>
+
+                <Border Background="{StaticResource Pincel.SuperficieAlt}"
+                        BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="1"
+                        CornerRadius="4" Padding="12,10" Margin="0,16,0,0"
+                        Visibility="{Binding TieneDetalle, Converter={StaticResource BoolAVisible}}">
+                    <TextBlock Text="{Binding Detalle}" FontSize="13.5"
+                               Foreground="{StaticResource Pincel.TextoSecundario}" TextWrapping="Wrap"
+                               LineHeight="20"/>
+                </Border>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+                    <Button x:Name="BotonCancelar" Content="Cancelar"
+                            Style="{StaticResource Estilo.BotonSecundario}" Height="44" MinWidth="104"
+                            Padding="16,0" FontSize="14.5" Margin="0,0,8,0"
+                            Command="{Binding SecundarioCommand}"
+                            Visibility="{Binding TieneSecundario, Converter={StaticResource BoolAVisible}}"
+                            AutomationProperties.Name="Cancelar"/>
+                    <Button x:Name="BotonConfirmarPeligro" Content="{Binding TextoPrimario}"
+                            Style="{StaticResource Estilo.BotonPeligro}"
+                            Command="{Binding PrimarioCommand}"
+                            Visibility="{Binding EsConfirmacionPeligro, Converter={StaticResource BoolAVisible}}"
+                            AutomationProperties.Name="{Binding TextoPrimario}"/>
+                    <Button x:Name="BotonConfirmarPrimario" Content="{Binding TextoPrimario}"
+                            Style="{StaticResource Estilo.BotonPrimarioDialogo}"
+                            Command="{Binding PrimarioCommand}"
+                            Visibility="{Binding EsConfirmacionPrimaria, Converter={StaticResource BoolAVisible}}"
+                            AutomationProperties.Name="{Binding TextoPrimario}"/>
+                    <Button x:Name="BotonAceptar" Content="{Binding TextoPrimario}"
+                            Style="{StaticResource Estilo.BotonPrimarioDialogo}"
+                            Command="{Binding PrimarioCommand}"
+                            Visibility="{Binding EsSoloAceptar, Converter={StaticResource BoolAVisible}}"
+                            AutomationProperties.Name="{Binding TextoPrimario}"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

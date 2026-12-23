@@ -26,6 +26,50 @@
             <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSecundario}"/>
             <Setter Property="Margin" Value="0,0,0,5"/>
         </Style>
+
+        <!-- Opcion seleccionable (Entrada/Salida/Ajuste, Gasto/Ingreso) sobria con verde suave -->
+        <Style x:Key="Estilo.Opcion" TargetType="Button">
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSecundario}"/>
+            <Setter Property="Background" Value="{StaticResource Pincel.Superficie}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Pincel.Borde}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Fondo" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="3" SnapsToDevicePixels="True">
+                            <Grid>
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                  Margin="{TemplateBinding Padding}"/>
+                                <Border x:Name="Anillo" Margin="1" BorderBrush="{StaticResource Pincel.Primario}"
+                                        BorderThickness="2" CornerRadius="2" Visibility="Collapsed"
+                                        IsHitTestVisible="False"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Fondo" Property="BorderBrush" Value="{StaticResource Pincel.BordeFuerte}"/>
+                            </Trigger>
+                            <DataTrigger Binding="{Binding EsSeleccionada}" Value="True">
+                                <Setter TargetName="Fondo" Property="Background" Value="{StaticResource Pincel.PrimarioSuave}"/>
+                                <Setter TargetName="Fondo" Property="BorderBrush" Value="{StaticResource Pincel.PrimarioLinea}"/>
+                                <Setter Property="Foreground" Value="{StaticResource Pincel.PrimarioOscuro}"/>
+                            </DataTrigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Anillo" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
 
     <Grid TextElement.FontFamily="{StaticResource Fuente.Ui}"
@@ -179,36 +223,20 @@
                     <views:ProductosView x:Name="VistaProductos" DataContext="{Binding Productos}"
                                          Visibility="{Binding DataContext.EsModuloProductos, RelativeSource={RelativeSource AncestorType={x:Type Window}}, Converter={StaticResource BoolAVisible}}"/>
 
-                    <Border Background="{StaticResource Pincel.Fondo}"
-                            Visibility="{Binding EsModuloPlaceholder, Converter={StaticResource BoolAVisible}}">
-                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="420">
-                            <Border Width="64" Height="64" CornerRadius="32" HorizontalAlignment="Center"
-                                    Background="{StaticResource Pincel.Superficie}"
-                                    BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="1">
-                                <Path Width="28" Height="28" Stretch="Uniform"
-                                      Data="{Binding ModuloActualIconoClave, Converter={StaticResource Icono}}"
-                                      Stroke="{StaticResource Pincel.TextoSuave}" StrokeThickness="1.9"
-                                      StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-                            </Border>
-                            <TextBlock Text="{Binding ModuloActualTitulo}"
-                                       FontFamily="{StaticResource Fuente.Titulo}" FontSize="21"
-                                       FontWeight="Bold" Foreground="{StaticResource Pincel.Texto}"
-                                       HorizontalAlignment="Center" Margin="0,16,0,0"/>
-                            <Border Background="{StaticResource Pincel.SuperficieAlt}"
-                                    BorderBrush="{StaticResource Pincel.Borde}" BorderThickness="1"
-                                    CornerRadius="3" Padding="8,3" HorizontalAlignment="Center" Margin="0,8,0,0">
-                                <TextBlock Text="Próximamente" FontSize="12" FontWeight="SemiBold"
-                                           Foreground="{StaticResource Pincel.TextoSecundario}"/>
-                            </Border>
-                            <TextBlock Text="{Binding ModuloActualDescripcion}" FontSize="14"
-                                       Foreground="{StaticResource Pincel.TextoSecundario}" TextWrapping="Wrap"
-                                       TextAlignment="Center" Margin="0,10,0,0" LineHeight="21"/>
-                            <Button Content="Volver a Vender" Command="{Binding VolverAVenderCommand}"
-                                    Style="{StaticResource Estilo.BotonSecundario}"
-                                    HorizontalAlignment="Center" Margin="0,18,0,0"
-                                    AutomationProperties.Name="Volver a Vender"/>
-                        </StackPanel>
-                    </Border>
+                    <views:InventarioView x:Name="VistaInventario" DataContext="{Binding Inventario}"
+                                          Visibility="{Binding DataContext.EsModuloInventario, RelativeSource={RelativeSource AncestorType={x:Type Window}}, Converter={StaticResource BoolAVisible}}"/>
+
+                    <views:FinanzasView x:Name="VistaFinanzas" DataContext="{Binding Finanzas}"
+                                        Visibility="{Binding DataContext.EsModuloFinanzas, RelativeSource={RelativeSource AncestorType={x:Type Window}}, Converter={StaticResource BoolAVisible}}"/>
+
+                    <views:EmpleadosView x:Name="VistaEmpleados" DataContext="{Binding Empleados}"
+                                         Visibility="{Binding DataContext.EsModuloEmpleados, RelativeSource={RelativeSource AncestorType={x:Type Window}}, Converter={StaticResource BoolAVisible}}"/>
+
+                    <views:AjustesView x:Name="VistaAjustes" DataContext="{Binding Ajustes}"
+                                       Visibility="{Binding DataContext.EsModuloAjustes, RelativeSource={RelativeSource AncestorType={x:Type Window}}, Converter={StaticResource BoolAVisible}}"/>
+
+                    <views:AyudaView x:Name="VistaAyuda" DataContext="{Binding Ayuda}"
+                                     Visibility="{Binding DataContext.EsModuloAyuda, RelativeSource={RelativeSource AncestorType={x:Type Window}}, Converter={StaticResource BoolAVisible}}"/>
                 </Grid>
             </Grid>
         </Grid>
@@ -1266,5 +1294,774 @@
                 </StackPanel>
             </Border>
         </Grid>
+
+        <!-- ===== Inventario: formulario de movimiento de stock ===== -->
+        <Grid Grid.Row="0" Grid.RowSpan="2" Panel.ZIndex="9"
+              Background="{StaticResource Pincel.VeloModal}"
+              Visibility="{Binding Inventario.FormularioVisible, Converter={StaticResource BoolAVisible}}">
+            <Border DataContext="{Binding Inventario}" Width="520" MaxHeight="620"
+                    Background="{StaticResource Pincel.Superficie}"
+                    BorderBrush="{StaticResource Pincel.Borde}" BorderThickness="1" CornerRadius="4"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                    KeyboardNavigation.TabNavigation="Cycle">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Padding="24,16,16,12"
+                            BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="0,0,0,1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Registrar movimiento" FontFamily="{StaticResource Fuente.Titulo}"
+                                           FontSize="19" FontWeight="Bold" Foreground="{StaticResource Pincel.Texto}"/>
+                                <TextBlock Text="Suma, resta o corrige el stock de un producto."
+                                           FontSize="13" Foreground="{StaticResource Pincel.TextoSecundario}" Margin="0,3,0,0"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" VerticalAlignment="Top"
+                                    Style="{StaticResource Estilo.BotonIcono}"
+                                    Command="{Binding CerrarFormularioCommand}"
+                                    AutomationProperties.Name="Cerrar formulario de movimiento"
+                                    ToolTip="Cerrar (Esc)">
+                                <Path Width="16" Height="16" Stretch="Uniform" Data="{StaticResource Icono.x}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="2" StrokeLineJoin="Round"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled" Focusable="False"
+                                  Padding="24,14,24,14">
+                        <StackPanel>
+                            <TextBlock Text="Producto *" Style="{StaticResource Estilo.EtiquetaCampo}"/>
+                            <Grid>
+                                <ComboBox x:Name="CampoInventarioProducto" Style="{StaticResource Estilo.ComboBox}"
+                                          ItemsSource="{Binding ProductosFormulario}"
+                                          DisplayMemberPath="Nombre"
+                                          SelectedItem="{Binding ProductoSeleccionado, Mode=TwoWay}"
+                                          AutomationProperties.Name="Producto para mover stock"/>
+                                <TextBlock Text="Selecciona un producto" FontSize="15"
+                                           Foreground="{StaticResource Pincel.TextoSuave}"
+                                           Margin="13,0,36,0" VerticalAlignment="Center"
+                                           IsHitTestVisible="False"
+                                           Visibility="{Binding MostrarPlaceholderProducto, Converter={StaticResource BoolAVisible}}"/>
+                            </Grid>
+
+                            <Border Margin="0,10,0,0" Background="{StaticResource Pincel.SuperficieAlt}"
+                                    BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="1" CornerRadius="4"
+                                    Padding="10,8"
+                                    Visibility="{Binding HayProductoSeleccionado, Converter={StaticResource BoolAVisible}}">
+                                <TextBlock Text="{Binding StockActualSeleccionadoTexto}" FontSize="13.5"
+                                           FontWeight="SemiBold" Foreground="{StaticResource Pincel.Texto}"
+                                           Typography.NumeralAlignment="Tabular"/>
+                            </Border>
+
+                            <TextBlock Text="Tipo de movimiento" Style="{StaticResource Estilo.EtiquetaCampo}"
+                                       Margin="0,14,0,6"/>
+                            <ItemsControl ItemsSource="{Binding TiposMovimiento}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource Estilo.Opcion}" Margin="0,0,8,0"
+                                                Content="{Binding Texto}"
+                                                Command="{Binding DataContext.Inventario.SeleccionarTipoMovimientoCommand, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                                CommandParameter="{Binding}"
+                                                AutomationProperties.Name="{Binding NombreAccesible}"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="{Binding AyudaTipoMovimiento}" FontSize="12.5"
+                                       Foreground="{StaticResource Pincel.TextoSecundario}"
+                                       TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="18"/>
+
+                            <TextBlock Text="{Binding EtiquetaCantidad}" Style="{StaticResource Estilo.EtiquetaCampo}"
+                                       Margin="0,14,0,5"/>
+                            <TextBox x:Name="CampoInventarioCantidad" Style="{StaticResource Estilo.CampoTexto}"
+                                     Padding="10,0" MaxLength="12"
+                                     Text="{Binding CantidadTexto, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="Cantidad o nuevo stock"/>
+                            <TextBlock Text="Escribe solo números, por ejemplo 5 o 2.5."
+                                       FontSize="12" Foreground="{StaticResource Pincel.TextoSuave}"
+                                       Margin="0,4,0,0"/>
+
+                            <TextBlock Text="Motivo (opcional)" Style="{StaticResource Estilo.EtiquetaCampo}"
+                                       Margin="0,14,0,5"/>
+                            <TextBox x:Name="CampoInventarioMotivo" Style="{StaticResource Estilo.CampoTexto}"
+                                     Padding="10,0" MaxLength="80"
+                                     Text="{Binding Motivo, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="Motivo del movimiento"
+                                     ToolTip="Ej.: compra a proveedor, merma, conteo físico"/>
+                            <TextBlock Text="Ej.: compra a proveedor, merma, conteo físico."
+                                       FontSize="12" Foreground="{StaticResource Pincel.TextoSuave}"
+                                       Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <Border Grid.Row="2" Padding="24,10,24,14"
+                            BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="0,1,0,0">
+                        <StackPanel>
+                            <Border Background="{StaticResource Pincel.PeligroSuave}"
+                                    BorderBrush="{StaticResource Pincel.PeligroLinea}" BorderThickness="1"
+                                    CornerRadius="4" Padding="12,9" Margin="0,0,0,10"
+                                    Visibility="{Binding TieneErrorFormulario, Converter={StaticResource BoolAVisible}}">
+                                <TextBlock Text="{Binding ErrorFormulario}" FontSize="13.5"
+                                           Foreground="{StaticResource Pincel.Peligro}" TextWrapping="Wrap"
+                                           LineHeight="19"/>
+                            </Border>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="* Campo obligatorio" FontSize="12"
+                                           Foreground="{StaticResource Pincel.TextoSuave}"
+                                           VerticalAlignment="Center"/>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                    <Button Content="Cancelar" Style="{StaticResource Estilo.BotonSecundario}"
+                                            Height="44" MinWidth="104" Padding="16,0" FontSize="14.5"
+                                            Margin="0,0,8,0" Command="{Binding CerrarFormularioCommand}"
+                                            AutomationProperties.Name="Cancelar"/>
+                                    <Button Content="Guardar movimiento" Style="{StaticResource Estilo.BotonPrimarioDialogo}"
+                                            Command="{Binding GuardarMovimientoCommand}"
+                                            AutomationProperties.Name="Guardar movimiento"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ===== Finanzas: formulario de nuevo movimiento ===== -->
+        <Grid Grid.Row="0" Grid.RowSpan="2" Panel.ZIndex="9"
+              Background="{StaticResource Pincel.VeloModal}"
+              Visibility="{Binding Finanzas.FormularioVisible, Converter={StaticResource BoolAVisible}}">
+            <Border DataContext="{Binding Finanzas}" Width="540" MaxHeight="640"
+                    Background="{StaticResource Pincel.Superficie}"
+                    BorderBrush="{StaticResource Pincel.Borde}" BorderThickness="1" CornerRadius="4"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                    KeyboardNavigation.TabNavigation="Cycle">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Padding="24,16,16,12"
+                            BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="0,0,0,1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{Binding TituloFormulario}" FontFamily="{StaticResource Fuente.Titulo}"
+                                           FontSize="19" FontWeight="Bold" Foreground="{StaticResource Pincel.Texto}"/>
+                                <TextBlock Text="{Binding SubtituloFormulario}" FontSize="13"
+                                           Foreground="{StaticResource Pincel.TextoSecundario}" Margin="0,3,0,0"
+                                           TextWrapping="Wrap" LineHeight="18"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" VerticalAlignment="Top" Margin="8,0,0,0"
+                                    Style="{StaticResource Estilo.BotonIcono}"
+                                    Command="{Binding CerrarFormularioCommand}"
+                                    AutomationProperties.Name="Cerrar formulario de movimiento"
+                                    ToolTip="Cerrar (Esc)">
+                                <Path Width="16" Height="16" Stretch="Uniform" Data="{StaticResource Icono.x}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="2" StrokeLineJoin="Round"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled" Focusable="False"
+                                  Padding="24,14,24,14">
+                        <StackPanel>
+                            <TextBlock Text="Tipo de movimiento" Style="{StaticResource Estilo.EtiquetaCampo}"
+                                       Margin="0,0,0,6"/>
+                            <ItemsControl ItemsSource="{Binding TiposFormulario}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource Estilo.Opcion}" Margin="0,0,8,0"
+                                                Content="{Binding Texto}"
+                                                Command="{Binding DataContext.Finanzas.SeleccionarTipoFormularioCommand, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                                CommandParameter="{Binding}"
+                                                AutomationProperties.Name="{Binding NombreAccesible}"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <TextBlock Text="Categoría *" Style="{StaticResource Estilo.EtiquetaCampo}"
+                                       Margin="0,14,0,5"/>
+                            <Grid>
+                                <ComboBox x:Name="CampoFinanzasCategoria" Style="{StaticResource Estilo.ComboBox}"
+                                          ItemsSource="{Binding CategoriasFormulario}"
+                                          DisplayMemberPath="Nombre"
+                                          SelectedItem="{Binding CategoriaSeleccionada, Mode=TwoWay}"
+                                          AutomationProperties.Name="Categoría del movimiento"/>
+                                <TextBlock Text="Selecciona una categoría" FontSize="15"
+                                           Foreground="{StaticResource Pincel.TextoSuave}"
+                                           Margin="13,0,36,0" VerticalAlignment="Center"
+                                           IsHitTestVisible="False"
+                                           Visibility="{Binding MostrarPlaceholderCategoria, Converter={StaticResource BoolAVisible}}"/>
+                            </Grid>
+                            <TextBlock Text="{Binding MensajeSinCategoriasFormulario}" FontSize="12"
+                                       Foreground="#8A5200" TextWrapping="Wrap" Margin="0,4,0,0" LineHeight="17"
+                                       Visibility="{Binding SinCategoriasFormulario, Converter={StaticResource BoolAVisible}}"/>
+
+                            <Grid Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="16"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,5">
+                                        <TextBlock Text="Monto *" FontSize="13" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource Pincel.TextoSecundario}"/>
+                                        <TextBlock Text="{Binding SimboloMoneda}" FontSize="12"
+                                                   HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                   Foreground="{StaticResource Pincel.TextoSuave}"/>
+                                    </Grid>
+                                    <TextBox x:Name="CampoFinanzasMonto" Style="{StaticResource Estilo.CampoTexto}"
+                                             Padding="10,0" MaxLength="12"
+                                             Text="{Binding MontoTexto, UpdateSourceTrigger=PropertyChanged}"
+                                             AutomationProperties.Name="Monto del movimiento"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Fecha *" Style="{StaticResource Estilo.EtiquetaCampo}"/>
+                                    <TextBox x:Name="CampoFinanzasFecha" Style="{StaticResource Estilo.CampoTexto}"
+                                             Padding="10,0" MaxLength="10"
+                                             Text="{Binding FechaTexto, UpdateSourceTrigger=PropertyChanged}"
+                                             AutomationProperties.Name="Fecha del movimiento (dd/mm/aaaa)"/>
+                                    <TextBlock Text="Formato dd/mm/aaaa"
+                                               FontSize="12" Foreground="{StaticResource Pincel.TextoSuave}"
+                                               Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <TextBlock Text="Descripción (opcional)" Style="{StaticResource Estilo.EtiquetaCampo}"
+                                       Margin="0,12,0,5"/>
+                            <TextBox x:Name="CampoFinanzasDescripcion" Style="{StaticResource Estilo.CampoTexto}"
+                                     Padding="10,0" MaxLength="120"
+                                     Text="{Binding Descripcion, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="Descripción del movimiento"
+                                     ToolTip="Ej.: compra de verduras, abono de encargo"/>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <Border Grid.Row="2" Padding="24,10,24,14"
+                            BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="0,1,0,0">
+                        <StackPanel>
+                            <Border Background="{StaticResource Pincel.PeligroSuave}"
+                                    BorderBrush="{StaticResource Pincel.PeligroLinea}" BorderThickness="1"
+                                    CornerRadius="4" Padding="12,9" Margin="0,0,0,10"
+                                    Visibility="{Binding TieneErrorFormulario, Converter={StaticResource BoolAVisible}}">
+                                <TextBlock Text="{Binding ErrorFormulario}" FontSize="13.5"
+                                           Foreground="{StaticResource Pincel.Peligro}" TextWrapping="Wrap"
+                                           LineHeight="19"/>
+                            </Border>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="* Campo obligatorio" FontSize="12"
+                                           Foreground="{StaticResource Pincel.TextoSuave}"
+                                           VerticalAlignment="Center"/>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                    <Button Content="Cancelar" Style="{StaticResource Estilo.BotonSecundario}"
+                                            Height="44" MinWidth="104" Padding="16,0" FontSize="14.5"
+                                            Margin="0,0,8,0" Command="{Binding CerrarFormularioCommand}"
+                                            AutomationProperties.Name="Cancelar"/>
+                                    <Button Content="Guardar movimiento" Style="{StaticResource Estilo.BotonPrimarioDialogo}"
+                                            Command="{Binding GuardarMovimientoCommand}"
+                                            AutomationProperties.Name="Guardar movimiento"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ===== Finanzas: categorias ===== -->
+        <Grid Grid.Row="0" Grid.RowSpan="2" Panel.ZIndex="9"
+              Background="{StaticResource Pincel.VeloModal}"
+              Visibility="{Binding Finanzas.CategoriasVisible, Converter={StaticResource BoolAVisible}}">
+            <Border DataContext="{Binding Finanzas}" Width="600" MaxHeight="640"
+                    Background="{StaticResource Pincel.Superficie}"
+                    BorderBrush="{StaticResource Pincel.Borde}" BorderThickness="1" CornerRadius="4"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                    KeyboardNavigation.TabNavigation="Cycle">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Padding="24,16,16,12"
+                            BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="0,0,0,1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Categorías de finanzas" FontFamily="{StaticResource Fuente.Titulo}"
+                                           FontSize="19" FontWeight="Bold" Foreground="{StaticResource Pincel.Texto}"/>
+                                <TextBlock Text="Organiza los gastos y los ingresos extra del negocio."
+                                           FontSize="13" Foreground="{StaticResource Pincel.TextoSecundario}" Margin="0,3,0,0"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" VerticalAlignment="Top"
+                                    Style="{StaticResource Estilo.BotonIcono}"
+                                    Command="{Binding CerrarCategoriasCommand}"
+                                    AutomationProperties.Name="Cerrar categorías de finanzas"
+                                    ToolTip="Cerrar (Esc)">
+                                <Path Width="16" Height="16" Stretch="Uniform" Data="{StaticResource Icono.x}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="2" StrokeLineJoin="Round"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Row="1" Padding="24,14,24,0">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="132"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid Height="40">
+                                    <TextBox x:Name="CampoNuevaCategoriaFinanza" Style="{StaticResource Estilo.CampoTexto}"
+                                             Height="40" Padding="10,0" MaxLength="40"
+                                             Text="{Binding NuevaCategoriaNombre, UpdateSourceTrigger=PropertyChanged}"
+                                             AutomationProperties.Name="Nombre de la nueva categoría"/>
+                                    <TextBlock Text="Nueva categoría" FontSize="15"
+                                               Foreground="{StaticResource Pincel.TextoSuave}"
+                                               VerticalAlignment="Center" Margin="12,0,0,0" IsHitTestVisible="False"
+                                               Visibility="{Binding MostrarPlaceholderNuevaCategoria, Converter={StaticResource BoolAVisible}}"/>
+                                </Grid>
+                                <ComboBox Grid.Column="1" Margin="8,0,0,0" Style="{StaticResource Estilo.ComboBox}"
+                                          ItemsSource="{Binding OpcionesTipoCategoria}"
+                                          DisplayMemberPath="Nombre"
+                                          SelectedItem="{Binding TipoNuevaCategoriaSeleccionado, Mode=TwoWay}"
+                                          AutomationProperties.Name="Tipo de la nueva categoría"/>
+                                <Button Grid.Column="2" Content="Agregar" Margin="8,0,0,0"
+                                        Style="{StaticResource Estilo.BotonPrimarioChico}"
+                                        Height="40" Padding="14,0"
+                                        Command="{Binding AgregarCategoriaCommand}"
+                                        AutomationProperties.Name="Agregar categoría"/>
+                            </Grid>
+                            <Border Background="{StaticResource Pincel.PeligroSuave}"
+                                    BorderBrush="{StaticResource Pincel.PeligroLinea}" BorderThickness="1"
+                                    CornerRadius="4" Padding="12,9" Margin="0,10,0,0"
+                                    Visibility="{Binding TieneErrorCategorias, Converter={StaticResource BoolAVisible}}">
+                                <TextBlock Text="{Binding ErrorCategorias}" FontSize="13"
+                                           Foreground="{StaticResource Pincel.Peligro}" TextWrapping="Wrap"/>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Row="2" Margin="24,12,24,10" Background="{StaticResource Pincel.SuperficieAlt}"
+                            BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="1" CornerRadius="4"
+                            Padding="12,9">
+                        <TextBlock FontSize="12.5" Foreground="{StaticResource Pincel.TextoSecundario}"
+                                   TextWrapping="Wrap" LineHeight="18"
+                                   Text="Las categorías «Salarios» y «Encargos» las usan Empleados y Encargos. Si las desactivas, esas funciones te avisarán hasta que las reactives."/>
+                    </Border>
+
+                    <Grid Grid.Row="3">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled" Focusable="False"
+                                      Visibility="{Binding SinCategoriasGestion, Converter={StaticResource BoolInversoAVisible}}">
+                            <ItemsControl x:Name="ListaCategoriasFinanzas" ItemsSource="{Binding CategoriasGestion}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="0,1,0,0"
+                                                Padding="24,10,24,10">
+                                            <Grid>
+                                                <!-- Modo visible -->
+                                                <Grid Visibility="{Binding EnEdicion, Converter={StaticResource BoolInversoAVisible}}">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
+                                                                Margin="0,0,10,0">
+                                                        <TextBlock Text="{Binding Nombre}" FontSize="14.5"
+                                                                   FontWeight="SemiBold" Foreground="{StaticResource Pincel.Texto}"
+                                                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding Nombre}"/>
+                                                        <Border CornerRadius="3" BorderThickness="1" Padding="7,2"
+                                                                Margin="8,0,0,0" VerticalAlignment="Center">
+                                                            <Border.Style>
+                                                                <Style TargetType="Border">
+                                                                    <Setter Property="Background" Value="{StaticResource Pincel.SuperficieTenue}"/>
+                                                                    <Setter Property="BorderBrush" Value="{StaticResource Pincel.BordeSuave}"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding EsIngreso}" Value="True">
+                                                                            <Setter Property="Background" Value="{StaticResource Pincel.PrimarioSuave}"/>
+                                                                            <Setter Property="BorderBrush" Value="{StaticResource Pincel.PrimarioLinea}"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Border.Style>
+                                                            <TextBlock Text="{Binding TipoTexto}" FontSize="11.5" FontWeight="SemiBold">
+                                                                <TextBlock.Style>
+                                                                    <Style TargetType="TextBlock">
+                                                                        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSecundario}"/>
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding EsIngreso}" Value="True">
+                                                                                <Setter Property="Foreground" Value="{StaticResource Pincel.PrimarioOscuro}"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </TextBlock.Style>
+                                                            </TextBlock>
+                                                        </Border>
+                                                        <Border Background="{StaticResource Pincel.SuperficieAlt}"
+                                                                BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="1"
+                                                                CornerRadius="3" Padding="7,2" Margin="6,0,0,0"
+                                                                VerticalAlignment="Center"
+                                                                Visibility="{Binding EsInactiva, Converter={StaticResource BoolAVisible}}">
+                                                            <TextBlock Text="Inactiva" FontSize="11.5" FontWeight="SemiBold"
+                                                                       Foreground="{StaticResource Pincel.TextoSuave}"/>
+                                                        </Border>
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <Button Content="Renombrar" Style="{StaticResource Estilo.BotonSecundarioChico}"
+                                                                Click="RenombrarCategoriaFinanza_Click"
+                                                                AutomationProperties.Name="{Binding NombreRenombrarAccesible}"/>
+                                                        <Button Content="Desactivar" Style="{StaticResource Estilo.BotonPeligroSuave}"
+                                                                Margin="6,0,0,0"
+                                                                Command="{Binding DataContext.Finanzas.PedirDesactivarCategoriaCommand, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                                                CommandParameter="{Binding}"
+                                                                Visibility="{Binding EsActiva, Converter={StaticResource BoolAVisible}}"
+                                                                AutomationProperties.Name="{Binding NombreDesactivarAccesible}"/>
+                                                        <Button Content="Reactivar" Style="{StaticResource Estilo.BotonPrimarioSuave}"
+                                                                Margin="6,0,0,0"
+                                                                Command="{Binding DataContext.Finanzas.ReactivarCategoriaCommand, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                                                CommandParameter="{Binding}"
+                                                                Visibility="{Binding EsInactiva, Converter={StaticResource BoolAVisible}}"
+                                                                AutomationProperties.Name="{Binding NombreReactivarAccesible}"/>
+                                                    </StackPanel>
+                                                </Grid>
+
+                                                <!-- Modo edicion inline -->
+                                                <Grid Visibility="{Binding EnEdicion, Converter={StaticResource BoolAVisible}}">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBox x:Name="NombreCategoriaFinanzaEditable" Style="{StaticResource Estilo.CampoTexto}"
+                                                             Height="36" Padding="10,0" MaxLength="40"
+                                                             Text="{Binding NombreEditable, UpdateSourceTrigger=PropertyChanged}"
+                                                             KeyDown="NombreCategoriaFinanza_KeyDown"
+                                                             AutomationProperties.Name="{Binding NombreRenombrarAccesible}"/>
+                                                    <Button Grid.Column="1" Content="Guardar" Margin="6,0,0,0"
+                                                            Style="{StaticResource Estilo.BotonPrimarioChico}"
+                                                            Height="36" Padding="12,0"
+                                                            Command="{Binding DataContext.Finanzas.GuardarNombreCategoriaCommand, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                                            CommandParameter="{Binding}"
+                                                            AutomationProperties.Name="{Binding NombreGuardarAccesible}"/>
+                                                    <Button Grid.Column="2" Content="Cancelar" Margin="6,0,0,0"
+                                                            Style="{StaticResource Estilo.BotonSecundarioChico}" Height="36" Padding="12,0"
+                                                            Command="{Binding DataContext.Finanzas.CancelarRenombrarCategoriaCommand, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                                            CommandParameter="{Binding}"
+                                                            AutomationProperties.Name="{Binding NombreCancelarEdicionAccesible}"/>
+                                                </Grid>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                        <TextBlock Text="Aún no hay categorías de finanzas." FontSize="13.5"
+                                   Foreground="{StaticResource Pincel.TextoSecundario}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Visibility="{Binding SinCategoriasGestion, Converter={StaticResource BoolAVisible}}"/>
+                    </Grid>
+
+                    <Border Grid.Row="4" Padding="24,10,24,14"
+                            BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="0,1,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Los cambios se guardan al instante." FontSize="12"
+                                       Foreground="{StaticResource Pincel.TextoSuave}"
+                                       VerticalAlignment="Center"/>
+                            <Button Grid.Column="1" Content="Cerrar" Style="{StaticResource Estilo.BotonSecundario}"
+                                    Height="38" MinWidth="96" Padding="16,0" FontSize="13.5"
+                                    Command="{Binding CerrarCategoriasCommand}"
+                                    AutomationProperties.Name="Cerrar categorías de finanzas"/>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ===== Empleados: formulario de empleado ===== -->
+        <Grid Grid.Row="0" Grid.RowSpan="2" Panel.ZIndex="9"
+              Background="{StaticResource Pincel.VeloModal}"
+              Visibility="{Binding Empleados.FormularioVisible, Converter={StaticResource BoolAVisible}}">
+            <Border DataContext="{Binding Empleados}" Width="500" MaxHeight="560"
+                    Background="{StaticResource Pincel.Superficie}"
+                    BorderBrush="{StaticResource Pincel.Borde}" BorderThickness="1" CornerRadius="4"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                    KeyboardNavigation.TabNavigation="Cycle">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Padding="24,16,16,12"
+                            BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="0,0,0,1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{Binding FormularioTitulo}" FontFamily="{StaticResource Fuente.Titulo}"
+                                           FontSize="19" FontWeight="Bold" Foreground="{StaticResource Pincel.Texto}"/>
+                                <TextBlock Text="{Binding FormularioSubtitulo}" FontSize="13"
+                                           Foreground="{StaticResource Pincel.TextoSecundario}" Margin="0,3,0,0"
+                                           TextWrapping="Wrap" LineHeight="18"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" VerticalAlignment="Top" Margin="8,0,0,0"
+                                    Style="{StaticResource Estilo.BotonIcono}"
+                                    Command="{Binding CerrarFormularioCommand}"
+                                    AutomationProperties.Name="Cerrar formulario de empleado"
+                                    ToolTip="Cerrar (Esc)">
+                                <Path Width="16" Height="16" Stretch="Uniform" Data="{StaticResource Icono.x}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="2" StrokeLineJoin="Round"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled" Focusable="False"
+                                  Padding="24,14,24,14">
+                        <StackPanel>
+                            <TextBlock Text="Nombre completo *" Style="{StaticResource Estilo.EtiquetaCampo}"/>
+                            <TextBox x:Name="CampoEmpleadoNombre" Style="{StaticResource Estilo.CampoTexto}"
+                                     Padding="10,0" MaxLength="80"
+                                     Text="{Binding NombreEmpleado, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="Nombre del empleado"/>
+
+                            <TextBlock Text="Puesto (opcional)" Style="{StaticResource Estilo.EtiquetaCampo}"
+                                       Margin="0,12,0,5"/>
+                            <TextBox x:Name="CampoEmpleadoPuesto" Style="{StaticResource Estilo.CampoTexto}"
+                                     Padding="10,0" MaxLength="50"
+                                     Text="{Binding PuestoEmpleado, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="Puesto del empleado"
+                                     ToolTip="Ej.: cocinera, cajero, repartidor"/>
+
+                            <TextBlock Text="Teléfono (opcional)" Style="{StaticResource Estilo.EtiquetaCampo}"
+                                       Margin="0,12,0,5"/>
+                            <TextBox x:Name="CampoEmpleadoTelefono" Style="{StaticResource Estilo.CampoTexto}"
+                                     Padding="10,0" MaxLength="30"
+                                     Text="{Binding TelefonoEmpleado, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="Teléfono del empleado"
+                                     ToolTip="Ej.: 8888 1234"/>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <Border Grid.Row="2" Padding="24,10,24,14"
+                            BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="0,1,0,0">
+                        <StackPanel>
+                            <Border Background="{StaticResource Pincel.PeligroSuave}"
+                                    BorderBrush="{StaticResource Pincel.PeligroLinea}" BorderThickness="1"
+                                    CornerRadius="4" Padding="12,9" Margin="0,0,0,10"
+                                    Visibility="{Binding TieneErrorFormulario, Converter={StaticResource BoolAVisible}}">
+                                <TextBlock Text="{Binding ErrorFormulario}" FontSize="13.5"
+                                           Foreground="{StaticResource Pincel.Peligro}" TextWrapping="Wrap"
+                                           LineHeight="19"/>
+                            </Border>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="* Campo obligatorio" FontSize="12"
+                                           Foreground="{StaticResource Pincel.TextoSuave}"
+                                           VerticalAlignment="Center"/>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                    <Button Content="Cancelar" Style="{StaticResource Estilo.BotonSecundario}"
+                                            Height="44" MinWidth="104" Padding="16,0" FontSize="14.5"
+                                            Margin="0,0,8,0" Command="{Binding CerrarFormularioCommand}"
+                                            AutomationProperties.Name="Cancelar"/>
+                                    <Button Content="Guardar empleado" Style="{StaticResource Estilo.BotonPrimarioDialogo}"
+                                            Command="{Binding GuardarEmpleadoCommand}"
+                                            AutomationProperties.Name="Guardar empleado"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ===== Empleados: formulario de pago ===== -->
+        <Grid Grid.Row="0" Grid.RowSpan="2" Panel.ZIndex="9"
+              Background="{StaticResource Pincel.VeloModal}"
+              Visibility="{Binding Empleados.PagoVisible, Converter={StaticResource BoolAVisible}}">
+            <Border DataContext="{Binding Empleados}" Width="500" MaxHeight="600"
+                    Background="{StaticResource Pincel.Superficie}"
+                    BorderBrush="{StaticResource Pincel.Borde}" BorderThickness="1" CornerRadius="4"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                    KeyboardNavigation.TabNavigation="Cycle">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Padding="24,16,16,12"
+                            BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="0,0,0,1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Registrar pago" FontFamily="{StaticResource Fuente.Titulo}"
+                                           FontSize="19" FontWeight="Bold" Foreground="{StaticResource Pincel.Texto}"/>
+                                <TextBlock Text="{Binding PagoSubtitulo}" FontSize="13"
+                                           Foreground="{StaticResource Pincel.TextoSecundario}" Margin="0,3,0,0"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" VerticalAlignment="Top"
+                                    Style="{StaticResource Estilo.BotonIcono}"
+                                    Command="{Binding CerrarPagoCommand}"
+                                    AutomationProperties.Name="Cerrar formulario de pago"
+                                    ToolTip="Cerrar (Esc)">
+                                <Path Width="16" Height="16" Stretch="Uniform" Data="{StaticResource Icono.x}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="2" StrokeLineJoin="Round"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled" Focusable="False"
+                                  Padding="24,14,24,14">
+                        <StackPanel>
+                            <Border Background="{StaticResource Pincel.SuperficieAlt}"
+                                    BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="1"
+                                    CornerRadius="4" Padding="12,9" Margin="0,0,0,14">
+                                <TextBlock Text="Se registrará también como gasto en Finanzas (categoría «Salarios»)."
+                                           FontSize="12.5" Foreground="{StaticResource Pincel.TextoSecundario}"
+                                           TextWrapping="Wrap" LineHeight="18"/>
+                            </Border>
+
+                            <Grid>
+                                <TextBlock Text="Monto *" FontSize="13" FontWeight="SemiBold"
+                                           Foreground="{StaticResource Pincel.TextoSecundario}"/>
+                                <TextBlock Text="{Binding SimboloMoneda}" FontSize="12"
+                                           HorizontalAlignment="Right" VerticalAlignment="Center"
+                                           Foreground="{StaticResource Pincel.TextoSuave}"/>
+                            </Grid>
+                            <TextBox x:Name="CampoPagoMonto" Style="{StaticResource Estilo.CampoTexto}"
+                                     Margin="0,5,0,0" Padding="10,0" MaxLength="12"
+                                     Text="{Binding PagoMontoTexto, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="Monto del pago"/>
+
+                            <TextBlock Text="Fecha *" Style="{StaticResource Estilo.EtiquetaCampo}"
+                                       Margin="0,12,0,5"/>
+                            <TextBox x:Name="CampoPagoFecha" Style="{StaticResource Estilo.CampoTexto}"
+                                     Padding="10,0" MaxLength="10"
+                                     Text="{Binding PagoFechaTexto, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="Fecha del pago (dd/mm/aaaa)"/>
+                            <TextBlock Text="Formato dd/mm/aaaa"
+                                       FontSize="12" Foreground="{StaticResource Pincel.TextoSuave}"
+                                       Margin="0,4,0,0"/>
+
+                            <TextBlock Text="Descripción (opcional)" Style="{StaticResource Estilo.EtiquetaCampo}"
+                                       Margin="0,12,0,5"/>
+                            <TextBox x:Name="CampoPagoDescripcion" Style="{StaticResource Estilo.CampoTexto}"
+                                     Padding="10,0" MaxLength="100"
+                                     Text="{Binding PagoDescripcion, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="Descripción del pago"
+                                     ToolTip="Ej.: quincena, adelanto"/>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <Border Grid.Row="2" Padding="24,10,24,14"
+                            BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="0,1,0,0">
+                        <StackPanel>
+                            <Border Background="{StaticResource Pincel.PeligroSuave}"
+                                    BorderBrush="{StaticResource Pincel.PeligroLinea}" BorderThickness="1"
+                                    CornerRadius="4" Padding="12,9" Margin="0,0,0,10"
+                                    Visibility="{Binding TieneErrorPago, Converter={StaticResource BoolAVisible}}">
+                                <TextBlock Text="{Binding ErrorPago}" FontSize="13.5"
+                                           Foreground="{StaticResource Pincel.Peligro}" TextWrapping="Wrap"
+                                           LineHeight="19"/>
+                            </Border>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="* Campo obligatorio" FontSize="12"
+                                           Foreground="{StaticResource Pincel.TextoSuave}"
+                                           VerticalAlignment="Center"/>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                    <Button Content="Cancelar" Style="{StaticResource Estilo.BotonSecundario}"
+                                            Height="44" MinWidth="104" Padding="16,0" FontSize="14.5"
+                                            Margin="0,0,8,0" Command="{Binding CerrarPagoCommand}"
+                                            AutomationProperties.Name="Cancelar"/>
+                                    <Button Content="Guardar pago" Style="{StaticResource Estilo.BotonPrimarioDialogo}"
+                                            Command="{Binding GuardarPagoCommand}"
+                                            AutomationProperties.Name="Guardar pago"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ===== Dialogos de los modulos ===== -->
+        <views:DialogoModal Grid.Row="0" Grid.RowSpan="2" Panel.ZIndex="10"
+                            DataContext="{Binding Inventario.Dialogo}"/>
+        <views:DialogoModal Grid.Row="0" Grid.RowSpan="2" Panel.ZIndex="10"
+                            DataContext="{Binding Finanzas.Dialogo}"/>
+        <views:DialogoModal Grid.Row="0" Grid.RowSpan="2" Panel.ZIndex="10"
+                            DataContext="{Binding Empleados.Dialogo}"/>
+        <views:DialogoModal Grid.Row="0" Grid.RowSpan="2" Panel.ZIndex="10"
+                            DataContext="{Binding Ajustes.Dialogo}"/>
     </Grid>
 </Window>
