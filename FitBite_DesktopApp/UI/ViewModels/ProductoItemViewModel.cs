@@ -29,8 +29,14 @@ namespace FitBite_DesktopApp.UI.ViewModels
             CostoTexto = Formato.Moneda(CostoUnitario, simboloMoneda);
             StockTexto = CalcularStockTexto();
             StockDetalleTexto = CalcularStockDetalle();
-            UnidadTexto = UnidadMedida is null ? string.Empty : $"Unidad: {UnidadMedida}";
+            UnidadTexto = UnidadAporta(UnidadMedida) ? $"Se mide en {UnidadMedida}" : string.Empty;
         }
+
+        // "Unidad" es el valor por defecto: no aporta nada repetirlo en cada fila.
+        private static bool UnidadAporta(string? unidad) =>
+            unidad is not null
+            && !unidad.Equals("Unidad", StringComparison.OrdinalIgnoreCase)
+            && !unidad.Equals("Unidades", StringComparison.OrdinalIgnoreCase);
 
         public int Id { get; }
         public string Nombre { get; }
@@ -42,7 +48,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
         public decimal StockMinimo { get; }
         public string? UnidadMedida { get; }
         public string UnidadTexto { get; }
-        public bool TieneUnidad => UnidadMedida is not null;
+        public bool TieneUnidad => UnidadTexto.Length > 0;
         public string EstadoTexto => Activo ? "Activo" : "Inactivo";
         public string? ImagenRuta { get; }
         public bool Activo { get; }

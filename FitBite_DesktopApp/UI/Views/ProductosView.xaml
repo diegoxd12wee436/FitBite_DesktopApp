@@ -164,11 +164,11 @@
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="126"/>
+                                <ColumnDefinition Width="118"/>
+                                <ColumnDefinition Width="84"/>
+                                <ColumnDefinition Width="78"/>
+                                <ColumnDefinition Width="136"/>
                                 <ColumnDefinition Width="88"/>
-                                <ColumnDefinition Width="82"/>
-                                <ColumnDefinition Width="128"/>
-                                <ColumnDefinition Width="80"/>
                                 <ColumnDefinition Width="168"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="PRODUCTO" Style="{StaticResource Estilo.EncabezadoColumna}"/>
@@ -178,9 +178,9 @@
                             <TextBlock Grid.Column="3" Text="COSTO" Style="{StaticResource Estilo.EncabezadoColumna}"
                                        HorizontalAlignment="Right"/>
                             <TextBlock Grid.Column="4" Text="STOCK" Style="{StaticResource Estilo.EncabezadoColumna}"
-                                       HorizontalAlignment="Right"/>
+                                       HorizontalAlignment="Right" Margin="0,0,6,0"/>
                             <TextBlock Grid.Column="5" Text="ESTADO" Style="{StaticResource Estilo.EncabezadoColumna}"
-                                       Margin="10,0,0,0"/>
+                                       Margin="12,0,0,0"/>
                             <TextBlock Grid.Column="6" Text="ACCIONES" Style="{StaticResource Estilo.EncabezadoColumna}"
                                        HorizontalAlignment="Right"/>
                         </Grid>
@@ -195,11 +195,11 @@
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="126"/>
+                                                <ColumnDefinition Width="118"/>
+                                                <ColumnDefinition Width="84"/>
+                                                <ColumnDefinition Width="78"/>
+                                                <ColumnDefinition Width="136"/>
                                                 <ColumnDefinition Width="88"/>
-                                                <ColumnDefinition Width="82"/>
-                                                <ColumnDefinition Width="128"/>
-                                                <ColumnDefinition Width="80"/>
                                                 <ColumnDefinition Width="168"/>
                                             </Grid.ColumnDefinitions>
 
@@ -288,7 +288,7 @@
 
                                             <!-- Estado activo o inactivo -->
                                             <Border Grid.Column="5" HorizontalAlignment="Left" VerticalAlignment="Center"
-                                                    CornerRadius="3" BorderThickness="1" Padding="8,3" Margin="10,0,0,0">
+                                                    CornerRadius="3" BorderThickness="1" Padding="8,3" Margin="12,0,0,0">
                                                 <Border.Style>
                                                     <Style TargetType="Border">
                                                         <Setter Property="Background" Value="{StaticResource Pincel.PrimarioSuave}"/>
