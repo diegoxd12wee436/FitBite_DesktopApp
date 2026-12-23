@@ -176,3 +176,72 @@ El `Token` se obtiene con @BotFather y el chat id se puede ver en los logs al es
 - Se registra en el log cualquier excepción no controlada de la interfaz para facilitar el diagnóstico.
 - Pruebas: 90 pruebas de backend en verde; la interfaz se verificó manualmente con la base demo (alta, edición con validación, entrega, cancelación, filtros, estados vacíos, Esc/Enter y tamaño mínimo 1280x720 lógico).
 - Paquetes nuevos: ninguno.
+
+## [Fase 13] Pantalla de Productos en XAML/WPF
+
+- Se implementó la pantalla Productos en XAML sobre `ProductoService` y `CategoriaService`: `ProductosViewModel`, `ProductoItemViewModel`, `CategoriaGestionViewModel` y `UI/Views/ProductosView.xaml`.
+- Tabla de productos con búsqueda por nombre o categoría, pestañas por categoría (Todos primero), casilla "Mostrar inactivos" y resumen real de activos, inactivos, agotados y con stock bajo.
+- Columnas: producto con miniatura o respaldo de inicial y unidad cuando no es la genérica, categoría, precio, costo, stock con mínimo, estado y acciones Editar / Desactivar o Reactivar.
+- Formulario emergente para nuevo producto o edición con validaciones (nombre, categoría, precio, stock inicial, costo y foto opcional); el error se muestra en el pie fijo del formulario.
+- Desactivar pide confirmación, conserva historial y stock, y lo quita de Vender; reactivar lo devuelve al catálogo. Los cambios refrescan las pestañas de Vender y el resumen de la barra de estado.
+- Panel "Categorías" para crear, renombrar en línea y desactivar o reactivar categorías (con confirmación al desactivar); impedir duplicados y mantener al menos una categoría activa.
+- Estados vacíos diferenciados (sin productos, sin resultados de búsqueda y categoría vacía) con acción directa para crear un producto o quitar filtros.
+- Ajuste de espaciado de columnas (STOCK / ESTADO) y la unidad "Unidad"/"Unidades" se omite en la tabla por ser el valor por defecto.
+- Pruebas: 90 pruebas en verde; se verificó con la base demo (alta, edición, validaciones, búsqueda, filtros, desactivar/reactivar, categorías, base vacía y 1280x720).
+- Paquetes nuevos: ninguno.
+
+## [Fase 14] Pantalla de Inventario en XAML/WPF
+
+- Se implementó la pantalla Inventario en XAML sobre `InventarioService`: `InventarioViewModel`, `InventarioStockItemViewModel`, `InventarioMovimientoItemViewModel`, `PestanaViewModel` y `UI/Views/InventarioView.xaml`.
+- Pestañas Existencias (inicial) e Historial; Existencias con tabla producto, categoría, stock actual, mínimo, estado y acción "Registrar movimiento", además de búsqueda y filtros Todos / Stock bajo / Agotados.
+- Formulario emergente "Registrar movimiento" con producto (combo de activos), tipo Entrada / Salida / Ajuste, cantidad o nuevo stock y motivo (por defecto "Entrada de inventario").
+- Se respetan las reglas reales del servicio: la salida sin stock suficiente muestra el error sin tocar nada y el Ajuste fija el conteo físico guardando solo la diferencia.
+- Historial con fecha, producto, tipo, cantidad, motivo y usuario del movimiento, del más reciente al más viejo.
+- Insignia en la barra lateral con la cantidad de productos agotados o con stock bajo, y resumen en la barra de estado.
+- Pruebas: 90 pruebas en verde; se verificó con UIAutomation sobre la base demo (entrada, salida con error de stock insuficiente, salida válida, ajuste a stock nuevo, historial, filtros, búsqueda sin resultados, Esc y diálogos de éxito/error).
+- Paquetes nuevos: ninguno.
+
+## [Fase 15] Pantalla de Finanzas en XAML/WPF
+
+- Se implementó la pantalla Finanzas en XAML sobre `FinanzaService` y `CategoriaFinanzaService`: `FinanzasViewModel`, `FinanzasMovimientoItemViewModel` y `UI/Views/FinanzasView.xaml`.
+- Cuatro tarjetas planas con Ventas, Ingresos extra, Gastos y Balance del periodo, calculadas con `ObtenerResumenAsync`.
+- Pestañas Diario, Semanal, Mensual y Anual con navegación Anterior / Siguiente / Hoy y rango de fechas visible.
+- Lista de movimientos del periodo con fecha, tipo, categoría, descripción y monto con signo y color; estado vacío con explicación.
+- Overlay "Nuevo movimiento" para registrar Gasto o Ingreso extra con validaciones de monto, categoría y fecha, y guardado real en Finanzas.
+- Panel "Categorías" para crear categorías de gasto o ingreso, renombrar en línea y desactivar o reactivar con confirmación; avisa que "Salarios" y "Encargos" las usan Empleados y Encargos.
+- Pruebas: 90 pruebas en verde; se verificó con UIAutomation sobre la base demo (gasto e ingreso extra en centavos y categoría correctos, validaciones, periodos, navegación de fechas, categorías crear/renombrar/desactivar/reactivar y balance).
+- Paquetes nuevos: ninguno.
+
+## [Fase 16] Pantalla de Empleados en XAML/WPF
+
+- Se implementó la pantalla Empleados en XAML sobre `EmpleadoService`, `AsistenciaService` y `PagoEmpleadoService`: `EmpleadosViewModel`, `EmpleadoItemViewModel`, `AsistenciaEmpleadoItemViewModel`, `PagoEmpleadoItemViewModel` y `UI/Views/EmpleadosView.xaml`.
+- Diseño maestro-detalle: lista de empleados con inicial, nombre, puesto y teléfono, casilla "Mostrar inactivos" y botón "Nuevo empleado"; al seleccionar se ve su detalle con Editar y Desactivar o Reactivar.
+- Pestañas Asistencia y Pagos: Asistencia con jornada de hoy (Registrar entrada / Registrar salida) e historial; Pagos con lista de pagos y botón "Registrar pago".
+- Cada pago se guarda también como gasto en Finanzas en la categoría "Salarios" con la descripción "Pago a <empleado>: <descripción>".
+- Formularios de empleado y de pago con validaciones y error en pie fijo; confirmación al desactivar; un empleado inactivo conserva historial y no puede recibir pagos nuevos.
+- `EmpleadoItemViewModel.ToString()` devuelve el nombre accesible del empleado para que la lista tenga un nombre legible en accesibilidad.
+- Pruebas: 90 pruebas en verde; se verificó con UIAutomation sobre la base demo (estado vacío, validaciones, alta, entrada y salida, pago reflejado en Finanzas, edición, desactivación con confirmación, mostrar inactivos y reactivación).
+- Paquetes nuevos: ninguno.
+
+## [Fase 17] Pantalla de Ajustes en XAML/WPF
+
+- Se implementó la pantalla Ajustes en XAML sobre `ConfiguracionNegocioService`, `MetodoPagoService` y `RespaldoService`: `AjustesViewModel`, `MetodoPagoGestionViewModel` y `UI/Views/AjustesView.xaml`.
+- Sub-pestañas Negocio, Métodos de pago, Respaldos y Telegram.
+- Negocio: nombre y moneda con validaciones; al guardar se refrescan el nombre y la moneda en toda la app (incluido Vender y la barra de estado).
+- Métodos de pago: agregar con detección de duplicados, renombrar en línea, hacer predeterminado, desactivar o reactivar con confirmación; el predeterminado no se puede desactivar y siempre debe quedar uno activo.
+- Respaldos: muestra la carpeta de respaldos y el último respaldo, con botón para crear un respaldo manual real con `RespaldoService`.
+- Telegram: activar bot, token y chats permitidos con validaciones de token y chat; se guarda en `%LocalAppData%\Fitbite\telegram.json` y avisa que los cambios se revisan en menos de un minuto.
+- La configuración guardada dispara el refresco de Vender (`PosViewModel.RefrescarConfiguracionAsync`).
+- Pruebas: 90 pruebas en verde; se verificó con UIAutomation sobre la base demo (validaciones, guardado de nombre y moneda, métodos de pago, respaldo creado en disco y configuración de Telegram).
+- Paquetes nuevos: ninguno.
+
+## [Fase 18] Pantalla de Ayuda y cierre de módulos
+
+- Se implementó la pantalla Ayuda en XAML: `AyudaViewModel`, `ModuloAyudaItemViewModel` y `UI/Views/AyudaView.xaml`.
+- Guía rápida de siete pasos, tabla de qué hace cada uno de los ocho módulos, atajos de teclado y estado real del sistema (negocio, moneda, versión, último respaldo, estado de Telegram, carpeta de respaldos y ruta de la base de datos).
+- Los datos se refrescan cada vez que se abre el módulo y la barra de estado muestra el resumen de Ayuda.
+- Se eliminó la pantalla "Próximamente": los ocho módulos de la barra lateral están funcionales.
+- Se agregó el patrón `DialogoViewModel` + `DialogoModal` (overlay modal a nivel raíz) para éxito, error y confirmación en los módulos nuevos, con foco inicial en el botón principal y Esc para cerrar.
+- Se documentó todo en `docs/DESIGN.md` (productos, inventario, finanzas, empleados, ajustes, ayuda y patrón de diálogos).
+- Pruebas: 90 pruebas de backend en verde, compilación sin advertencias ni errores, revisión del log sin `[ERR]` y capturas a tamaño mínimo 1280x720 de los ocho módulos revisadas.
+- Paquetes nuevos: ninguno.
