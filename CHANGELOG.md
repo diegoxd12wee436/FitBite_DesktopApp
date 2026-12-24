@@ -270,3 +270,14 @@ El `Token` se obtiene con @BotFather y el chat id se puede ver en los logs al es
 - `Formato.Moneda` usa siempre dos decimales (`C$ 120.00`) para que las tarjetas de Finanzas y todos los montos mantengan el mismo formato.
 - Los botones de acción de fila suben a 32 px de alto y 13 px de texto (Productos, Inventario, Encargos, Empleados, Ajustes y Finanzas).
 - Paquetes nuevos: ninguno.
+
+## [Fase 22] Pulido UI/UX: formularios, avisos y movimiento
+
+- Errores por campo: ayuda `CampoError` con propiedad adjunta `Activo`; las plantillas de `CampoTexto`, `CampoTextoArea` y `ComboBox` pintan borde rojo de 1.5 px con anillo de foco rojo y al aparecer el error se enfoca el campo (seleccionando el texto si es una caja). Los mensajes se mantienen en el pie fijo del formulario.
+- Se enlaza `CampoError.Activo` en Encargos, Productos, Inventario, Finanzas, Empleados y Ajustes (negocio, métodos de pago, categorías y Telegram).
+- Avisos inline para guardados rápidos: categorías de Productos y Finanzas, y métodos de pago en Ajustes muestran una caja verde con el resultado (agregar, renombrar, desactivar o reactivar) en lugar de un diálogo modal. Se conservan los modales para cobrar, entregar, desactivar, respaldos, negocio y Telegram.
+- Transiciones breves de 120-140 ms en `hover`/`pressed` de botones, ítems del menú lateral y pestañas; fundido de 130 ms al abrir cualquier capa superpuesta (`Estilo.Overlay`).
+- Estados vacíos unificados: círculo de 56 px con icono Lucide de 26 px, título corto y una línea de ayuda; se ajustan Empleados (lista, asistencia, pagos), Ajustes (métodos de pago) y Finanzas (categorías) y se conservan los CTA contextuales.
+- Se elimina el estilo local duplicado `CajaError` de Ajustes para usar el compartido de `Controls.xaml`.
+- Pruebas: compilación sin advertencias ni errores, 90 pruebas en verde y revisión con UIAutomation de foco/error en Finanzas, Encargos, Empleados y Productos, y avisos inline en categorías y métodos de pago.
+- Paquetes nuevos: ninguno.

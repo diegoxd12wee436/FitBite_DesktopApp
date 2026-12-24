@@ -1,6 +1,7 @@
-<UserControl x:Class="FitBite_DesktopApp.UI.Views.AjustesView"
+﻿<UserControl x:Class="FitBite_DesktopApp.UI.Views.AjustesView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:helpers="clr-namespace:FitBite_DesktopApp.UI.Helpers"
              Background="{StaticResource Pincel.Fondo}"
              UseLayoutRounding="True"
              SnapsToDevicePixels="True">
@@ -13,15 +14,6 @@
             <Setter Property="Padding" Value="20,18"/>
             <Setter Property="HorizontalAlignment" Value="Left"/>
             <Setter Property="VerticalAlignment" Value="Top"/>
-        </Style>
-
-        <Style x:Key="Estilo.CajaError" TargetType="Border">
-            <Setter Property="Background" Value="{StaticResource Pincel.PeligroSuave}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource Pincel.PeligroLinea}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="3"/>
-            <Setter Property="Padding" Value="10,8"/>
-            <Setter Property="Margin" Value="0,12,0,0"/>
         </Style>
 
         <Style x:Key="Estilo.FilaLista" TargetType="Border">
@@ -88,6 +80,7 @@
                             <TextBox x:Name="CampoNegocioNombre" Style="{StaticResource Estilo.CampoTexto}"
                                      Padding="10,0" MaxLength="80"
                                      Text="{Binding NombreNegocio, UpdateSourceTrigger=PropertyChanged}"
+                                     helpers:CampoError.Activo="{Binding ErrorNombreNegocio}"
                                      AutomationProperties.Name="Nombre del negocio"/>
 
                             <Grid Margin="0,14,0,0">
@@ -100,6 +93,7 @@
                                     <TextBox x:Name="CampoNegocioMoneda" Style="{StaticResource Estilo.CampoTexto}"
                                              Padding="10,0" MaxLength="6"
                                              Text="{Binding Moneda, UpdateSourceTrigger=PropertyChanged}"
+                                             helpers:CampoError.Activo="{Binding ErrorMoneda}"
                                              AutomationProperties.Name="Símbolo de la moneda"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Margin="18,0,0,0" VerticalAlignment="Bottom">
@@ -149,6 +143,7 @@
                                     <TextBox x:Name="CampoNuevoMetodo" Style="{StaticResource Estilo.CampoTexto}"
                                              Height="40" Padding="10,0,10,0" MaxLength="40"
                                              Text="{Binding NuevoMetodoNombre, UpdateSourceTrigger=PropertyChanged}"
+                                             helpers:CampoError.Activo="{Binding ErrorNuevoMetodo}"
                                              AutomationProperties.Name="Nombre del nuevo método de pago"/>
                                     <TextBlock Text="Nuevo método (por ejemplo SINPE Móvil o Transferencia)"
                                                FontSize="14.5" Foreground="{StaticResource Pincel.TextoSuave}"
@@ -166,6 +161,11 @@
                                     Visibility="{Binding TieneErrorMetodos, Converter={StaticResource BoolAVisible}}">
                                 <TextBlock Text="{Binding ErrorMetodos}" FontSize="13" FontWeight="SemiBold"
                                            Foreground="{StaticResource Pincel.Peligro}" TextWrapping="Wrap"/>
+                            </Border>
+                            <Border Style="{StaticResource Estilo.CajaAviso}"
+                                    Visibility="{Binding TieneAvisoMetodos, Converter={StaticResource BoolAVisible}}">
+                                <TextBlock Text="{Binding AvisoMetodos}" FontSize="13" FontWeight="SemiBold"
+                                           Foreground="{StaticResource Pincel.PrimarioOscuro}" TextWrapping="Wrap"/>
                             </Border>
 
                             <Grid Margin="0,16,0,4">
@@ -249,6 +249,7 @@
                                                         <TextBox x:Name="NombreMetodoEditable" Style="{StaticResource Estilo.CampoTexto}"
                                                                  Height="36" Padding="10,0" MaxLength="40"
                                                                  Text="{Binding NombreEditable, UpdateSourceTrigger=PropertyChanged}"
+                                                                 helpers:CampoError.Activo="{Binding ErrorNombre}"
                                                                  KeyDown="NombreMetodoEditable_KeyDown"
                                                                  AutomationProperties.Name="{Binding NombreRenombrarAccesible}"/>
                                                         <Button Grid.Column="1" Content="Guardar" Margin="6,0,0,0"
@@ -270,10 +271,19 @@
                                 </ItemsControl>
                             </Border>
 
-                            <TextBlock Text="Aún no hay métodos de pago. Agrega al menos uno para poder cobrar."
-                                       FontSize="13.5" Foreground="{StaticResource Pincel.TextoSecundario}"
-                                       TextWrapping="Wrap" Margin="0,14,0,0"
-                                       Visibility="{Binding SinMetodosPago, Converter={StaticResource BoolAVisible}}"/>
+                            <StackPanel HorizontalAlignment="Center" MaxWidth="320" Margin="0,20,0,6"
+                                        Visibility="{Binding SinMetodosPago, Converter={StaticResource BoolAVisible}}">
+                                <Border Width="56" Height="56" CornerRadius="28" HorizontalAlignment="Center"
+                                        Background="{StaticResource Pincel.SuperficieAlt}"
+                                        BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="1">
+                                    <Path Width="26" Height="26" Stretch="Uniform" Data="{StaticResource Icono.wallet}"
+                                          Stroke="{StaticResource Pincel.TextoSuave}" StrokeThickness="1.9"
+                                          StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                </Border>
+                                <TextBlock Text="Aún no hay métodos de pago" Style="{StaticResource Estilo.TituloVacio}"/>
+                                <TextBlock Text="Agrega al menos uno arriba para poder cobrar en Vender."
+                                           Style="{StaticResource Estilo.TextoVacio}"/>
+                            </StackPanel>
                         </StackPanel>
                     </Border>
 
@@ -346,6 +356,7 @@
                             <TextBox x:Name="CampoTelegramToken" Style="{StaticResource Estilo.CampoTexto}"
                                      Padding="10,0" MaxLength="120"
                                      Text="{Binding TelegramToken, UpdateSourceTrigger=PropertyChanged}"
+                                     helpers:CampoError.Activo="{Binding ErrorTokenTelegram}"
                                      AutomationProperties.Name="Token del bot de Telegram"/>
                             <TextBlock Text="Te lo entrega @BotFather en Telegram."
                                        Style="{StaticResource Estilo.AyudaCampo}"/>
@@ -354,6 +365,7 @@
                             <TextBox x:Name="CampoTelegramChats" Style="{StaticResource Estilo.CampoTextoArea}"
                                      Height="96" MaxLength="500"
                                      Text="{Binding TelegramChatsTexto, UpdateSourceTrigger=PropertyChanged}"
+                                     helpers:CampoError.Activo="{Binding ErrorChatsTelegram}"
                                      AutomationProperties.Name="Chats permitidos de Telegram"/>
                             <TextBlock Text="Escribe un número de chat por línea o separados por coma. Solo esos chats pueden usar el bot."
                                        Style="{StaticResource Estilo.AyudaCampo}"/>

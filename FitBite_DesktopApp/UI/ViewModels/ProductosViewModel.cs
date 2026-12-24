@@ -49,12 +49,21 @@ namespace FitBite_DesktopApp.UI.ViewModels
         private string? _rutaFotoAnterior;
         private string _errorFormulario = string.Empty;
         private bool _tieneErrorFormulario;
+        private bool _errorNombre;
+        private bool _errorCategoria;
+        private bool _errorPrecio;
+        private bool _errorCosto;
+        private bool _errorStockInicial;
+        private bool _errorStockMinimo;
 
         // Panel de categorias
         private bool _categoriasVisible;
         private string _nuevaCategoriaNombre = string.Empty;
         private string _errorCategorias = string.Empty;
         private bool _tieneErrorCategorias;
+        private bool _errorNuevaCategoria;
+        private string _avisoCategorias = string.Empty;
+        private bool _tieneAvisoCategorias;
 
         // Dialogo de exito, error o confirmacion
         private bool _dialogoVisible;
@@ -359,6 +368,12 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
         public string ErrorFormulario => _errorFormulario;
         public bool TieneErrorFormulario => _tieneErrorFormulario;
+        public bool ErrorNombre => _errorNombre;
+        public bool ErrorCategoria => _errorCategoria;
+        public bool ErrorPrecio => _errorPrecio;
+        public bool ErrorCosto => _errorCosto;
+        public bool ErrorStockInicial => _errorStockInicial;
+        public bool ErrorStockMinimo => _errorStockMinimo;
 
         // Panel de categorias
         public bool CategoriasVisible
@@ -381,6 +396,9 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
         public string ErrorCategorias => _errorCategorias;
         public bool TieneErrorCategorias => _tieneErrorCategorias;
+        public bool ErrorNuevaCategoria => _errorNuevaCategoria;
+        public string AvisoCategorias => _avisoCategorias;
+        public bool TieneAvisoCategorias => _tieneAvisoCategorias;
         public bool SinCategorias => CategoriasGestion.Count == 0;
 
         // Dialogo
@@ -889,9 +907,11 @@ namespace FitBite_DesktopApp.UI.ViewModels
             stockMinimo = 0;
             unidad = string.IsNullOrWhiteSpace(UnidadMedida) ? null : UnidadMedida.Trim();
 
+            LimpiarErrorFormulario();
+
             if (nombre.Length == 0)
             {
-                MostrarErrorFormulario("Escribe el nombre del producto.");
+                MostrarErrorFormulario("Escribe el nombre del producto.", nameof(ErrorNombre));
                 return false;
             }
 
@@ -899,19 +919,19 @@ namespace FitBite_DesktopApp.UI.ViewModels
             {
                 MostrarErrorFormulario(CategoriasFormulario.Count == 0
                     ? "Primero crea una categoría con el botón «Categorías»."
-                    : "Selecciona una categoría para el producto.");
+                    : "Selecciona una categoría para el producto.", nameof(ErrorCategoria));
                 return false;
             }
 
             decimal? precioIngresado = Formato.ParsearMonto(PrecioTexto);
             if (!precioIngresado.HasValue)
             {
-                MostrarErrorFormulario("Escribe el precio de venta.");
+                MostrarErrorFormulario("Escribe el precio de venta.", nameof(ErrorPrecio));
                 return false;
             }
             if (precioIngresado.Value <= 0)
             {
-                MostrarErrorFormulario("El precio de venta debe ser mayor a cero.");
+                MostrarErrorFormulario("El precio de venta debe ser mayor a cero.", nameof(ErrorPrecio));
                 return false;
             }
             precio = precioIngresado.Value;
@@ -921,7 +941,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
                 decimal? costoIngresado = Formato.ParsearMonto(CostoTexto);
                 if (!costoIngresado.HasValue || costoIngresado.Value < 0)
                 {
-                    MostrarErrorFormulario("Revisa el costo unitario: debe ser un número mayor o igual a cero.");
+                    MostrarErrorFormulario("Revisa el costo unitario: debe ser un número mayor o igual a cero.", nameof(ErrorCosto));
                     return false;
                 }
                 costo = costoIngresado.Value;
@@ -932,7 +952,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
                 decimal? inicialIngresado = Formato.ParsearMonto(StockInicialTexto);
                 if (!inicialIngresado.HasValue || inicialIngresado.Value < 0)
                 {
-                    MostrarErrorFormulario("Revisa el stock inicial: debe ser un número mayor o igual a cero.");
+                    MostrarErrorFormulario("Revisa el stock inicial: debe ser un número mayor o igual a cero.", nameof(ErrorStockInicial));
                     return false;
                 }
                 stockInicial = inicialIngresado.Value;
@@ -943,7 +963,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
                 decimal? minimoIngresado = Formato.ParsearMonto(StockMinimoTexto);
                 if (!minimoIngresado.HasValue || minimoIngresado.Value < 0)
                 {
-                    MostrarErrorFormulario("Revisa el stock mínimo: debe ser un número mayor o igual a cero.");
+                    MostrarErrorFormulario("Revisa el stock mínimo: debe ser un número mayor o igual a cero.", nameof(ErrorStockMinimo));
                     return false;
                 }
                 stockMinimo = minimoIngresado.Value;
@@ -1049,6 +1069,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
         {
             NuevaCategoriaNombre = string.Empty;
             LimpiarErrorCategorias();
+            LimpiarAvisoCategorias();
             CategoriasVisible = true;
         }
 
@@ -1062,6 +1083,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
             CategoriasVisible = false;
             LimpiarErrorCategorias();
+            LimpiarAvisoCategorias();
         }
 
         private async Task AgregarCategoriaAsync()
@@ -1069,13 +1091,13 @@ namespace FitBite_DesktopApp.UI.ViewModels
             string nombre = NuevaCategoriaNombre.Trim();
             if (nombre.Length == 0)
             {
-                MostrarErrorCategorias("Escribe el nombre de la nueva categoría.");
+                MostrarErrorCategorias("Escribe el nombre de la nueva categoría.", nameof(ErrorNuevaCategoria));
                 return;
             }
 
             if (_categorias.Any(c => string.Equals(c.Nombre.Trim(), nombre, StringComparison.CurrentCultureIgnoreCase)))
             {
-                MostrarErrorCategorias($"Ya existe una categoría llamada «{nombre}».");
+                MostrarErrorCategorias($"Ya existe una categoría llamada «{nombre}».", nameof(ErrorNuevaCategoria));
                 return;
             }
 
@@ -1085,7 +1107,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
             }
             catch (ReglaNegocioException ex)
             {
-                MostrarErrorCategorias(ex.Message);
+                MostrarErrorCategorias(ex.Message, nameof(ErrorNuevaCategoria));
                 return;
             }
             catch (Exception)
@@ -1105,6 +1127,8 @@ namespace FitBite_DesktopApp.UI.ViewModels
             {
                 // La categoria ya quedo guardada; se refresca al volver a abrir el modulo.
             }
+
+            MostrarAvisoCategorias($"Se agregó la categoría «{nombre}».");
         }
 
         private void IniciarRenombrarCategoria(CategoriaGestionViewModel item)
@@ -1117,6 +1141,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
             item.IniciarEdicion();
             LimpiarErrorCategorias();
+            LimpiarAvisoCategorias();
         }
 
         private async Task GuardarNombreCategoriaAsync(CategoriaGestionViewModel item)
@@ -1127,7 +1152,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
             string nuevo = item.NombreEditable.Trim();
             if (nuevo.Length == 0)
             {
-                MostrarErrorCategorias("El nombre de la categoría no puede quedar vacío.");
+                MostrarErrorCategorias("El nombre de la categoría no puede quedar vacío.", null, item);
                 return;
             }
 
@@ -1140,7 +1165,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
             if (_categorias.Any(c => c.Id != item.Id && string.Equals(c.Nombre.Trim(), nuevo, StringComparison.CurrentCultureIgnoreCase)))
             {
-                MostrarErrorCategorias($"Ya existe una categoría llamada «{nuevo}».");
+                MostrarErrorCategorias($"Ya existe una categoría llamada «{nuevo}».", null, item);
                 return;
             }
 
@@ -1150,12 +1175,12 @@ namespace FitBite_DesktopApp.UI.ViewModels
             }
             catch (Exception ex) when (ex is ReglaNegocioException or NoEncontradoException)
             {
-                MostrarErrorCategorias(ex.Message);
+                MostrarErrorCategorias(ex.Message, null, item);
                 return;
             }
             catch (Exception)
             {
-                MostrarErrorCategorias("No se pudo renombrar la categoría. Inténtalo de nuevo.");
+                MostrarErrorCategorias("No se pudo renombrar la categoría. Inténtalo de nuevo.", null, item);
                 return;
             }
 
@@ -1168,6 +1193,8 @@ namespace FitBite_DesktopApp.UI.ViewModels
             {
                 // El nombre ya quedo guardado; se refresca al volver a abrir el modulo.
             }
+
+            MostrarAvisoCategorias($"La categoría ahora se llama «{nuevo}».");
         }
 
         private void PedirDesactivarCategoria(CategoriaGestionViewModel item)
@@ -1209,10 +1236,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
                 // La categoria ya quedo desactivada; se refresca al volver a abrir el modulo.
             }
 
-            MostrarDialogoExito(
-                "Categoría desactivada",
-                $"«{item.Nombre}» ya no estará disponible al crear productos nuevos.",
-                "Los productos que ya la usan siguen a la venta sin cambios.");
+            MostrarAvisoCategorias($"«{item.Nombre}» ya no está disponible al crear productos; los productos que la usan siguen a la venta.");
         }
 
         private async Task ReactivarCategoriaAsync(CategoriaGestionViewModel item)
@@ -1241,33 +1265,59 @@ namespace FitBite_DesktopApp.UI.ViewModels
                 // La categoria ya quedo reactivada; se refresca al volver a abrir el modulo.
             }
 
-            MostrarDialogoExito(
-                "Categoría reactivada",
-                $"«{item.Nombre}» vuelve a estar disponible al crear productos.",
-                string.Empty);
+            MostrarAvisoCategorias($"«{item.Nombre}» vuelve a estar disponible al crear productos.");
         }
 
         // ===== Mensajes y dialogo =====
 
-        private void MostrarErrorFormulario(string mensaje)
+        private void MostrarErrorFormulario(string mensaje, string? campo = null)
         {
+            // Solo el campo que causo el error queda marcado en rojo.
+            _errorNombre = campo == nameof(ErrorNombre);
+            _errorCategoria = campo == nameof(ErrorCategoria);
+            _errorPrecio = campo == nameof(ErrorPrecio);
+            _errorCosto = campo == nameof(ErrorCosto);
+            _errorStockInicial = campo == nameof(ErrorStockInicial);
+            _errorStockMinimo = campo == nameof(ErrorStockMinimo);
             _errorFormulario = mensaje;
             _tieneErrorFormulario = !string.IsNullOrWhiteSpace(mensaje);
             Avisar(nameof(ErrorFormulario));
             Avisar(nameof(TieneErrorFormulario));
+            Avisar(nameof(ErrorNombre));
+            Avisar(nameof(ErrorCategoria));
+            Avisar(nameof(ErrorPrecio));
+            Avisar(nameof(ErrorCosto));
+            Avisar(nameof(ErrorStockInicial));
+            Avisar(nameof(ErrorStockMinimo));
         }
 
         private void LimpiarErrorFormulario() => MostrarErrorFormulario(string.Empty);
 
-        private void MostrarErrorCategorias(string mensaje)
+        private void MostrarErrorCategorias(string mensaje, string? campo = null, CategoriaGestionViewModel? item = null)
         {
+            _errorNuevaCategoria = campo == nameof(ErrorNuevaCategoria);
+            foreach (var categoria in CategoriasGestion)
+                categoria.ErrorNombre = ReferenceEquals(categoria, item);
+
             _errorCategorias = mensaje;
             _tieneErrorCategorias = !string.IsNullOrWhiteSpace(mensaje);
             Avisar(nameof(ErrorCategorias));
             Avisar(nameof(TieneErrorCategorias));
+            Avisar(nameof(ErrorNuevaCategoria));
+            LimpiarAvisoCategorias();
         }
 
         private void LimpiarErrorCategorias() => MostrarErrorCategorias(string.Empty);
+
+        private void MostrarAvisoCategorias(string mensaje)
+        {
+            _avisoCategorias = mensaje;
+            _tieneAvisoCategorias = !string.IsNullOrWhiteSpace(mensaje);
+            Avisar(nameof(AvisoCategorias));
+            Avisar(nameof(TieneAvisoCategorias));
+        }
+
+        private void LimpiarAvisoCategorias() => MostrarAvisoCategorias(string.Empty);
 
         private void MostrarDialogoExito(string titulo, string mensaje, string detalle) =>
             AbrirDialogo(TipoDialogo.Exito, titulo, mensaje, detalle, "Entendido");

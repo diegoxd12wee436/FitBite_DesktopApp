@@ -142,6 +142,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
         private string _telefonoEmpleado = string.Empty;
         private string _errorFormulario = string.Empty;
         private bool _tieneErrorFormulario;
+        private bool _errorNombreEmpleado;
 
         // Formulario de pago
         private bool _pagoVisible;
@@ -151,6 +152,8 @@ namespace FitBite_DesktopApp.UI.ViewModels
         private string _pagoDescripcion = string.Empty;
         private string _errorPago = string.Empty;
         private bool _tieneErrorPago;
+        private bool _errorMontoPago;
+        private bool _errorFechaPago;
 
         public EmpleadosViewModel(
             EmpleadoService empleadoService,
@@ -376,6 +379,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
         public string ErrorFormulario => _errorFormulario;
         public bool TieneErrorFormulario => _tieneErrorFormulario;
+        public bool ErrorNombreEmpleado => _errorNombreEmpleado;
 
         // ===== Formulario de pago =====
 
@@ -426,6 +430,8 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
         public string ErrorPago => _errorPago;
         public bool TieneErrorPago => _tieneErrorPago;
+        public bool ErrorMontoPago => _errorMontoPago;
+        public bool ErrorFechaPago => _errorFechaPago;
 
         // ===== Carga de datos =====
 
@@ -760,10 +766,11 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
         private async Task GuardarEmpleadoAsync()
         {
+            LimpiarErrorFormulario();
             string nombre = _nombreEmpleado.Trim();
             if (nombre.Length == 0)
             {
-                MostrarErrorFormulario("El nombre del empleado es obligatorio.");
+                MostrarErrorFormulario("El nombre del empleado es obligatorio.", nameof(ErrorNombreEmpleado));
                 return;
             }
 
@@ -913,20 +920,22 @@ namespace FitBite_DesktopApp.UI.ViewModels
             if (empleado == null)
                 return;
 
+            LimpiarErrorPago();
+
             decimal? monto = Formato.ParsearMonto(_pagoMontoTexto);
             if (monto is null)
             {
-                MostrarErrorPago("Escribe un monto válido (por ejemplo 350 o 1250.50).");
+                MostrarErrorPago("Escribe un monto válido (por ejemplo 350 o 1250.50).", nameof(ErrorMontoPago));
                 return;
             }
             if (monto.Value <= 0)
             {
-                MostrarErrorPago("El monto del pago debe ser mayor a cero.");
+                MostrarErrorPago("El monto del pago debe ser mayor a cero.", nameof(ErrorMontoPago));
                 return;
             }
             if (!Formato.TryParsearFecha(_pagoFechaTexto, out DateOnly fecha))
             {
-                MostrarErrorPago("Escribe una fecha válida (dd/mm/aaaa).");
+                MostrarErrorPago("Escribe una fecha válida (dd/mm/aaaa).", nameof(ErrorFechaPago));
                 return;
             }
 
@@ -956,22 +965,28 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
         // ===== Mensajes =====
 
-        private void MostrarErrorFormulario(string mensaje)
+        private void MostrarErrorFormulario(string mensaje, string? campo = null)
         {
+            _errorNombreEmpleado = campo == nameof(ErrorNombreEmpleado);
             _errorFormulario = mensaje;
             _tieneErrorFormulario = !string.IsNullOrWhiteSpace(mensaje);
             Avisar(nameof(ErrorFormulario));
             Avisar(nameof(TieneErrorFormulario));
+            Avisar(nameof(ErrorNombreEmpleado));
         }
 
         private void LimpiarErrorFormulario() => MostrarErrorFormulario(string.Empty);
 
-        private void MostrarErrorPago(string mensaje)
+        private void MostrarErrorPago(string mensaje, string? campo = null)
         {
+            _errorMontoPago = campo == nameof(ErrorMontoPago);
+            _errorFechaPago = campo == nameof(ErrorFechaPago);
             _errorPago = mensaje;
             _tieneErrorPago = !string.IsNullOrWhiteSpace(mensaje);
             Avisar(nameof(ErrorPago));
             Avisar(nameof(TieneErrorPago));
+            Avisar(nameof(ErrorMontoPago));
+            Avisar(nameof(ErrorFechaPago));
         }
 
         private void LimpiarErrorPago() => MostrarErrorPago(string.Empty);

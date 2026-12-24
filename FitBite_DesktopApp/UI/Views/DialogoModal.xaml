@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Visibility="{Binding Visible, Converter={StaticResource BoolAVisible}}">
     <!-- Dialogo generico para los modulos: exito, error o confirmacion. Datos en DialogoViewModel. -->
-    <Grid Background="{StaticResource Pincel.VeloModal}">
+    <Grid Background="{StaticResource Pincel.VeloModal}" Style="{StaticResource Estilo.Overlay}">
         <Border Width="460" Background="{StaticResource Pincel.Superficie}"
                 BorderBrush="{StaticResource Pincel.Borde}" BorderThickness="1" CornerRadius="4"
                 Padding="24,22,24,20" HorizontalAlignment="Center" VerticalAlignment="Center"

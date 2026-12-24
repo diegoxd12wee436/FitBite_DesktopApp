@@ -40,6 +40,8 @@ namespace FitBite_DesktopApp.UI.ViewModels
         private string _motivo = string.Empty;
         private string _errorFormulario = string.Empty;
         private bool _tieneErrorFormulario;
+        private bool _errorProducto;
+        private bool _errorCantidad;
 
         public InventarioViewModel(
             ProductoService productoService,
@@ -314,6 +316,8 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
         public string ErrorFormulario => _errorFormulario;
         public bool TieneErrorFormulario => _tieneErrorFormulario;
+        public bool ErrorProducto => _errorProducto;
+        public bool ErrorCantidad => _errorCantidad;
 
         // ===== Carga de datos =====
 
@@ -646,9 +650,11 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
         private async Task GuardarMovimientoAsync()
         {
+            LimpiarErrorFormulario();
+
             if (_productoSeleccionado is null || !_productosPorId.TryGetValue(_productoSeleccionado.Id, out var producto))
             {
-                MostrarErrorFormulario("Selecciona un producto.");
+                MostrarErrorFormulario("Selecciona un producto.", nameof(ErrorProducto));
                 return;
             }
 
@@ -657,19 +663,19 @@ namespace FitBite_DesktopApp.UI.ViewModels
             {
                 MostrarErrorFormulario(EsTipoAjuste
                     ? "Escribe el nuevo stock (por ejemplo 5 o 5.5)."
-                    : "Escribe una cantidad válida (por ejemplo 3 o 1.5).");
+                    : "Escribe una cantidad válida (por ejemplo 3 o 1.5).", nameof(ErrorCantidad));
                 return;
             }
 
             decimal cantidad = valor.Value;
             if (!EsTipoAjuste && cantidad <= 0)
             {
-                MostrarErrorFormulario("La cantidad debe ser mayor a cero.");
+                MostrarErrorFormulario("La cantidad debe ser mayor a cero.", nameof(ErrorCantidad));
                 return;
             }
             if (EsTipoAjuste && cantidad < 0)
             {
-                MostrarErrorFormulario("El stock no puede ser negativo.");
+                MostrarErrorFormulario("El stock no puede ser negativo.", nameof(ErrorCantidad));
                 return;
             }
 
@@ -736,12 +742,16 @@ namespace FitBite_DesktopApp.UI.ViewModels
                 : " " + producto.UnidadMedida.Trim();
         }
 
-        private void MostrarErrorFormulario(string mensaje)
+        private void MostrarErrorFormulario(string mensaje, string? campo = null)
         {
+            _errorProducto = campo == nameof(ErrorProducto);
+            _errorCantidad = campo == nameof(ErrorCantidad);
             _errorFormulario = mensaje;
             _tieneErrorFormulario = !string.IsNullOrWhiteSpace(mensaje);
             Avisar(nameof(ErrorFormulario));
             Avisar(nameof(TieneErrorFormulario));
+            Avisar(nameof(ErrorProducto));
+            Avisar(nameof(ErrorCantidad));
         }
 
         private void LimpiarErrorFormulario() => MostrarErrorFormulario(string.Empty);

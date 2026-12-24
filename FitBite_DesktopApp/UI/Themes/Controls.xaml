@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:helpers="clr-namespace:FitBite_DesktopApp.UI.Helpers">
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="Colors.xaml"/>
         <ResourceDictionary Source="Icons.xaml"/>
@@ -188,6 +189,41 @@
         <Setter Property="LineHeight" Value="20"/>
     </Style>
 
+    <!-- Cajas de mensaje dentro de un formulario o panel -->
+    <Style x:Key="Estilo.CajaError" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource Pincel.PeligroSuave}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Pincel.PeligroLinea}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="3"/>
+        <Setter Property="Padding" Value="10,8"/>
+        <Setter Property="Margin" Value="0,12,0,0"/>
+    </Style>
+
+    <Style x:Key="Estilo.CajaAviso" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource Pincel.PrimarioSuave}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Pincel.PrimarioLinea}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="3"/>
+        <Setter Property="Padding" Value="10,8"/>
+        <Setter Property="Margin" Value="0,10,0,0"/>
+    </Style>
+
+    <!-- Fundido breve al abrir cualquier capa superpuesta -->
+    <Style x:Key="Estilo.Overlay" TargetType="Grid">
+        <Style.Triggers>
+            <Trigger Property="IsVisible" Value="True">
+                <Trigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                             From="0" To="1" Duration="0:0:0.13"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
     <!-- ===== Botones de la barra de titulo ===== -->
     <Style x:Key="Estilo.BotonVentana" TargetType="Button">
         <Setter Property="Width" Value="46"/>
@@ -248,6 +284,10 @@
                 BorderThickness="{TemplateBinding BorderThickness}"
                 CornerRadius="4" SnapsToDevicePixels="True">
             <Grid>
+                <Border x:Name="Brillo" Background="#FFFFFF" CornerRadius="4" Opacity="0"
+                        IsHitTestVisible="False"/>
+                <Border x:Name="Sombra" Background="#000000" CornerRadius="4" Opacity="0"
+                        IsHitTestVisible="False"/>
                 <ContentPresenter Margin="{TemplateBinding Padding}"
                                   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                   VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
@@ -257,6 +297,50 @@
             </Grid>
         </Border>
         <ControlTemplate.Triggers>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsMouseOver" Value="True"/>
+                    <Condition Property="IsEnabled" Value="True"/>
+                </MultiTrigger.Conditions>
+                <MultiTrigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Brillo" Storyboard.TargetProperty="Opacity"
+                                             To="0.14" Duration="0:0:0.12"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </MultiTrigger.EnterActions>
+                <MultiTrigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Brillo" Storyboard.TargetProperty="Opacity"
+                                             To="0" Duration="0:0:0.12"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </MultiTrigger.ExitActions>
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsPressed" Value="True"/>
+                    <Condition Property="IsEnabled" Value="True"/>
+                </MultiTrigger.Conditions>
+                <MultiTrigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Sombra" Storyboard.TargetProperty="Opacity"
+                                             To="0.18" Duration="0:0:0.1"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </MultiTrigger.EnterActions>
+                <MultiTrigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Sombra" Storyboard.TargetProperty="Opacity"
+                                             To="0" Duration="0:0:0.12"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </MultiTrigger.ExitActions>
+            </MultiTrigger>
             <Trigger Property="IsKeyboardFocused" Value="True">
                 <Setter TargetName="AnilloFoco" Property="Visibility" Value="Visible"/>
             </Trigger>
@@ -272,6 +356,10 @@
                 BorderThickness="{TemplateBinding BorderThickness}"
                 CornerRadius="4" SnapsToDevicePixels="True">
             <Grid>
+                <Border x:Name="Brillo" Background="#000000" CornerRadius="4" Opacity="0"
+                        IsHitTestVisible="False"/>
+                <Border x:Name="Sombra" Background="#000000" CornerRadius="4" Opacity="0"
+                        IsHitTestVisible="False"/>
                 <ContentPresenter Margin="{TemplateBinding Padding}"
                                   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                   VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
@@ -281,6 +369,50 @@
             </Grid>
         </Border>
         <ControlTemplate.Triggers>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsMouseOver" Value="True"/>
+                    <Condition Property="IsEnabled" Value="True"/>
+                </MultiTrigger.Conditions>
+                <MultiTrigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Brillo" Storyboard.TargetProperty="Opacity"
+                                             To="0.05" Duration="0:0:0.12"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </MultiTrigger.EnterActions>
+                <MultiTrigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Brillo" Storyboard.TargetProperty="Opacity"
+                                             To="0" Duration="0:0:0.12"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </MultiTrigger.ExitActions>
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsPressed" Value="True"/>
+                    <Condition Property="IsEnabled" Value="True"/>
+                </MultiTrigger.Conditions>
+                <MultiTrigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Sombra" Storyboard.TargetProperty="Opacity"
+                                             To="0.08" Duration="0:0:0.1"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </MultiTrigger.EnterActions>
+                <MultiTrigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Sombra" Storyboard.TargetProperty="Opacity"
+                                             To="0" Duration="0:0:0.12"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </MultiTrigger.ExitActions>
+            </MultiTrigger>
             <Trigger Property="IsKeyboardFocused" Value="True">
                 <Setter TargetName="AnilloFoco" Property="Visibility" Value="Visible"/>
             </Trigger>
@@ -490,6 +622,8 @@
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="Fondo" Background="{TemplateBinding Background}" CornerRadius="4">
                         <Grid>
+                            <Border x:Name="Brillo" Background="#000000" CornerRadius="4" Opacity="0"
+                                    IsHitTestVisible="False"/>
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             <Border x:Name="AnilloFoco" Margin="1" BorderBrush="{StaticResource Pincel.Primario}"
                                     BorderThickness="2" CornerRadius="3" Visibility="Collapsed" IsHitTestVisible="False"/>
@@ -499,9 +633,41 @@
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Fondo" Property="Background" Value="{StaticResource Pincel.SuperficieAlt}"/>
                             <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}"/>
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Brillo" Storyboard.TargetProperty="Opacity"
+                                                         To="0.04" Duration="0:0:0.12"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Brillo" Storyboard.TargetProperty="Opacity"
+                                                         To="0" Duration="0:0:0.12"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="Fondo" Property="Background" Value="{StaticResource Pincel.SuperficieTenue}"/>
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Brillo" Storyboard.TargetProperty="Opacity"
+                                                         To="0.12" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Brillo" Storyboard.TargetProperty="Opacity"
+                                                         To="0.04" Duration="0:0:0.12"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="AnilloFoco" Property="Visibility" Value="Visible"/>
@@ -516,6 +682,7 @@
     <ControlTemplate x:Key="PlantillaNav" TargetType="Button">
         <Grid Background="Transparent" SnapsToDevicePixels="True">
             <Border x:Name="Fondo" CornerRadius="4" Background="Transparent"/>
+            <Border x:Name="Brillo" CornerRadius="4" Background="#000000" Opacity="0" IsHitTestVisible="False"/>
             <Border x:Name="Barra" Width="3" Margin="0,5" HorizontalAlignment="Left" CornerRadius="2"
                     Background="{StaticResource Pincel.Primario}" Visibility="Collapsed"/>
             <ContentPresenter Margin="16,0,10,0" VerticalAlignment="Center" HorizontalAlignment="Stretch"/>
@@ -525,11 +692,35 @@
         <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter TargetName="Fondo" Property="Background" Value="{StaticResource Pincel.SuperficieAlt}"/>
+                <Trigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Brillo" Storyboard.TargetProperty="Opacity"
+                                             To="0.03" Duration="0:0:0.12"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Brillo" Storyboard.TargetProperty="Opacity"
+                                             To="0" Duration="0:0:0.12"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
             </Trigger>
             <DataTrigger Binding="{Binding EsActivo}" Value="True">
                 <Setter TargetName="Fondo" Property="Background" Value="{StaticResource Pincel.PrimarioSuave}"/>
                 <Setter TargetName="Barra" Property="Visibility" Value="Visible"/>
                 <Setter Property="Foreground" Value="{StaticResource Pincel.PrimarioOscuro}"/>
+                <DataTrigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Barra" Storyboard.TargetProperty="Opacity"
+                                             From="0" To="1" Duration="0:0:0.14"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </DataTrigger.EnterActions>
             </DataTrigger>
             <Trigger Property="IsKeyboardFocused" Value="True">
                 <Setter TargetName="AnilloFoco" Property="Visibility" Value="Visible"/>
@@ -599,6 +790,14 @@
                             <Setter TargetName="Subrayado" Property="Visibility" Value="Visible"/>
                             <Setter Property="Foreground" Value="{StaticResource Pincel.PrimarioOscuro}"/>
                             <Setter Property="FontWeight" Value="Bold"/>
+                            <DataTrigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Subrayado" Storyboard.TargetProperty="Opacity"
+                                                         From="0" To="1" Duration="0:0:0.12"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.EnterActions>
                         </DataTrigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="AnilloFoco" Property="Visibility" Value="Visible"/>
@@ -643,6 +842,12 @@
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="Foco" Property="Visibility" Value="Visible"/>
                             <Setter TargetName="Borde" Property="BorderBrush" Value="{StaticResource Pincel.Primario}"/>
+                        </Trigger>
+                        <Trigger Property="helpers:CampoError.Activo" Value="True">
+                            <Setter TargetName="Borde" Property="BorderBrush" Value="{StaticResource Pincel.Peligro}"/>
+                            <Setter TargetName="Borde" Property="BorderThickness" Value="1.5"/>
+                            <Setter TargetName="Foco" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="Foco" Property="BorderBrush" Value="{StaticResource Pincel.Peligro}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Borde" Property="Background" Value="{StaticResource Pincel.SuperficieAlt}"/>
@@ -690,6 +895,12 @@
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="Foco" Property="Visibility" Value="Visible"/>
                             <Setter TargetName="Borde" Property="BorderBrush" Value="{StaticResource Pincel.Primario}"/>
+                        </Trigger>
+                        <Trigger Property="helpers:CampoError.Activo" Value="True">
+                            <Setter TargetName="Borde" Property="BorderBrush" Value="{StaticResource Pincel.Peligro}"/>
+                            <Setter TargetName="Borde" Property="BorderThickness" Value="1.5"/>
+                            <Setter TargetName="Foco" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="Foco" Property="BorderBrush" Value="{StaticResource Pincel.Peligro}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Borde" Property="Background" Value="{StaticResource Pincel.SuperficieAlt}"/>
@@ -814,6 +1025,12 @@
                         </Trigger>
                         <Trigger Property="IsDropDownOpen" Value="True">
                             <Setter TargetName="BotonDesplegar" Property="BorderBrush" Value="{StaticResource Pincel.Primario}"/>
+                        </Trigger>
+                        <Trigger Property="helpers:CampoError.Activo" Value="True">
+                            <Setter TargetName="BotonDesplegar" Property="BorderBrush" Value="{StaticResource Pincel.Peligro}"/>
+                            <Setter TargetName="BotonDesplegar" Property="BorderThickness" Value="1.5"/>
+                            <Setter TargetName="Foco" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="Foco" Property="BorderBrush" Value="{StaticResource Pincel.Peligro}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="BotonDesplegar" Property="Background" Value="{StaticResource Pincel.SuperficieAlt}"/>
@@ -960,6 +1177,8 @@
                             BorderThickness="{TemplateBinding BorderThickness}"
                             CornerRadius="4" SnapsToDevicePixels="True">
                         <Grid>
+                            <Border x:Name="Brillo" Background="#000000" CornerRadius="4" Opacity="0"
+                                    IsHitTestVisible="False"/>
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             <Border x:Name="AnilloFoco" Margin="2" BorderBrush="{StaticResource Pincel.Primario}"
                                     BorderThickness="2" CornerRadius="3" Visibility="Collapsed" IsHitTestVisible="False"/>
@@ -968,6 +1187,22 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Fondo" Property="Background" Value="{StaticResource Pincel.SuperficieAlt}"/>
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Brillo" Storyboard.TargetProperty="Opacity"
+                                                         To="0.04" Duration="0:0:0.12"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Brillo" Storyboard.TargetProperty="Opacity"
+                                                         To="0" Duration="0:0:0.12"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
                         </Trigger>
                         <DataTrigger Binding="{Binding EsSeleccionado}" Value="True">
                             <Setter TargetName="Fondo" Property="Background" Value="{StaticResource Pincel.PrimarioSuave}"/>
@@ -1002,6 +1237,8 @@
                 BorderThickness="{TemplateBinding BorderThickness}"
                 CornerRadius="4" SnapsToDevicePixels="True">
             <Grid>
+                <Border x:Name="Brillo" Background="#000000" CornerRadius="4" Opacity="0"
+                        IsHitTestVisible="False"/>
                 <Border x:Name="Barra" Width="3" HorizontalAlignment="Left" CornerRadius="3,0,0,3"
                         Background="{StaticResource Pincel.Primario}" Visibility="Collapsed"/>
                 <ContentPresenter Margin="11,0,8,0" VerticalAlignment="Center" HorizontalAlignment="Stretch"/>
@@ -1012,12 +1249,36 @@
         <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter TargetName="Fondo" Property="Background" Value="{StaticResource Pincel.SuperficieAlt}"/>
+                <Trigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Brillo" Storyboard.TargetProperty="Opacity"
+                                             To="0.04" Duration="0:0:0.12"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Brillo" Storyboard.TargetProperty="Opacity"
+                                             To="0" Duration="0:0:0.12"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </Trigger.ExitActions>
             </Trigger>
             <DataTrigger Binding="{Binding EstaSeleccionado}" Value="True">
                 <Setter TargetName="Fondo" Property="Background" Value="{StaticResource Pincel.PrimarioMasSuave}"/>
                 <Setter TargetName="Fondo" Property="BorderBrush" Value="{StaticResource Pincel.Primario}"/>
                 <Setter TargetName="Fondo" Property="BorderThickness" Value="1.5"/>
                 <Setter TargetName="Barra" Property="Visibility" Value="Visible"/>
+                <DataTrigger.EnterActions>
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Barra" Storyboard.TargetProperty="Opacity"
+                                             From="0" To="1" Duration="0:0:0.12"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </DataTrigger.EnterActions>
             </DataTrigger>
             <DataTrigger Binding="{Binding EsAgotado}" Value="True">
                 <Setter TargetName="Fondo" Property="Background" Value="{StaticResource Pincel.SuperficieAlt}"/>

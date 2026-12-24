@@ -36,6 +36,11 @@ namespace FitBite_DesktopApp.UI.ViewModels
         private string _notas = string.Empty;
         private string _errorFormulario = string.Empty;
         private bool _tieneErrorFormulario;
+        private bool _errorCliente;
+        private bool _errorDescripcion;
+        private bool _errorCantidad;
+        private bool _errorPrecio;
+        private bool _errorFechaEntrega;
 
         // Dialogo de exito, error o confirmacion
         private bool _dialogoVisible;
@@ -231,6 +236,11 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
         public string ErrorFormulario => _errorFormulario;
         public bool TieneErrorFormulario => _tieneErrorFormulario;
+        public bool ErrorCliente => _errorCliente;
+        public bool ErrorDescripcion => _errorDescripcion;
+        public bool ErrorCantidad => _errorCantidad;
+        public bool ErrorPrecio => _errorPrecio;
+        public bool ErrorFechaEntrega => _errorFechaEntrega;
 
         // Dialogo
         public bool DialogoVisible => _dialogoVisible;
@@ -525,22 +535,24 @@ namespace FitBite_DesktopApp.UI.ViewModels
             precio = 0;
             fechaEntrega = null;
 
+            LimpiarErrorFormulario();
+
             if (cliente.Length == 0)
             {
-                MostrarErrorFormulario("Escribe el nombre del cliente.");
+                MostrarErrorFormulario("Escribe el nombre del cliente.", nameof(ErrorCliente));
                 return false;
             }
 
             if (descripcion.Length == 0)
             {
-                MostrarErrorFormulario("Escribe qué se encargó.");
+                MostrarErrorFormulario("Escribe qué se encargó.", nameof(ErrorDescripcion));
                 return false;
             }
 
             decimal? cantidadIngresada = Formato.ParsearMonto(CantidadTexto);
             if (!cantidadIngresada.HasValue || cantidadIngresada.Value <= 0)
             {
-                MostrarErrorFormulario("La cantidad debe ser mayor a cero.");
+                MostrarErrorFormulario("La cantidad debe ser mayor a cero.", nameof(ErrorCantidad));
                 return false;
             }
             cantidad = cantidadIngresada.Value;
@@ -550,7 +562,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
                 decimal? precioIngresado = Formato.ParsearMonto(PrecioTexto);
                 if (!precioIngresado.HasValue || precioIngresado.Value < 0)
                 {
-                    MostrarErrorFormulario("Revisa el precio total.");
+                    MostrarErrorFormulario("Revisa el precio total.", nameof(ErrorPrecio));
                     return false;
                 }
                 precio = precioIngresado.Value;
@@ -560,13 +572,13 @@ namespace FitBite_DesktopApp.UI.ViewModels
             {
                 if (!TryParseFecha(FechaEntregaTexto, out DateOnly fecha))
                 {
-                    MostrarErrorFormulario("Escribe la fecha de entrega como dd/mm/aaaa o déjala vacía.");
+                    MostrarErrorFormulario("Escribe la fecha de entrega como dd/mm/aaaa o déjala vacía.", nameof(ErrorFechaEntrega));
                     return false;
                 }
 
                 if (fecha < _fechaPedidoEdicion)
                 {
-                    MostrarErrorFormulario("La fecha de entrega no puede ser anterior a la fecha del pedido.");
+                    MostrarErrorFormulario("La fecha de entrega no puede ser anterior a la fecha del pedido.", nameof(ErrorFechaEntrega));
                     return false;
                 }
                 fechaEntrega = fecha;
@@ -605,12 +617,22 @@ namespace FitBite_DesktopApp.UI.ViewModels
             return sb.ToString();
         }
 
-        private void MostrarErrorFormulario(string mensaje)
+        private void MostrarErrorFormulario(string mensaje, string? campo = null)
         {
+            _errorCliente = campo == nameof(ErrorCliente);
+            _errorDescripcion = campo == nameof(ErrorDescripcion);
+            _errorCantidad = campo == nameof(ErrorCantidad);
+            _errorPrecio = campo == nameof(ErrorPrecio);
+            _errorFechaEntrega = campo == nameof(ErrorFechaEntrega);
             _errorFormulario = mensaje;
             _tieneErrorFormulario = !string.IsNullOrWhiteSpace(mensaje);
             Avisar(nameof(ErrorFormulario));
             Avisar(nameof(TieneErrorFormulario));
+            Avisar(nameof(ErrorCliente));
+            Avisar(nameof(ErrorDescripcion));
+            Avisar(nameof(ErrorCantidad));
+            Avisar(nameof(ErrorPrecio));
+            Avisar(nameof(ErrorFechaEntrega));
         }
 
         private void LimpiarErrorFormulario() => MostrarErrorFormulario(string.Empty);

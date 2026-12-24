@@ -5,6 +5,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
     {
         private bool _enEdicion;
         private string _nombreEditable;
+        private bool _errorNombre;
 
         public CategoriaGestionViewModel(int id, string nombre, bool activa, int totalProductos)
         {
@@ -36,6 +37,12 @@ namespace FitBite_DesktopApp.UI.ViewModels
             set => PonSiCambia(ref _nombreEditable, value ?? string.Empty);
         }
 
+        public bool ErrorNombre
+        {
+            get => _errorNombre;
+            set => PonSiCambia(ref _errorNombre, value);
+        }
+
         public string NombreRenombrarAccesible => $"Renombrar categoría {Nombre}";
         public string NombreDesactivarAccesible => $"Desactivar categoría {Nombre}";
         public string NombreReactivarAccesible => $"Reactivar categoría {Nombre}";
@@ -45,12 +52,14 @@ namespace FitBite_DesktopApp.UI.ViewModels
         public void IniciarEdicion()
         {
             NombreEditable = Nombre;
+            ErrorNombre = false;
             EnEdicion = true;
         }
 
         public void CancelarEdicion()
         {
             NombreEditable = Nombre;
+            ErrorNombre = false;
             EnEdicion = false;
         }
     }

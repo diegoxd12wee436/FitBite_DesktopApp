@@ -16,6 +16,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
     {
         private bool _enEdicion;
         private string _nombreEditable;
+        private bool _errorNombre;
 
         public MetodoPagoGestionViewModel(int id, string nombre, bool activo, bool esPredeterminado)
         {
@@ -49,6 +50,12 @@ namespace FitBite_DesktopApp.UI.ViewModels
             set => PonSiCambia(ref _nombreEditable, value ?? string.Empty);
         }
 
+        public bool ErrorNombre
+        {
+            get => _errorNombre;
+            set => PonSiCambia(ref _errorNombre, value);
+        }
+
         public string NombreRenombrarAccesible => $"Renombrar método {Nombre}";
         public string NombreDesactivarAccesible => $"Desactivar método {Nombre}";
         public string NombreReactivarAccesible => $"Reactivar método {Nombre}";
@@ -59,12 +66,14 @@ namespace FitBite_DesktopApp.UI.ViewModels
         public void IniciarEdicion()
         {
             NombreEditable = Nombre;
+            ErrorNombre = false;
             EnEdicion = true;
         }
 
         public void CancelarEdicion()
         {
             NombreEditable = Nombre;
+            ErrorNombre = false;
             EnEdicion = false;
         }
     }
@@ -88,11 +97,16 @@ namespace FitBite_DesktopApp.UI.ViewModels
         private string _moneda = "$";
         private string _errorNegocio = string.Empty;
         private bool _tieneErrorNegocio;
+        private bool _errorNombreNegocio;
+        private bool _errorMoneda;
 
         // Metodos de pago
         private string _nuevoMetodoNombre = string.Empty;
         private string _errorMetodos = string.Empty;
         private bool _tieneErrorMetodos;
+        private bool _errorNuevoMetodo;
+        private string _avisoMetodos = string.Empty;
+        private bool _tieneAvisoMetodos;
 
         // Respaldos
         private string _carpetaRespaldos = string.Empty;
@@ -105,6 +119,8 @@ namespace FitBite_DesktopApp.UI.ViewModels
         private string _telegramChatsTexto = string.Empty;
         private string _errorTelegram = string.Empty;
         private bool _tieneErrorTelegram;
+        private bool _errorTokenTelegram;
+        private bool _errorChatsTelegram;
 
         public AjustesViewModel(
             ConfiguracionNegocioService configuracionService,
@@ -230,6 +246,8 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
         public string ErrorNegocio => _errorNegocio;
         public bool TieneErrorNegocio => _tieneErrorNegocio;
+        public bool ErrorNombreNegocio => _errorNombreNegocio;
+        public bool ErrorMoneda => _errorMoneda;
 
         // ===== Metodos de pago =====
 
@@ -248,6 +266,9 @@ namespace FitBite_DesktopApp.UI.ViewModels
         public bool SinMetodosPago => MetodosPago.Count == 0;
         public string ErrorMetodos => _errorMetodos;
         public bool TieneErrorMetodos => _tieneErrorMetodos;
+        public bool ErrorNuevoMetodo => _errorNuevoMetodo;
+        public string AvisoMetodos => _avisoMetodos;
+        public bool TieneAvisoMetodos => _tieneAvisoMetodos;
 
         // ===== Respaldos =====
 
@@ -277,6 +298,8 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
         public string ErrorTelegram => _errorTelegram;
         public bool TieneErrorTelegram => _tieneErrorTelegram;
+        public bool ErrorTokenTelegram => _errorTokenTelegram;
+        public bool ErrorChatsTelegram => _errorChatsTelegram;
 
         // ===== Carga de datos =====
 
@@ -441,17 +464,18 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
         private async Task GuardarNegocioAsync()
         {
+            LimpiarErrorNegocio();
             string nombre = _nombreNegocio.Trim();
             string moneda = _moneda.Trim();
 
             if (nombre.Length == 0)
             {
-                MostrarErrorNegocio("El nombre del negocio es obligatorio.");
+                MostrarErrorNegocio("El nombre del negocio es obligatorio.", nameof(ErrorNombreNegocio));
                 return;
             }
             if (moneda.Length == 0)
             {
-                MostrarErrorNegocio("La moneda es obligatoria (por ejemplo C$, $ o Q).");
+                MostrarErrorNegocio("La moneda es obligatoria (por ejemplo C$, $ o Q).", nameof(ErrorMoneda));
                 return;
             }
 
@@ -501,10 +525,13 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
         private async Task AgregarMetodoAsync()
         {
+            LimpiarErrorMetodos();
+            LimpiarAvisoMetodos();
+
             string nombre = _nuevoMetodoNombre.Trim();
             if (nombre.Length == 0)
             {
-                MostrarErrorMetodos("Escribe el nombre del método de pago.");
+                MostrarErrorMetodos("Escribe el nombre del método de pago.", nameof(ErrorNuevoMetodo));
                 return;
             }
 
@@ -530,12 +557,11 @@ namespace FitBite_DesktopApp.UI.ViewModels
             Avisar(nameof(MostrarPlaceholderNuevoMetodo));
             await CargarMetodosPagoAsync();
 
-            Dialogo.Exito(
-                "Método de pago agregado",
-                $"«{nombre}» se agregó a la lista.",
-                creado.EsPredeterminado
+            MostrarAvisoMetodos(
+                $"«{nombre}» se agregó a la lista. " +
+                (creado.EsPredeterminado
                     ? "Como no había otros activos, quedó como predeterminado."
-                    : "Ya está disponible al cobrar en Vender.");
+                    : "Ya está disponible al cobrar en Vender."));
         }
 
         private void IniciarRenombrarMetodo(MetodoPagoGestionViewModel item)
@@ -547,15 +573,19 @@ namespace FitBite_DesktopApp.UI.ViewModels
             }
 
             LimpiarErrorMetodos();
+            LimpiarAvisoMetodos();
             item.IniciarEdicion();
         }
 
         private async Task GuardarNombreMetodoAsync(MetodoPagoGestionViewModel item)
         {
+            LimpiarErrorMetodos();
+            LimpiarAvisoMetodos();
+
             string nuevo = item.NombreEditable.Trim();
             if (nuevo.Length == 0)
             {
-                MostrarErrorMetodos("El nombre del método de pago es obligatorio.");
+                MostrarErrorMetodos("El nombre del método de pago es obligatorio.", null, item);
                 return;
             }
             if (nuevo == item.Nombre)
@@ -572,6 +602,29 @@ namespace FitBite_DesktopApp.UI.ViewModels
             }
             catch (Exception ex) when (ex is ReglaNegocioException or NoEncontradoException)
             {
+                MostrarErrorMetodos(ex.Message, null, item);
+                return;
+            }
+            catch (Exception)
+            {
+                MostrarErrorMetodos("Ocurrió un error inesperado. Inténtalo de nuevo.", null, item);
+                return;
+            }
+
+            LimpiarErrorMetodos();
+            await CargarMetodosPagoAsync();
+            MostrarAvisoMetodos($"«{anterior}» ahora se llama «{nuevo}».");
+        }
+
+        private async Task EstablecerPredeterminadoAsync(MetodoPagoGestionViewModel item)
+        {
+            LimpiarAvisoMetodos();
+            try
+            {
+                await _metodoPagoService.EstablecerPredeterminadoAsync(item.Id);
+            }
+            catch (Exception ex) when (ex is ReglaNegocioException or NoEncontradoException)
+            {
                 MostrarErrorMetodos(ex.Message);
                 return;
             }
@@ -583,34 +636,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
             LimpiarErrorMetodos();
             await CargarMetodosPagoAsync();
-            Dialogo.Exito("Método renombrado", $"«{anterior}» ahora se llama «{nuevo}».", string.Empty);
-        }
-
-        private async Task EstablecerPredeterminadoAsync(MetodoPagoGestionViewModel item)
-        {
-            try
-            {
-                await _metodoPagoService.EstablecerPredeterminadoAsync(item.Id);
-            }
-            catch (Exception ex) when (ex is ReglaNegocioException or NoEncontradoException)
-            {
-                Dialogo.Error("No se pudo cambiar el predeterminado", ex.Message, string.Empty);
-                return;
-            }
-            catch (Exception)
-            {
-                Dialogo.Error(
-                    "No se pudo cambiar el predeterminado",
-                    "Ocurrió un error inesperado. Inténtalo de nuevo.",
-                    string.Empty);
-                return;
-            }
-
-            await CargarMetodosPagoAsync();
-            Dialogo.Exito(
-                "Método predeterminado actualizado",
-                $"«{item.Nombre}» aparecerá seleccionado al cobrar.",
-                string.Empty);
+            MostrarAvisoMetodos($"«{item.Nombre}» aparecerá seleccionado al cobrar.");
         }
 
         private void PedirDesactivarMetodo(MetodoPagoGestionViewModel item)
@@ -625,56 +651,48 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
         private async Task DesactivarMetodoAsync(MetodoPagoGestionViewModel item)
         {
+            LimpiarAvisoMetodos();
             try
             {
                 await _metodoPagoService.DesactivarAsync(item.Id);
             }
             catch (Exception ex) when (ex is ReglaNegocioException or NoEncontradoException)
             {
-                Dialogo.Error("No se pudo desactivar el método", ex.Message, string.Empty);
+                MostrarErrorMetodos(ex.Message);
                 return;
             }
             catch (Exception)
             {
-                Dialogo.Error(
-                    "No se pudo desactivar el método",
-                    "Ocurrió un error inesperado. Inténtalo de nuevo.",
-                    string.Empty);
+                MostrarErrorMetodos("Ocurrió un error inesperado. Inténtalo de nuevo.");
                 return;
             }
 
+            LimpiarErrorMetodos();
             await CargarMetodosPagoAsync();
-            Dialogo.Exito(
-                "Método de pago desactivado",
-                $"«{item.Nombre}» ya no aparece al cobrar.",
-                "Puedes reactivarlo cuando quieras desde esta misma lista.");
+            MostrarAvisoMetodos($"«{item.Nombre}» ya no aparece al cobrar; puedes reactivarlo cuando quieras.");
         }
 
         private async Task ReactivarMetodoAsync(MetodoPagoGestionViewModel item)
         {
+            LimpiarAvisoMetodos();
             try
             {
                 await _metodoPagoService.ReactivarAsync(item.Id);
             }
             catch (Exception ex) when (ex is ReglaNegocioException or NoEncontradoException)
             {
-                Dialogo.Error("No se pudo reactivar el método", ex.Message, string.Empty);
+                MostrarErrorMetodos(ex.Message);
                 return;
             }
             catch (Exception)
             {
-                Dialogo.Error(
-                    "No se pudo reactivar el método",
-                    "Ocurrió un error inesperado. Inténtalo de nuevo.",
-                    string.Empty);
+                MostrarErrorMetodos("Ocurrió un error inesperado. Inténtalo de nuevo.");
                 return;
             }
 
+            LimpiarErrorMetodos();
             await CargarMetodosPagoAsync();
-            Dialogo.Exito(
-                "Método de pago reactivado",
-                $"«{item.Nombre}» vuelve a estar disponible al cobrar.",
-                string.Empty);
+            MostrarAvisoMetodos($"«{item.Nombre}» vuelve a estar disponible al cobrar.");
         }
 
         // ===== Respaldos =====
@@ -731,6 +749,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
         private async Task GuardarTelegramAsync()
         {
+            LimpiarErrorTelegram();
             var ids = new List<long>();
             string chats = _telegramChatsTexto ?? string.Empty;
             foreach (string parte in chats.Split(
@@ -743,7 +762,8 @@ namespace FitBite_DesktopApp.UI.ViewModels
                 if (!long.TryParse(limpio, NumberStyles.Integer, CultureInfo.InvariantCulture, out long id))
                 {
                     MostrarErrorTelegram(
-                        $"«{limpio}» no es un chat válido. Escribe solo números, uno por línea o separados por coma.");
+                        $"«{limpio}» no es un chat válido. Escribe solo números, uno por línea o separados por coma.",
+                        nameof(ErrorChatsTelegram));
                     return;
                 }
                 if (!ids.Contains(id))
@@ -753,12 +773,12 @@ namespace FitBite_DesktopApp.UI.ViewModels
             string token = _telegramToken.Trim();
             if (_telegramActivo && token.Length == 0)
             {
-                MostrarErrorTelegram("Escribe el token del bot o desactiva el bot.");
+                MostrarErrorTelegram("Escribe el token del bot o desactiva el bot.", nameof(ErrorTokenTelegram));
                 return;
             }
             if (_telegramActivo && ids.Count == 0)
             {
-                MostrarErrorTelegram("Agrega al menos un chat permitido o desactiva el bot.");
+                MostrarErrorTelegram("Agrega al menos un chat permitido o desactiva el bot.", nameof(ErrorChatsTelegram));
                 return;
             }
 
@@ -791,32 +811,55 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
         // ===== Mensajes =====
 
-        private void MostrarErrorNegocio(string mensaje)
+        private void MostrarErrorNegocio(string mensaje, string? campo = null)
         {
+            _errorNombreNegocio = campo == nameof(ErrorNombreNegocio);
+            _errorMoneda = campo == nameof(ErrorMoneda);
             _errorNegocio = mensaje;
             _tieneErrorNegocio = !string.IsNullOrWhiteSpace(mensaje);
             Avisar(nameof(ErrorNegocio));
             Avisar(nameof(TieneErrorNegocio));
+            Avisar(nameof(ErrorNombreNegocio));
+            Avisar(nameof(ErrorMoneda));
         }
 
         private void LimpiarErrorNegocio() => MostrarErrorNegocio(string.Empty);
 
-        private void MostrarErrorMetodos(string mensaje)
+        private void MostrarErrorMetodos(string mensaje, string? campo = null, MetodoPagoGestionViewModel? item = null)
         {
+            _errorNuevoMetodo = campo == nameof(ErrorNuevoMetodo);
+            foreach (var metodo in MetodosPago)
+                metodo.ErrorNombre = ReferenceEquals(metodo, item);
+
             _errorMetodos = mensaje;
             _tieneErrorMetodos = !string.IsNullOrWhiteSpace(mensaje);
             Avisar(nameof(ErrorMetodos));
             Avisar(nameof(TieneErrorMetodos));
+            Avisar(nameof(ErrorNuevoMetodo));
         }
 
         private void LimpiarErrorMetodos() => MostrarErrorMetodos(string.Empty);
 
-        private void MostrarErrorTelegram(string mensaje)
+        private void MostrarAvisoMetodos(string mensaje)
         {
+            _avisoMetodos = mensaje;
+            _tieneAvisoMetodos = !string.IsNullOrWhiteSpace(mensaje);
+            Avisar(nameof(AvisoMetodos));
+            Avisar(nameof(TieneAvisoMetodos));
+        }
+
+        private void LimpiarAvisoMetodos() => MostrarAvisoMetodos(string.Empty);
+
+        private void MostrarErrorTelegram(string mensaje, string? campo = null)
+        {
+            _errorTokenTelegram = campo == nameof(ErrorTokenTelegram);
+            _errorChatsTelegram = campo == nameof(ErrorChatsTelegram);
             _errorTelegram = mensaje;
             _tieneErrorTelegram = !string.IsNullOrWhiteSpace(mensaje);
             Avisar(nameof(ErrorTelegram));
             Avisar(nameof(TieneErrorTelegram));
+            Avisar(nameof(ErrorTokenTelegram));
+            Avisar(nameof(ErrorChatsTelegram));
         }
 
         private void LimpiarErrorTelegram() => MostrarErrorTelegram(string.Empty);
