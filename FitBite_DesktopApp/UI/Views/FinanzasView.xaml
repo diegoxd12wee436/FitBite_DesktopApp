@@ -5,37 +5,12 @@
              UseLayoutRounding="True"
              SnapsToDevicePixels="True">
     <UserControl.Resources>
-        <Style x:Key="Estilo.EncabezadoColumna" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="11.5"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSuave}"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
-
-        <Style x:Key="Estilo.FilaTabla" TargetType="Border">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderBrush" Value="{StaticResource Pincel.BordeSuave}"/>
-            <Setter Property="BorderThickness" Value="0,0,0,1"/>
-            <Setter Property="Padding" Value="12,9"/>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="{StaticResource Pincel.SuperficieAlt}"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-
         <Style x:Key="Estilo.TarjetaResumen" TargetType="Border">
             <Setter Property="Background" Value="{StaticResource Pincel.Superficie}"/>
             <Setter Property="BorderBrush" Value="{StaticResource Pincel.Borde}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="4"/>
             <Setter Property="Padding" Value="14,12"/>
-        </Style>
-
-        <Style x:Key="Estilo.TituloTarjeta" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="11.5"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSuave}"/>
         </Style>
 
         <Style x:Key="Estilo.ValorTarjeta" TargetType="TextBlock">
@@ -63,10 +38,9 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel>
-                <TextBlock Text="Finanzas" FontFamily="{StaticResource Fuente.Titulo}" FontSize="22"
-                           FontWeight="Bold" Foreground="{StaticResource Pincel.Texto}"/>
+                <TextBlock Text="Finanzas" Style="{StaticResource Estilo.TituloVista}"/>
                 <TextBlock Text="Ventas, ingresos extra, gastos y balance del negocio."
-                           FontSize="13" Foreground="{StaticResource Pincel.TextoSuave}" Margin="0,3,0,0"/>
+                           Style="{StaticResource Estilo.SubtituloVista}"/>
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                 <Button x:Name="BotonCategoriasFinanzas" Style="{StaticResource Estilo.BotonSecundario}"
@@ -157,28 +131,28 @@
 
             <Border Style="{StaticResource Estilo.TarjetaResumen}" Margin="0,0,10,0">
                 <StackPanel>
-                    <TextBlock Text="VENTAS" Style="{StaticResource Estilo.TituloTarjeta}"/>
+                    <TextBlock Text="Ventas" Style="{StaticResource Estilo.TituloTarjeta}"/>
                     <TextBlock Text="{Binding ResumenVentasTexto}" Style="{StaticResource Estilo.ValorTarjeta}"/>
                 </StackPanel>
             </Border>
 
             <Border Grid.Column="1" Style="{StaticResource Estilo.TarjetaResumen}" Margin="0,0,10,0">
                 <StackPanel>
-                    <TextBlock Text="INGRESOS EXTRA" Style="{StaticResource Estilo.TituloTarjeta}"/>
+                    <TextBlock Text="Ingresos extra" Style="{StaticResource Estilo.TituloTarjeta}"/>
                     <TextBlock Text="{Binding ResumenIngresosExtraTexto}" Style="{StaticResource Estilo.ValorTarjeta}"/>
                 </StackPanel>
             </Border>
 
             <Border Grid.Column="2" Style="{StaticResource Estilo.TarjetaResumen}" Margin="0,0,10,0">
                 <StackPanel>
-                    <TextBlock Text="GASTOS" Style="{StaticResource Estilo.TituloTarjeta}"/>
+                    <TextBlock Text="Gastos" Style="{StaticResource Estilo.TituloTarjeta}"/>
                     <TextBlock Text="{Binding ResumenGastosTexto}" Style="{StaticResource Estilo.ValorTarjeta}"/>
                 </StackPanel>
             </Border>
 
             <Border Grid.Column="3" Style="{StaticResource Estilo.TarjetaResumen}">
                 <StackPanel>
-                    <TextBlock Text="BALANCE" Style="{StaticResource Estilo.TituloTarjeta}"/>
+                    <TextBlock Text="Balance" Style="{StaticResource Estilo.TituloTarjeta}"/>
                     <TextBlock Text="{Binding ResumenBalanceTexto}">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock" BasedOn="{StaticResource Estilo.ValorTarjeta}">
@@ -201,8 +175,7 @@
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <TextBlock Text="Movimientos del periodo" FontSize="15" FontWeight="SemiBold"
-                       Foreground="{StaticResource Pincel.Texto}"/>
+            <TextBlock Text="Movimientos del periodo" Style="{StaticResource Estilo.TituloSeccion}"/>
             <TextBlock Grid.Column="1" Text="{Binding ResumenMovimientos}" FontSize="12.5"
                        Foreground="{StaticResource Pincel.TextoSuave}" VerticalAlignment="Center"/>
         </Grid>
@@ -235,11 +208,11 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="140"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="FECHA" Style="{StaticResource Estilo.EncabezadoColumna}"/>
-                            <TextBlock Grid.Column="1" Text="TIPO" Style="{StaticResource Estilo.EncabezadoColumna}"/>
-                            <TextBlock Grid.Column="2" Text="CATEGORÍA" Style="{StaticResource Estilo.EncabezadoColumna}"/>
-                            <TextBlock Grid.Column="3" Text="DESCRIPCIÓN" Style="{StaticResource Estilo.EncabezadoColumna}"/>
-                            <TextBlock Grid.Column="4" Text="MONTO" Style="{StaticResource Estilo.EncabezadoColumna}"
+                            <TextBlock Grid.Column="0" Text="Fecha" Style="{StaticResource Estilo.EncabezadoColumna}"/>
+                            <TextBlock Grid.Column="1" Text="Tipo" Style="{StaticResource Estilo.EncabezadoColumna}"/>
+                            <TextBlock Grid.Column="2" Text="Categoría" Style="{StaticResource Estilo.EncabezadoColumna}"/>
+                            <TextBlock Grid.Column="3" Text="Descripción" Style="{StaticResource Estilo.EncabezadoColumna}"/>
+                            <TextBlock Grid.Column="4" Text="Monto" Style="{StaticResource Estilo.EncabezadoColumna}"
                                        HorizontalAlignment="Right"/>
                         </Grid>
                     </Border>
@@ -320,12 +293,9 @@
                           Stroke="{StaticResource Pincel.TextoSuave}" StrokeThickness="1.9"
                           StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                 </Border>
-                <TextBlock Text="Sin movimientos en este periodo" FontSize="17" FontWeight="SemiBold"
-                           Foreground="{StaticResource Pincel.Texto}" HorizontalAlignment="Center"
-                           Margin="0,14,0,0"/>
+                <TextBlock Text="Sin movimientos en este periodo" Style="{StaticResource Estilo.TituloVacio}"/>
                 <TextBlock Text="Cambia el periodo o registra un gasto o un ingreso extra con «Nuevo movimiento»."
-                           FontSize="13.5" Foreground="{StaticResource Pincel.TextoSecundario}"
-                           TextWrapping="Wrap" TextAlignment="Center" Margin="0,6,0,0" LineHeight="20"/>
+                           Style="{StaticResource Estilo.TextoVacio}"/>
                 <Button Content="Nuevo movimiento" Style="{StaticResource Estilo.BotonPrimarioChico}"
                         Height="38" Padding="14,0" HorizontalAlignment="Center" Margin="0,16,0,0"
                         Command="{Binding NuevoMovimientoCommand}"

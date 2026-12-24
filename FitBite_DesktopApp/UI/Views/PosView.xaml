@@ -191,8 +191,7 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="Vender" FontFamily="{StaticResource Fuente.Titulo}" FontSize="22"
-                               FontWeight="Bold" Foreground="{StaticResource Pincel.Texto}"/>
+                    <TextBlock Text="Vender" Style="{StaticResource Estilo.TituloVista}"/>
                     <TextBlock Grid.Column="1" Text="{Binding CantidadProductosVisiblesTexto}" FontSize="13"
                                Foreground="{StaticResource Pincel.TextoSuave}" VerticalAlignment="Bottom"
                                Margin="0,0,0,4"/>
@@ -222,7 +221,7 @@
                             BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="1"
                             IsHitTestVisible="False"
                             Visibility="{Binding MostrarPlaceholderBusqueda, Converter={StaticResource BoolAVisible}}">
-                        <TextBlock Text="F2" FontSize="11.5" FontWeight="Bold"
+                        <TextBlock Text="F2" FontSize="12" FontWeight="Bold"
                                    Foreground="{StaticResource Pincel.TextoSuave}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
@@ -295,12 +294,9 @@
                                   Stroke="{StaticResource Pincel.TextoSuave}" StrokeThickness="1.9"
                                   StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                         </Border>
-                        <TextBlock Text="Aún no hay productos" FontSize="17" FontWeight="SemiBold"
-                                   Foreground="{StaticResource Pincel.Texto}" HorizontalAlignment="Center"
-                                   Margin="0,14,0,0"/>
+                        <TextBlock Text="Aún no hay productos" Style="{StaticResource Estilo.TituloVacio}"/>
                         <TextBlock Text="Agrega tu catálogo desde el módulo Productos del menú lateral para empezar a vender."
-                                   FontSize="13.5" Foreground="{StaticResource Pincel.TextoSecundario}"
-                                   TextWrapping="Wrap" TextAlignment="Center" Margin="0,6,0,0" LineHeight="20"/>
+                                   Style="{StaticResource Estilo.TextoVacio}"/>
                     </StackPanel>
 
                     <!-- Busqueda o categoria sin resultados -->
@@ -313,12 +309,9 @@
                                   Stroke="{StaticResource Pincel.TextoSuave}" StrokeThickness="1.9"
                                   StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                         </Border>
-                        <TextBlock Text="Sin resultados" FontSize="17" FontWeight="SemiBold"
-                                   Foreground="{StaticResource Pincel.Texto}" HorizontalAlignment="Center"
-                                   Margin="0,14,0,0"/>
+                        <TextBlock Text="Sin resultados" Style="{StaticResource Estilo.TituloVacio}"/>
                         <TextBlock Text="Prueba con otro nombre o quita el filtro de categoría."
-                                   FontSize="13.5" Foreground="{StaticResource Pincel.TextoSecundario}"
-                                   TextWrapping="Wrap" TextAlignment="Center" Margin="0,6,0,0" LineHeight="20"/>
+                                   Style="{StaticResource Estilo.TextoVacio}"/>
                         <Button Style="{StaticResource Estilo.BotonSecundario}" Content="Quitar filtros"
                                 Command="{Binding QuitarFiltrosCommand}" HorizontalAlignment="Center"
                                 Margin="0,14,0,0" AutomationProperties.Name="Quitar filtros de búsqueda"/>
@@ -348,8 +341,8 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="Venta actual" FontSize="17" FontWeight="Bold"
-                                       Foreground="{StaticResource Pincel.Texto}" VerticalAlignment="Center"/>
+                            <TextBlock Text="Venta actual" Style="{StaticResource Estilo.TituloPanel}"
+                                       VerticalAlignment="Center"/>
                             <Button Grid.Column="1" Style="{StaticResource Estilo.BotonSecundarioChico}"
                                     Height="28" Padding="8,0" Command="{Binding LimpiarTicketCommand}"
                                     AutomationProperties.Name="Limpiar ticket" ToolTip="Vaciar el ticket">
@@ -388,12 +381,10 @@
                                   Stroke="{StaticResource Pincel.TextoSuave}" StrokeThickness="1.9"
                                   StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                         </Border>
-                        <TextBlock Text="El ticket está vacío" FontSize="16" FontWeight="SemiBold"
-                                   Foreground="{StaticResource Pincel.Texto}" HorizontalAlignment="Center"
+                        <TextBlock Text="El ticket está vacío" Style="{StaticResource Estilo.TituloVacio}"
                                    Margin="0,12,0,0"/>
                         <TextBlock Text="Elige productos del catálogo para armar la venta."
-                                   FontSize="13.5" Foreground="{StaticResource Pincel.TextoSuave}"
-                                   TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0" LineHeight="19"/>
+                                   Style="{StaticResource Estilo.TextoVacio}" Margin="0,4,0,0"/>
                     </StackPanel>
                 </Grid>
 
@@ -415,8 +406,7 @@
 
                 <!-- Metodo de pago, efectivo recibido y montos rapidos -->
                 <StackPanel Grid.Row="3" Margin="16,12,16,10">
-                    <TextBlock Text="MÉTODO DE PAGO" FontSize="11" FontWeight="Bold"
-                               Foreground="{StaticResource Pincel.TextoSecundario}" Margin="0,0,0,8"/>
+                    <TextBlock Text="Método de pago" Style="{StaticResource Estilo.TituloTarjeta}" Margin="0,0,0,8"/>
                     <ItemsControl ItemsSource="{Binding MetodosPago}" Margin="0,0,-8,0">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>

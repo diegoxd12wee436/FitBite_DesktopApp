@@ -4,28 +4,6 @@
              Background="{StaticResource Pincel.Fondo}"
              UseLayoutRounding="True"
              SnapsToDevicePixels="True">
-    <UserControl.Resources>
-        <Style x:Key="Estilo.EncabezadoColumna" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="11.5"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSuave}"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
-
-        <!-- Fila de la tabla: fondo neutro y resaltado muy leve al pasar el mouse -->
-        <Style x:Key="Estilo.FilaProducto" TargetType="Border">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderBrush" Value="{StaticResource Pincel.BordeSuave}"/>
-            <Setter Property="BorderThickness" Value="0,0,0,1"/>
-            <Setter Property="Padding" Value="12,8"/>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="{StaticResource Pincel.SuperficieAlt}"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-    </UserControl.Resources>
-
     <Grid Margin="20,16,20,14">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -41,10 +19,8 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel>
-                <TextBlock Text="Productos" FontFamily="{StaticResource Fuente.Titulo}" FontSize="22"
-                           FontWeight="Bold" Foreground="{StaticResource Pincel.Texto}"/>
-                <TextBlock Text="{Binding ResumenProductos}" FontSize="13"
-                           Foreground="{StaticResource Pincel.TextoSuave}" Margin="0,3,0,0"/>
+                <TextBlock Text="Productos" Style="{StaticResource Estilo.TituloVista}"/>
+                <TextBlock Text="{Binding ResumenProductos}" Style="{StaticResource Estilo.SubtituloVista}"/>
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                 <Button x:Name="BotonCategorias" Style="{StaticResource Estilo.BotonSecundario}"
@@ -171,17 +147,17 @@
                                 <ColumnDefinition Width="88"/>
                                 <ColumnDefinition Width="168"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="PRODUCTO" Style="{StaticResource Estilo.EncabezadoColumna}"/>
-                            <TextBlock Grid.Column="1" Text="CATEGORÍA" Style="{StaticResource Estilo.EncabezadoColumna}"/>
-                            <TextBlock Grid.Column="2" Text="PRECIO" Style="{StaticResource Estilo.EncabezadoColumna}"
+                            <TextBlock Grid.Column="0" Text="Producto" Style="{StaticResource Estilo.EncabezadoColumna}"/>
+                            <TextBlock Grid.Column="1" Text="Categoría" Style="{StaticResource Estilo.EncabezadoColumna}"/>
+                            <TextBlock Grid.Column="2" Text="Precio" Style="{StaticResource Estilo.EncabezadoColumna}"
                                        HorizontalAlignment="Right"/>
-                            <TextBlock Grid.Column="3" Text="COSTO" Style="{StaticResource Estilo.EncabezadoColumna}"
+                            <TextBlock Grid.Column="3" Text="Costo" Style="{StaticResource Estilo.EncabezadoColumna}"
                                        HorizontalAlignment="Right"/>
-                            <TextBlock Grid.Column="4" Text="STOCK" Style="{StaticResource Estilo.EncabezadoColumna}"
+                            <TextBlock Grid.Column="4" Text="Stock" Style="{StaticResource Estilo.EncabezadoColumna}"
                                        HorizontalAlignment="Right" Margin="0,0,6,0"/>
-                            <TextBlock Grid.Column="5" Text="ESTADO" Style="{StaticResource Estilo.EncabezadoColumna}"
+                            <TextBlock Grid.Column="5" Text="Estado" Style="{StaticResource Estilo.EncabezadoColumna}"
                                        Margin="12,0,0,0"/>
-                            <TextBlock Grid.Column="6" Text="ACCIONES" Style="{StaticResource Estilo.EncabezadoColumna}"
+                            <TextBlock Grid.Column="6" Text="Acciones" Style="{StaticResource Estilo.EncabezadoColumna}"
                                        HorizontalAlignment="Right"/>
                         </Grid>
                     </Border>
@@ -191,7 +167,7 @@
                         <ItemsControl x:Name="ListaProductos" ItemsSource="{Binding Productos}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Style="{StaticResource Estilo.FilaProducto}">
+                                    <Border Style="{StaticResource Estilo.FilaTabla}">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*"/>
@@ -224,7 +200,7 @@
                                                     <TextBlock Text="{Binding Nombre}" FontSize="14.5" FontWeight="SemiBold"
                                                                Foreground="{StaticResource Pincel.Texto}"
                                                                TextTrimming="CharacterEllipsis" ToolTip="{Binding Nombre}"/>
-                                                    <TextBlock Text="{Binding UnidadTexto}" FontSize="11.5"
+                                                    <TextBlock Text="{Binding UnidadTexto}" FontSize="12"
                                                                Foreground="{StaticResource Pincel.TextoSuave}"
                                                                Margin="0,1,0,0" TextTrimming="CharacterEllipsis"
                                                                Visibility="{Binding TieneUnidad, Converter={StaticResource BoolAVisible}}"/>
@@ -267,7 +243,7 @@
                                                         </Style>
                                                     </TextBlock.Style>
                                                 </TextBlock>
-                                                <TextBlock Text="{Binding StockDetalleTexto}" FontSize="11.5"
+                                                <TextBlock Text="{Binding StockDetalleTexto}" FontSize="12"
                                                            HorizontalAlignment="Right" Margin="0,1,0,0"
                                                            Typography.NumeralAlignment="Tabular">
                                                     <TextBlock.Style>
@@ -355,12 +331,8 @@
                           Stroke="{StaticResource Pincel.TextoSuave}" StrokeThickness="1.9"
                           StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                 </Border>
-                <TextBlock Text="{Binding TituloVacio}" FontSize="17" FontWeight="SemiBold"
-                           Foreground="{StaticResource Pincel.Texto}" HorizontalAlignment="Center"
-                           Margin="0,14,0,0"/>
-                <TextBlock Text="{Binding MensajeVacio}" FontSize="13.5"
-                           Foreground="{StaticResource Pincel.TextoSecundario}" TextWrapping="Wrap"
-                           TextAlignment="Center" Margin="0,6,0,0" LineHeight="20"/>
+                <TextBlock Text="{Binding TituloVacio}" Style="{StaticResource Estilo.TituloVacio}"/>
+                <TextBlock Text="{Binding MensajeVacio}" Style="{StaticResource Estilo.TextoVacio}"/>
                 <WrapPanel HorizontalAlignment="Center" Margin="0,16,0,0">
                     <Button Content="Nuevo producto" Style="{StaticResource Estilo.BotonPrimarioChico}"
                             Height="38" Padding="14,0"

@@ -5,25 +5,6 @@
              UseLayoutRounding="True"
              SnapsToDevicePixels="True">
     <UserControl.Resources>
-        <Style x:Key="Estilo.EncabezadoColumna" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="11.5"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSuave}"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
-
-        <Style x:Key="Estilo.FilaTabla" TargetType="Border">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderBrush" Value="{StaticResource Pincel.BordeSuave}"/>
-            <Setter Property="BorderThickness" Value="0,0,0,1"/>
-            <Setter Property="Padding" Value="12,8"/>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="{StaticResource Pincel.SuperficieAlt}"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-
         <!-- Filtro segmentado sobrio (no es una pestana de navegacion) -->
         <Style x:Key="Estilo.Filtro" TargetType="Button">
             <Setter Property="Height" Value="34"/>
@@ -83,10 +64,8 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel>
-                <TextBlock Text="Inventario" FontFamily="{StaticResource Fuente.Titulo}" FontSize="22"
-                           FontWeight="Bold" Foreground="{StaticResource Pincel.Texto}"/>
-                <TextBlock Text="{Binding ResumenInventario}" FontSize="13"
-                           Foreground="{StaticResource Pincel.TextoSuave}" Margin="0,3,0,0"/>
+                <TextBlock Text="Inventario" Style="{StaticResource Estilo.TituloVista}"/>
+                <TextBlock Text="{Binding ResumenInventario}" Style="{StaticResource Estilo.SubtituloVista}"/>
             </StackPanel>
             <Button x:Name="BotonRegistrarMovimiento" Grid.Column="1" VerticalAlignment="Center"
                     Style="{StaticResource Estilo.BotonPrimarioChico}" Height="36" Padding="13,0"
@@ -215,16 +194,16 @@
                                         <ColumnDefinition Width="120"/>
                                         <ColumnDefinition Width="142"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="PRODUCTO" Style="{StaticResource Estilo.EncabezadoColumna}"/>
-                                    <TextBlock Grid.Column="1" Text="CATEGORÍA" Style="{StaticResource Estilo.EncabezadoColumna}"
+                                    <TextBlock Grid.Column="0" Text="Producto" Style="{StaticResource Estilo.EncabezadoColumna}"/>
+                                    <TextBlock Grid.Column="1" Text="Categoría" Style="{StaticResource Estilo.EncabezadoColumna}"
                                                Margin="12,0,0,0"/>
-                                    <TextBlock Grid.Column="2" Text="STOCK ACTUAL" Style="{StaticResource Estilo.EncabezadoColumna}"
+                                    <TextBlock Grid.Column="2" Text="Stock actual" Style="{StaticResource Estilo.EncabezadoColumna}"
                                                HorizontalAlignment="Right"/>
-                                    <TextBlock Grid.Column="3" Text="MÍNIMO" Style="{StaticResource Estilo.EncabezadoColumna}"
+                                    <TextBlock Grid.Column="3" Text="Mínimo" Style="{StaticResource Estilo.EncabezadoColumna}"
                                                HorizontalAlignment="Right"/>
-                                    <TextBlock Grid.Column="4" Text="ESTADO" Style="{StaticResource Estilo.EncabezadoColumna}"
+                                    <TextBlock Grid.Column="4" Text="Estado" Style="{StaticResource Estilo.EncabezadoColumna}"
                                                Margin="14,0,0,0"/>
-                                    <TextBlock Grid.Column="5" Text="ACCIÓN" Style="{StaticResource Estilo.EncabezadoColumna}"
+                                    <TextBlock Grid.Column="5" Text="Acción" Style="{StaticResource Estilo.EncabezadoColumna}"
                                                HorizontalAlignment="Right"/>
                                 </Grid>
                             </Border>
@@ -249,7 +228,7 @@
                                                         <TextBlock Text="{Binding Nombre}" FontSize="14.5" FontWeight="SemiBold"
                                                                    Foreground="{StaticResource Pincel.Texto}"
                                                                    TextTrimming="CharacterEllipsis" ToolTip="{Binding Nombre}"/>
-                                                        <TextBlock Text="{Binding UnidadTexto}" FontSize="11.5"
+                                                        <TextBlock Text="{Binding UnidadTexto}" FontSize="12"
                                                                    Foreground="{StaticResource Pincel.TextoSuave}"
                                                                    Margin="0,1,0,0" TextTrimming="CharacterEllipsis"
                                                                    Visibility="{Binding TieneUnidad, Converter={StaticResource BoolAVisible}}"/>
@@ -331,12 +310,8 @@
                                   Stroke="{StaticResource Pincel.TextoSuave}" StrokeThickness="1.9"
                                   StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                         </Border>
-                        <TextBlock Text="{Binding TituloVacio}" FontSize="17" FontWeight="SemiBold"
-                                   Foreground="{StaticResource Pincel.Texto}" HorizontalAlignment="Center"
-                                   Margin="0,14,0,0"/>
-                        <TextBlock Text="{Binding MensajeVacio}" FontSize="13.5"
-                                   Foreground="{StaticResource Pincel.TextoSecundario}" TextWrapping="Wrap"
-                                   TextAlignment="Center" Margin="0,6,0,0" LineHeight="20"/>
+                        <TextBlock Text="{Binding TituloVacio}" Style="{StaticResource Estilo.TituloVacio}"/>
+                        <TextBlock Text="{Binding MensajeVacio}" Style="{StaticResource Estilo.TextoVacio}"/>
                         <Button Content="Quitar filtros" Style="{StaticResource Estilo.BotonSecundario}"
                                 Height="38" Padding="14,0" HorizontalAlignment="Center" Margin="0,16,0,0"
                                 Command="{Binding QuitarFiltrosCommand}"
@@ -407,11 +382,11 @@
                                         <ColumnDefinition Width="160"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="FECHA" Style="{StaticResource Estilo.EncabezadoColumna}"/>
-                                    <TextBlock Grid.Column="1" Text="PRODUCTO" Style="{StaticResource Estilo.EncabezadoColumna}"/>
-                                    <TextBlock Grid.Column="2" Text="MOVIMIENTO" Style="{StaticResource Estilo.EncabezadoColumna}"
+                                    <TextBlock Grid.Column="0" Text="Fecha" Style="{StaticResource Estilo.EncabezadoColumna}"/>
+                                    <TextBlock Grid.Column="1" Text="Producto" Style="{StaticResource Estilo.EncabezadoColumna}"/>
+                                    <TextBlock Grid.Column="2" Text="Movimiento" Style="{StaticResource Estilo.EncabezadoColumna}"
                                                HorizontalAlignment="Right"/>
-                                    <TextBlock Grid.Column="3" Text="MOTIVO" Style="{StaticResource Estilo.EncabezadoColumna}"
+                                    <TextBlock Grid.Column="3" Text="Motivo" Style="{StaticResource Estilo.EncabezadoColumna}"
                                                Margin="20,0,0,0"/>
                                 </Grid>
                             </Border>
@@ -477,12 +452,8 @@
                                   Stroke="{StaticResource Pincel.TextoSuave}" StrokeThickness="1.9"
                                   StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                         </Border>
-                        <TextBlock Text="{Binding TituloVacioHistorial}" FontSize="17" FontWeight="SemiBold"
-                                   Foreground="{StaticResource Pincel.Texto}" HorizontalAlignment="Center"
-                                   Margin="0,14,0,0"/>
-                        <TextBlock Text="{Binding MensajeVacioHistorial}" FontSize="13.5"
-                                   Foreground="{StaticResource Pincel.TextoSecundario}" TextWrapping="Wrap"
-                                   TextAlignment="Center" Margin="0,6,0,0" LineHeight="20"/>
+                        <TextBlock Text="{Binding TituloVacioHistorial}" Style="{StaticResource Estilo.TituloVacio}"/>
+                        <TextBlock Text="{Binding MensajeVacioHistorial}" Style="{StaticResource Estilo.TextoVacio}"/>
                         <Button Content="Quitar filtros" Style="{StaticResource Estilo.BotonSecundario}"
                                 Height="38" Padding="14,0" HorizontalAlignment="Center" Margin="0,16,0,0"
                                 Command="{Binding QuitarFiltrosHistorialCommand}"

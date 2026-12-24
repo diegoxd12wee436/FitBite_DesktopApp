@@ -68,10 +68,8 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel>
-                <TextBlock Text="Encargos" FontFamily="{StaticResource Fuente.Titulo}" FontSize="22"
-                           FontWeight="Bold" Foreground="{StaticResource Pincel.Texto}"/>
-                <TextBlock Text="{Binding ResumenEncargos}" FontSize="13"
-                           Foreground="{StaticResource Pincel.TextoSuave}" Margin="0,3,0,0"/>
+                <TextBlock Text="Encargos" Style="{StaticResource Estilo.TituloVista}"/>
+                <TextBlock Text="{Binding ResumenEncargos}" Style="{StaticResource Estilo.SubtituloVista}"/>
             </StackPanel>
             <Button x:Name="BotonNuevoEncargo" Grid.Column="1" VerticalAlignment="Center"
                     Style="{StaticResource Estilo.BotonPrimarioChico}"
@@ -203,12 +201,8 @@
                           Stroke="{StaticResource Pincel.TextoSuave}" StrokeThickness="1.9"
                           StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                 </Border>
-                <TextBlock Text="{Binding TituloVacio}" FontSize="17" FontWeight="SemiBold"
-                           Foreground="{StaticResource Pincel.Texto}" HorizontalAlignment="Center"
-                           Margin="0,14,0,0"/>
-                <TextBlock Text="{Binding MensajeVacio}" FontSize="13.5"
-                           Foreground="{StaticResource Pincel.TextoSecundario}" TextWrapping="Wrap"
-                           TextAlignment="Center" Margin="0,6,0,0" LineHeight="20"/>
+                <TextBlock Text="{Binding TituloVacio}" Style="{StaticResource Estilo.TituloVacio}"/>
+                <TextBlock Text="{Binding MensajeVacio}" Style="{StaticResource Estilo.TextoVacio}"/>
                 <Button Content="Nuevo encargo" Style="{StaticResource Estilo.BotonSecundario}"
                         Command="{Binding NuevoEncargoCommand}" HorizontalAlignment="Center"
                         Margin="0,16,0,0" AutomationProperties.Name="Nuevo encargo"/>

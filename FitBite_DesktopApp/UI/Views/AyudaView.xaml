@@ -13,12 +13,6 @@
             <Setter Property="Padding" Value="18,16"/>
         </Style>
 
-        <Style x:Key="Estilo.TituloPanel" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="15.5"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}"/>
-        </Style>
-
         <Style x:Key="Estilo.Tecla" TargetType="Border">
             <Setter Property="Background" Value="{StaticResource Pincel.SuperficieAlt}"/>
             <Setter Property="BorderBrush" Value="{StaticResource Pincel.Borde}"/>
@@ -35,12 +29,6 @@
             <Setter Property="Padding" Value="0,10"/>
         </Style>
 
-        <Style x:Key="Estilo.EtiquetaDato" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="12.5"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSuave}"/>
-            <Setter Property="Margin" Value="0,0,10,0"/>
-        </Style>
     </UserControl.Resources>
 
     <Grid Margin="20,16,20,14">
@@ -51,10 +39,9 @@
 
         <!-- Titulo -->
         <StackPanel>
-            <TextBlock Text="Ayuda" FontFamily="{StaticResource Fuente.Titulo}" FontSize="22"
-                       FontWeight="Bold" Foreground="{StaticResource Pincel.Texto}"/>
+            <TextBlock Text="Ayuda" Style="{StaticResource Estilo.TituloVista}"/>
             <TextBlock Text="Guía rápida, atajos de teclado y datos del sistema."
-                       FontSize="13" Foreground="{StaticResource Pincel.TextoSuave}" Margin="0,3,0,0"/>
+                       Style="{StaticResource Estilo.SubtituloVista}"/>
         </StackPanel>
 
         <ScrollViewer Grid.Row="1" Margin="0,14,0,0" VerticalScrollBarVisibility="Auto"

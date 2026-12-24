@@ -253,3 +253,11 @@ El `Token` se obtiene con @BotFather y el chat id se puede ver en los logs al es
 - Etiquetas «Carpeta de respaldos» y «Último respaldo» en Ajustes pasan a sentence case (12 px) y la nota de categorías de Finanzas explica con claridad que «Salarios» la usa Empleados y «Encargos» la usa Encargos.
 - Los formularios conservan el formato `dd/mm/aaaa` con la ayuda visible.
 - Paquetes nuevos: ninguno.
+
+## [Fase 20] Pulido UI/UX: tipografía y jerarquía
+
+- Se centralizaron en `Controls.xaml` los estilos repetidos de las vistas: `Estilo.TituloVista` (24 px), `Estilo.SubtituloVista`, `Estilo.TituloPanel` (16 px), `Estilo.TituloSeccion` (15 px), `Estilo.TituloTarjeta`, `Estilo.EncabezadoColumna` (12.5 px), `Estilo.FilaTabla` (padding 12,10 con resalte al pasar el mouse), `Estilo.EtiquetaCampo`, `Estilo.AyudaCampo`, `Estilo.EtiquetaDato`, `Estilo.TituloVacio` y `Estilo.TextoVacio`.
+- Todos los encabezados de tabla y títulos de tarjeta pasan a sentence case (Producto, Categoría, Stock actual, Mínimo, Acción, Ventas, Ingresos extra, Fecha, Monto, etc.); las mayúsculas quedan solo en los grupos del sidebar.
+- Se unificó la escala de textos: títulos de vista 24 px, panel 16, sección 15, etiquetas 12.5, metadatos 12 y cuerpo 13.5-14.5; las insignias y ayudas suben a 12-12.5 px.
+- Se actualizó `.tastemaker/style-lock.md` con la nueva jerarquía, el formato de fecha y el shell real.
+- Paquetes nuevos: ninguno.

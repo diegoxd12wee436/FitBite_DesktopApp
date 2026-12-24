@@ -96,6 +96,98 @@
         </Setter>
     </Style>
 
+    <!-- ===== Jerarquia tipografica ===== -->
+    <!-- Titulo de pantalla: 24 px. Los paneles usan 16, secciones 15, cuerpo 13.5-14.5 y metadatos 12. -->
+    <Style x:Key="Estilo.TituloVista" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Fuente.Titulo}"/>
+        <Setter Property="FontSize" Value="24"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}"/>
+    </Style>
+
+    <Style x:Key="Estilo.SubtituloVista" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13.5"/>
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSuave}"/>
+        <Setter Property="Margin" Value="0,3,0,0"/>
+    </Style>
+
+    <Style x:Key="Estilo.TituloPanel" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="16"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}"/>
+    </Style>
+
+    <Style x:Key="Estilo.TituloSeccion" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}"/>
+    </Style>
+
+    <!-- Etiqueta breve encima de una cifra o dato (sentence case, nunca mayusculas) -->
+    <Style x:Key="Estilo.TituloTarjeta" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSecundario}"/>
+    </Style>
+
+    <Style x:Key="Estilo.EtiquetaCampo" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSecundario}"/>
+        <Setter Property="Margin" Value="0,0,0,5"/>
+    </Style>
+
+    <Style x:Key="Estilo.AyudaCampo" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSuave}"/>
+        <Setter Property="Margin" Value="0,5,0,0"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+
+    <Style x:Key="Estilo.EtiquetaDato" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSuave}"/>
+        <Setter Property="Margin" Value="0,0,10,0"/>
+    </Style>
+
+    <Style x:Key="Estilo.EncabezadoColumna" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSecundario}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
+    <!-- Fila de tabla: fondo neutro, separador de 1 px y resaltado muy leve al pasar el mouse -->
+    <Style x:Key="Estilo.FilaTabla" TargetType="Border">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Pincel.BordeSuave}"/>
+        <Setter Property="BorderThickness" Value="0,0,0,1"/>
+        <Setter Property="Padding" Value="12,10"/>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource Pincel.SuperficieAlt}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="Estilo.TituloVacio" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="17"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="Margin" Value="0,14,0,0"/>
+    </Style>
+
+    <Style x:Key="Estilo.TextoVacio" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13.5"/>
+        <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSecundario}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="TextAlignment" Value="Center"/>
+        <Setter Property="Margin" Value="0,6,0,0"/>
+        <Setter Property="LineHeight" Value="20"/>
+    </Style>
+
     <!-- ===== Botones de la barra de titulo ===== -->
     <Style x:Key="Estilo.BotonVentana" TargetType="Button">
         <Setter Property="Width" Value="46"/>
