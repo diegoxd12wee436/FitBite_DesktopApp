@@ -24,9 +24,33 @@ namespace FitBite_DesktopApp.UI.ViewModels
                 : "Sin cobro";
             CantidadTexto = Formato.Cantidad(Cantidad);
             FechaPedidoTexto = $"Pedido: {Formato.FechaCorta(FechaPedido)}";
-            FechaEntregaTexto = FechaEntrega.HasValue
-                ? $"Entrega: {Formato.FechaCorta(FechaEntrega.Value)}"
-                : "Entrega: sin fecha";
+
+            // La entrega se resume respecto a hoy para detectar pendientes atrasados de un vistazo.
+            DateOnly hoy = DateOnly.FromDateTime(DateTime.Now);
+            if (FechaEntrega is DateOnly fecha)
+            {
+                if (Estado == EstadoEncargo.Pendiente && fecha < hoy)
+                {
+                    FechaEntregaTexto = "Entrega: vencida";
+                    EntregaVencida = true;
+                }
+                else if (fecha == hoy)
+                {
+                    FechaEntregaTexto = "Entrega: hoy";
+                }
+                else if (fecha == hoy.AddDays(1))
+                {
+                    FechaEntregaTexto = "Entrega: mañana";
+                }
+                else
+                {
+                    FechaEntregaTexto = $"Entrega: {Formato.FechaCorta(fecha)}";
+                }
+            }
+            else
+            {
+                FechaEntregaTexto = "Entrega: sin fecha";
+            }
         }
 
         public int Id { get; }
@@ -44,6 +68,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
         public string CantidadTexto { get; }
         public string FechaPedidoTexto { get; }
         public string FechaEntregaTexto { get; }
+        public bool EntregaVencida { get; }
 
         public bool TieneTelefono => !string.IsNullOrWhiteSpace(Telefono);
         public bool TieneNotas => !string.IsNullOrWhiteSpace(Notas);

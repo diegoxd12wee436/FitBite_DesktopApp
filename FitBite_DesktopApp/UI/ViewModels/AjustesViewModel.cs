@@ -221,8 +221,16 @@ namespace FitBite_DesktopApp.UI.ViewModels
         public string NombreNegocio
         {
             get => _nombreNegocio;
-            set => PonSiCambia(ref _nombreNegocio, value ?? string.Empty);
+            set
+            {
+                if (!PonSiCambia(ref _nombreNegocio, value ?? string.Empty))
+                    return;
+                Avisar(nameof(VistaPreviaNombreNegocio));
+            }
         }
+
+        public string VistaPreviaNombreNegocio =>
+            string.IsNullOrWhiteSpace(_nombreNegocio) ? "Nombre de tu negocio" : _nombreNegocio.Trim();
 
         public string Moneda
         {

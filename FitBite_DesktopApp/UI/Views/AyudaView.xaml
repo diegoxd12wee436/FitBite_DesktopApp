@@ -10,7 +10,7 @@
             <Setter Property="BorderBrush" Value="{StaticResource Pincel.Borde}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="4"/>
-            <Setter Property="Padding" Value="18,16"/>
+            <Setter Property="Padding" Value="16,14"/>
         </Style>
 
         <Style x:Key="Estilo.Tecla" TargetType="Border">
@@ -18,15 +18,15 @@
             <Setter Property="BorderBrush" Value="{StaticResource Pincel.Borde}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="3"/>
-            <Setter Property="Padding" Value="8,3"/>
-            <Setter Property="MinWidth" Value="44"/>
+            <Setter Property="Padding" Value="7,2"/>
+            <Setter Property="MinWidth" Value="40"/>
             <Setter Property="HorizontalAlignment" Value="Left"/>
         </Style>
 
         <Style x:Key="Estilo.FilaLista" TargetType="Border">
             <Setter Property="BorderBrush" Value="{StaticResource Pincel.BordeSuave}"/>
             <Setter Property="BorderThickness" Value="0,1,0,0"/>
-            <Setter Property="Padding" Value="0,10"/>
+            <Setter Property="Padding" Value="0,7"/>
         </Style>
 
     </UserControl.Resources>
@@ -44,13 +44,13 @@
                        Style="{StaticResource Estilo.SubtituloVista}"/>
         </StackPanel>
 
-        <ScrollViewer Grid.Row="1" Margin="0,14,0,0" VerticalScrollBarVisibility="Auto"
+        <ScrollViewer Grid.Row="1" Margin="0,12,0,0" VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Disabled" Focusable="False">
             <Grid Margin="0,0,8,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="16"/>
-                    <ColumnDefinition Width="360"/>
+                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition Width="320"/>
                 </Grid.ColumnDefinitions>
 
                 <!-- ===== Columna izquierda: pasos y modulos ===== -->
@@ -59,31 +59,31 @@
                         <StackPanel>
                             <TextBlock Text="Cómo usar FitBite" Style="{StaticResource Estilo.TituloPanel}"/>
                             <TextBlock Text="Siete pasos para dejar el negocio listo y al día."
-                                       FontSize="13" Foreground="{StaticResource Pincel.TextoSecundario}"
-                                       Margin="0,3,0,10"/>
+                                       FontSize="12.5" Foreground="{StaticResource Pincel.TextoSecundario}"
+                                       Margin="0,2,0,8"/>
                             <ItemsControl ItemsSource="{Binding Pasos}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Style="{StaticResource Estilo.FilaLista}" Padding="0,11">
+                                        <Border Style="{StaticResource Estilo.FilaLista}" Padding="0,8">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="Auto"/>
                                                     <ColumnDefinition Width="*"/>
                                                 </Grid.ColumnDefinitions>
-                                                <Border Width="28" Height="28" CornerRadius="14"
+                                                <Border Width="24" Height="24" CornerRadius="12"
                                                         Background="{StaticResource Pincel.PrimarioSuave}"
                                                         BorderBrush="{StaticResource Pincel.PrimarioLinea}" BorderThickness="1"
                                                         VerticalAlignment="Top">
-                                                    <TextBlock Text="{Binding Numero}" FontSize="13" FontWeight="Bold"
+                                                    <TextBlock Text="{Binding Numero}" FontSize="12" FontWeight="Bold"
                                                                Foreground="{StaticResource Pincel.PrimarioOscuro}"
                                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                 </Border>
-                                                <StackPanel Grid.Column="1" Margin="12,0,10,0">
-                                                    <TextBlock Text="{Binding Titulo}" FontSize="14.5" FontWeight="SemiBold"
+                                                <StackPanel Grid.Column="1" Margin="10,0,10,0">
+                                                    <TextBlock Text="{Binding Titulo}" FontSize="14" FontWeight="SemiBold"
                                                                Foreground="{StaticResource Pincel.Texto}"/>
-                                                    <TextBlock Text="{Binding Descripcion}" FontSize="13"
+                                                    <TextBlock Text="{Binding Descripcion}" FontSize="12.5"
                                                                Foreground="{StaticResource Pincel.TextoSecundario}"
-                                                               TextWrapping="Wrap" Margin="0,2,0,0" LineHeight="19"/>
+                                                               TextWrapping="Wrap" Margin="0,2,0,0" LineHeight="18"/>
                                                 </StackPanel>
                                             </Grid>
                                         </Border>
@@ -93,23 +93,23 @@
                         </StackPanel>
                     </Border>
 
-                    <Border Style="{StaticResource Estilo.PanelAyuda}" Margin="0,14,0,0">
+                    <Border Style="{StaticResource Estilo.PanelAyuda}" Margin="0,12,0,0">
                         <StackPanel>
                             <TextBlock Text="Qué hace cada módulo" Style="{StaticResource Estilo.TituloPanel}"/>
-                            <ItemsControl ItemsSource="{Binding Modulos}" Margin="0,8,0,0">
+                            <ItemsControl ItemsSource="{Binding Modulos}" Margin="0,6,0,0">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Style="{StaticResource Estilo.FilaLista}" Padding="0,9">
+                                        <Border Style="{StaticResource Estilo.FilaLista}" Padding="0,6">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="112"/>
+                                                    <ColumnDefinition Width="100"/>
                                                     <ColumnDefinition Width="*"/>
                                                 </Grid.ColumnDefinitions>
-                                                <TextBlock Text="{Binding Nombre}" FontSize="14" FontWeight="SemiBold"
+                                                <TextBlock Text="{Binding Nombre}" FontSize="13.5" FontWeight="SemiBold"
                                                            Foreground="{StaticResource Pincel.Texto}"/>
-                                                <TextBlock Grid.Column="1" Text="{Binding Descripcion}" FontSize="13"
+                                                <TextBlock Grid.Column="1" Text="{Binding Descripcion}" FontSize="12.5"
                                                            Foreground="{StaticResource Pincel.TextoSecundario}"
-                                                           TextWrapping="Wrap" LineHeight="19"/>
+                                                           TextWrapping="Wrap" LineHeight="18"/>
                                             </Grid>
                                         </Border>
                                     </DataTemplate>
@@ -124,10 +124,10 @@
                     <Border Style="{StaticResource Estilo.PanelAyuda}">
                         <StackPanel>
                             <TextBlock Text="Atajos de teclado" Style="{StaticResource Estilo.TituloPanel}"/>
-                            <ItemsControl ItemsSource="{Binding Atajos}" Margin="0,8,0,0">
+                            <ItemsControl ItemsSource="{Binding Atajos}" Margin="0,6,0,0">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Style="{StaticResource Estilo.FilaLista}" Padding="0,9">
+                                        <Border Style="{StaticResource Estilo.FilaLista}" Padding="0,6">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="Auto"/>
@@ -138,10 +138,10 @@
                                                                Foreground="{StaticResource Pincel.TextoSecundario}"
                                                                HorizontalAlignment="Center"/>
                                                 </Border>
-                                                <TextBlock Grid.Column="1" Text="{Binding Accion}" FontSize="13"
+                                                <TextBlock Grid.Column="1" Text="{Binding Accion}" FontSize="12.5"
                                                            Foreground="{StaticResource Pincel.TextoSecundario}"
                                                            TextWrapping="Wrap" VerticalAlignment="Center"
-                                                           Margin="12,0,0,0" LineHeight="19"/>
+                                                           Margin="10,0,0,0" LineHeight="18"/>
                                             </Grid>
                                         </Border>
                                     </DataTemplate>
@@ -150,21 +150,21 @@
                         </StackPanel>
                     </Border>
 
-                    <Border Style="{StaticResource Estilo.PanelAyuda}" Margin="0,14,0,0">
+                    <Border Style="{StaticResource Estilo.PanelAyuda}" Margin="0,12,0,0">
                         <StackPanel>
                             <TextBlock Text="Estado del sistema" Style="{StaticResource Estilo.TituloPanel}"/>
                             <TextBlock Text="Datos reales de esta instalación."
-                                       FontSize="13" Foreground="{StaticResource Pincel.TextoSecundario}"
-                                       Margin="0,3,0,6"/>
+                                       FontSize="12.5" Foreground="{StaticResource Pincel.TextoSecundario}"
+                                       Margin="0,2,0,4"/>
 
                             <Border Style="{StaticResource Estilo.FilaLista}">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="122"/>
+                                        <ColumnDefinition Width="108"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="Negocio" Style="{StaticResource Estilo.EtiquetaDato}"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding NombreNegocio}" FontSize="13"
+                                    <TextBlock Grid.Column="1" Text="{Binding NombreNegocio}" FontSize="12.5"
                                                Foreground="{StaticResource Pincel.Texto}" TextWrapping="Wrap"/>
                                 </Grid>
                             </Border>
@@ -172,11 +172,11 @@
                             <Border Style="{StaticResource Estilo.FilaLista}">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="122"/>
+                                        <ColumnDefinition Width="108"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="Moneda" Style="{StaticResource Estilo.EtiquetaDato}"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding Moneda}" FontSize="13"
+                                    <TextBlock Grid.Column="1" Text="{Binding Moneda}" FontSize="12.5"
                                                Foreground="{StaticResource Pincel.Texto}"/>
                                 </Grid>
                             </Border>
@@ -184,11 +184,11 @@
                             <Border Style="{StaticResource Estilo.FilaLista}">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="122"/>
+                                        <ColumnDefinition Width="108"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="Versión" Style="{StaticResource Estilo.EtiquetaDato}"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding VersionApp}" FontSize="13"
+                                    <TextBlock Grid.Column="1" Text="{Binding VersionApp}" FontSize="12.5"
                                                Foreground="{StaticResource Pincel.Texto}"
                                                Typography.NumeralAlignment="Tabular"/>
                                 </Grid>
@@ -197,11 +197,11 @@
                             <Border Style="{StaticResource Estilo.FilaLista}">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="122"/>
+                                        <ColumnDefinition Width="108"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="Último respaldo" Style="{StaticResource Estilo.EtiquetaDato}"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding UltimoRespaldoTexto}" FontSize="13"
+                                    <TextBlock Grid.Column="1" Text="{Binding UltimoRespaldoTexto}" FontSize="12.5"
                                                Foreground="{StaticResource Pincel.Texto}" TextWrapping="Wrap"
                                                Typography.NumeralAlignment="Tabular"/>
                                 </Grid>
@@ -210,35 +210,35 @@
                             <Border Style="{StaticResource Estilo.FilaLista}">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="122"/>
+                                        <ColumnDefinition Width="108"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="Telegram" Style="{StaticResource Estilo.EtiquetaDato}"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding EstadoTelegram}" FontSize="13"
+                                    <TextBlock Grid.Column="1" Text="{Binding EstadoTelegram}" FontSize="12.5"
                                                Foreground="{StaticResource Pincel.Texto}" TextWrapping="Wrap"/>
                                 </Grid>
                             </Border>
 
-                            <Border Style="{StaticResource Estilo.FilaLista}" Padding="0,10,0,0">
+                            <Border Style="{StaticResource Estilo.FilaLista}" Padding="0,7,0,0">
                                 <StackPanel>
                                     <TextBlock Text="Carpeta de respaldos" Style="{StaticResource Estilo.EtiquetaDato}"
-                                               Margin="0,0,0,3"/>
-                                    <TextBlock Text="{Binding CarpetaRespaldos}" FontSize="12.5"
+                                               Margin="0,0,0,2"/>
+                                    <TextBlock Text="{Binding CarpetaRespaldos}" FontSize="12"
                                                Foreground="{StaticResource Pincel.TextoSecundario}" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </Border>
 
-                            <Border Style="{StaticResource Estilo.FilaLista}" Padding="0,10,0,0">
+                            <Border Style="{StaticResource Estilo.FilaLista}" Padding="0,7,0,0">
                                 <StackPanel>
                                     <TextBlock Text="Base de datos" Style="{StaticResource Estilo.EtiquetaDato}"
-                                               Margin="0,0,0,3"/>
-                                    <TextBlock Text="{Binding RutaBaseDatos}" FontSize="12.5"
+                                               Margin="0,0,0,2"/>
+                                    <TextBlock Text="{Binding RutaBaseDatos}" FontSize="12"
                                                Foreground="{StaticResource Pincel.TextoSecundario}" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </Border>
 
-                            <TextBlock Text="Revisando datos del sistema…" FontSize="12.5"
-                                       Foreground="{StaticResource Pincel.TextoSuave}" Margin="0,10,0,0"
+                            <TextBlock Text="Revisando datos del sistema…" FontSize="12"
+                                       Foreground="{StaticResource Pincel.TextoSuave}" Margin="0,8,0,0"
                                        Visibility="{Binding Cargando, Converter={StaticResource BoolAVisible}}"/>
                         </StackPanel>
                     </Border>

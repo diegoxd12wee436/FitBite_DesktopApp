@@ -281,3 +281,12 @@ El `Token` se obtiene con @BotFather y el chat id se puede ver en los logs al es
 - Se elimina el estilo local duplicado `CajaError` de Ajustes para usar el compartido de `Controls.xaml`.
 - Pruebas: compilación sin advertencias ni errores, 90 pruebas en verde y revisión con UIAutomation de foco/error en Finanzas, Encargos, Empleados y Productos, y avisos inline en categorías y métodos de pago.
 - Paquetes nuevos: ninguno.
+
+## [Fase 23] Pulido UI/UX: composición de Ajustes, Encargos y Ayuda
+
+- Ajustes pasa a dos columnas para aprovechar el ancho: a la izquierda el formulario y a la derecha un panel de contexto. Negocio muestra la vista previa del nombre en la barra superior y un monto de ejemplo; Métodos de pago muestra solo los métodos activos como se verán al cobrar; Respaldos resume el último respaldo y qué guarda; Telegram explica los pasos para activar el bot. Los paneles se adaptan al ancho disponible sin superar la ventana mínima de 1280x720.
+- Encargos muestra la entrega en lenguaje relativo: `Entrega: hoy`, `Entrega: mañana` o `Entrega: vencida` (en rojo y semibold cuando está pendiente y ya pasó). Los encargos entregados, cancelados o sin fecha conservan su fecha o «sin fecha». Se agregan 5 pruebas de `EncargoItemViewModel`.
+- Ayuda queda más compacta: columna derecha de 320 px, filas y pasos con menos aire para ver más contenido a 1280x720 sin cambiar las secciones (guía, módulos, atajos y estado del sistema).
+- Vender se revisó a 1280x720 con el ticket vacío y con varios productos: el total, el efectivo recibido, los montos rápidos y el botón Cobrar permanecen visibles; el listado del ticket desplaza cuando hay más líneas.
+- Pruebas: compilación sin advertencias ni errores, 95 pruebas en verde y capturas revisadas a 1600x900 y 1280x720 de Ajustes, Encargos, Ayuda y Vender.
+- Paquetes nuevos: ninguno.

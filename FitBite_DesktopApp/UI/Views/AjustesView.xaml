@@ -12,7 +12,7 @@
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="4"/>
             <Setter Property="Padding" Value="20,18"/>
-            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
             <Setter Property="VerticalAlignment" Value="Top"/>
         </Style>
 
@@ -69,67 +69,107 @@
                           Focusable="False">
                 <Grid>
                     <!-- ===== Negocio ===== -->
-                    <Border Style="{StaticResource Estilo.PanelAjustes}" Width="620"
-                            Visibility="{Binding EsSeccionNegocio, Converter={StaticResource BoolAVisible}}">
-                        <StackPanel>
-                            <TextBlock Text="Datos del negocio" Style="{StaticResource Estilo.TituloPanel}"/>
-                            <TextBlock Text="El nombre aparece en la barra superior y la moneda se usa en todos los montos de la aplicación."
-                                       Style="{StaticResource Estilo.AyudaCampo}" Margin="0,4,0,16"/>
+                    <Grid Visibility="{Binding EsSeccionNegocio, Converter={StaticResource BoolAVisible}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="328"/>
+                        </Grid.ColumnDefinitions>
 
-                            <TextBlock Text="Nombre del negocio *" Style="{StaticResource Estilo.EtiquetaCampo}"/>
-                            <TextBox x:Name="CampoNegocioNombre" Style="{StaticResource Estilo.CampoTexto}"
-                                     Padding="10,0" MaxLength="80"
-                                     Text="{Binding NombreNegocio, UpdateSourceTrigger=PropertyChanged}"
-                                     helpers:CampoError.Activo="{Binding ErrorNombreNegocio}"
-                                     AutomationProperties.Name="Nombre del negocio"/>
+                        <Border Grid.Column="0" Style="{StaticResource Estilo.PanelAjustes}">
+                            <StackPanel>
+                                <TextBlock Text="Datos del negocio" Style="{StaticResource Estilo.TituloPanel}"/>
+                                <TextBlock Text="El nombre aparece en la barra superior y la moneda se usa en todos los montos de la aplicación."
+                                           Style="{StaticResource Estilo.AyudaCampo}" Margin="0,4,0,16"/>
 
-                            <Grid Margin="0,14,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="160"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <StackPanel>
-                                    <TextBlock Text="Moneda *" Style="{StaticResource Estilo.EtiquetaCampo}"/>
-                                    <TextBox x:Name="CampoNegocioMoneda" Style="{StaticResource Estilo.CampoTexto}"
-                                             Padding="10,0" MaxLength="6"
-                                             Text="{Binding Moneda, UpdateSourceTrigger=PropertyChanged}"
-                                             helpers:CampoError.Activo="{Binding ErrorMoneda}"
-                                             AutomationProperties.Name="Símbolo de la moneda"/>
+                                <TextBlock Text="Nombre del negocio *" Style="{StaticResource Estilo.EtiquetaCampo}"/>
+                                <TextBox x:Name="CampoNegocioNombre" Style="{StaticResource Estilo.CampoTexto}"
+                                         Padding="10,0" MaxLength="80"
+                                         Text="{Binding NombreNegocio, UpdateSourceTrigger=PropertyChanged}"
+                                         helpers:CampoError.Activo="{Binding ErrorNombreNegocio}"
+                                         AutomationProperties.Name="Nombre del negocio"/>
+
+                                <TextBlock Text="Moneda *" Style="{StaticResource Estilo.EtiquetaCampo}" Margin="0,14,0,0"/>
+                                <TextBox x:Name="CampoNegocioMoneda" Style="{StaticResource Estilo.CampoTexto}"
+                                         Width="160" HorizontalAlignment="Left" Padding="10,0" MaxLength="6"
+                                         Text="{Binding Moneda, UpdateSourceTrigger=PropertyChanged}"
+                                         helpers:CampoError.Activo="{Binding ErrorMoneda}"
+                                         AutomationProperties.Name="Símbolo de la moneda"/>
+                                <TextBlock Text="Escribe el símbolo que usas: C$, $, Q, L…"
+                                           Style="{StaticResource Estilo.AyudaCampo}"/>
+
+                                <Border Style="{StaticResource Estilo.CajaError}"
+                                        Visibility="{Binding TieneErrorNegocio, Converter={StaticResource BoolAVisible}}">
+                                    <TextBlock Text="{Binding ErrorNegocio}" FontSize="13" FontWeight="SemiBold"
+                                               Foreground="{StaticResource Pincel.Peligro}" TextWrapping="Wrap"/>
+                                </Border>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,18,0,0" VerticalAlignment="Center">
+                                    <Button x:Name="BotonGuardarNegocio" Content="Guardar cambios"
+                                            Style="{StaticResource Estilo.BotonPrimarioChico}"
+                                            Height="38" Padding="16,0"
+                                            Command="{Binding GuardarNegocioCommand}"
+                                            AutomationProperties.Name="Guardar datos del negocio"/>
+                                    <TextBlock Text="Se actualiza el nombre y la moneda en toda la app."
+                                               FontSize="12.5" Foreground="{StaticResource Pincel.TextoSuave}"
+                                               VerticalAlignment="Center" Margin="12,0,0,0"/>
                                 </StackPanel>
-                                <StackPanel Grid.Column="1" Margin="18,0,0,0" VerticalAlignment="Bottom">
-                                    <TextBlock Text="Así se verá un monto" FontSize="12.5"
-                                               Foreground="{StaticResource Pincel.TextoSuave}"/>
-                                    <TextBlock Text="{Binding VistaPreviaMonedaTexto}" FontSize="19" FontWeight="Bold"
-                                               Foreground="{StaticResource Pincel.Texto}" Margin="0,3,0,1"
-                                               Typography.NumeralAlignment="Tabular"/>
-                                </StackPanel>
-                            </Grid>
-                            <TextBlock Text="Escribe el símbolo que usas: C$, $, Q, L…"
-                                       Style="{StaticResource Estilo.AyudaCampo}"/>
-
-                            <Border Style="{StaticResource Estilo.CajaError}"
-                                    Visibility="{Binding TieneErrorNegocio, Converter={StaticResource BoolAVisible}}">
-                                <TextBlock Text="{Binding ErrorNegocio}" FontSize="13" FontWeight="SemiBold"
-                                           Foreground="{StaticResource Pincel.Peligro}" TextWrapping="Wrap"/>
-                            </Border>
-
-                            <StackPanel Orientation="Horizontal" Margin="0,18,0,0" VerticalAlignment="Center">
-                                <Button x:Name="BotonGuardarNegocio" Content="Guardar cambios"
-                                        Style="{StaticResource Estilo.BotonPrimarioChico}"
-                                        Height="38" Padding="16,0"
-                                        Command="{Binding GuardarNegocioCommand}"
-                                        AutomationProperties.Name="Guardar datos del negocio"/>
-                                <TextBlock Text="Se actualiza el nombre y la moneda en toda la app."
-                                           FontSize="12.5" Foreground="{StaticResource Pincel.TextoSuave}"
-                                           VerticalAlignment="Center" Margin="12,0,0,0"/>
                             </StackPanel>
-                        </StackPanel>
-                    </Border>
+                        </Border>
+
+                        <Border Grid.Column="1" Style="{StaticResource Estilo.PanelAjustes}" Margin="16,0,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Vista previa" Style="{StaticResource Estilo.TituloPanel}"/>
+                                <TextBlock Text="Así se verán el nombre y la moneda en la aplicación."
+                                           Style="{StaticResource Estilo.AyudaCampo}" Margin="0,4,0,16"/>
+
+                                <TextBlock Text="Barra superior" Style="{StaticResource Estilo.EtiquetaDato}"/>
+                                <Border Background="{StaticResource Pincel.SuperficieAlt}"
+                                        BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="1"
+                                        CornerRadius="4" Padding="12,10" Margin="0,6,0,0">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="6" Height="6" CornerRadius="3"
+                                                Background="{StaticResource Pincel.Primario}"
+                                                VerticalAlignment="Center"/>
+                                        <Border Grid.Column="1" Width="1" Height="14" Margin="8,0"
+                                                Background="{StaticResource Pincel.Borde}" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding VistaPreviaNombreNegocio}"
+                                                   FontSize="14" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource Pincel.Texto}"
+                                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                                   ToolTip="{Binding VistaPreviaNombreNegocio}"/>
+                                    </Grid>
+                                </Border>
+
+                                <TextBlock Text="Monto de ejemplo" Style="{StaticResource Estilo.EtiquetaDato}"
+                                           Margin="0,18,0,0"/>
+                                <Border Background="{StaticResource Pincel.SuperficieAlt}"
+                                        BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="1"
+                                        CornerRadius="4" Padding="12,12" Margin="0,6,0,0">
+                                    <TextBlock Text="{Binding VistaPreviaMonedaTexto}"
+                                               FontSize="26" FontWeight="Bold"
+                                               Foreground="{StaticResource Pincel.PrimarioOscuro}"
+                                               Typography.NumeralAlignment="Tabular"/>
+                                </Border>
+                                <TextBlock Text="La moneda se usa en Vender, Inventario, Finanzas, Encargos y Empleados."
+                                           Style="{StaticResource Estilo.AyudaCampo}" Margin="0,12,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
 
                     <!-- ===== Metodos de pago ===== -->
-                    <Border Style="{StaticResource Estilo.PanelAjustes}" Width="660"
-                            Visibility="{Binding EsSeccionPagos, Converter={StaticResource BoolAVisible}}">
-                        <StackPanel>
+                    <Grid Visibility="{Binding EsSeccionPagos, Converter={StaticResource BoolAVisible}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="328"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Style="{StaticResource Estilo.PanelAjustes}">
+                            <StackPanel>
                             <TextBlock Text="Métodos de pago" Style="{StaticResource Estilo.TituloPanel}"/>
                             <TextBlock Text="Aparecen al cobrar en Vender. El predeterminado se selecciona automáticamente."
                                        Style="{StaticResource Estilo.AyudaCampo}" Margin="0,4,0,16"/>
@@ -284,66 +324,131 @@
                                 <TextBlock Text="Agrega al menos uno arriba para poder cobrar en Vender."
                                            Style="{StaticResource Estilo.TextoVacio}"/>
                             </StackPanel>
-                        </StackPanel>
-                    </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="1" Style="{StaticResource Estilo.PanelAjustes}" Margin="16,0,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Vista previa al cobrar" Style="{StaticResource Estilo.TituloPanel}"/>
+                                <TextBlock Text="Solo los métodos activos aparecen en Vender. El predeterminado se selecciona al abrir la pantalla."
+                                           Style="{StaticResource Estilo.AyudaCampo}" Margin="0,4,0,12"/>
+
+                                <Border BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="0,1,0,0">
+                                    <ItemsControl ItemsSource="{Binding MetodosPago}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Style="{StaticResource Estilo.FilaLista}"
+                                                        Visibility="{Binding EsActivo, Converter={StaticResource BoolAVisible}}">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Text="{Binding Nombre}" FontSize="14" FontWeight="SemiBold"
+                                                                   Foreground="{StaticResource Pincel.Texto}" VerticalAlignment="Center"
+                                                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding Nombre}"/>
+                                                        <Border Grid.Column="1" Background="{StaticResource Pincel.PrimarioSuave}"
+                                                                BorderBrush="{StaticResource Pincel.PrimarioLinea}" BorderThickness="1"
+                                                                CornerRadius="3" Padding="6,2" Margin="8,0,0,0"
+                                                                VerticalAlignment="Center"
+                                                                Visibility="{Binding EsPredeterminado, Converter={StaticResource BoolAVisible}}">
+                                                            <TextBlock Text="Predeterminado" FontSize="11.5" FontWeight="SemiBold"
+                                                                       Foreground="{StaticResource Pincel.PrimarioOscuro}"/>
+                                                        </Border>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Border>
+                                <TextBlock Text="Aún no hay métodos activos." FontSize="13"
+                                           Foreground="{StaticResource Pincel.TextoSecundario}" Margin="0,10,0,0"
+                                           Visibility="{Binding SinMetodosPago, Converter={StaticResource BoolAVisible}}"/>
+
+                                <TextBlock Text="Si desactivas un método, las ventas anteriores lo conservan y solo deja de ofrecerse al cobrar."
+                                           Style="{StaticResource Estilo.AyudaCampo}" Margin="0,12,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
 
                     <!-- ===== Respaldos ===== -->
-                    <Border Style="{StaticResource Estilo.PanelAjustes}" Width="660"
-                            Visibility="{Binding EsSeccionRespaldos, Converter={StaticResource BoolAVisible}}">
-                        <StackPanel>
-                            <TextBlock Text="Respaldos de la base de datos" Style="{StaticResource Estilo.TituloPanel}"/>
-                            <TextBlock Text="Se guarda una copia automática al día y puedes crear una cuando quieras. Se conservan los últimos 30 respaldos."
-                                       Style="{StaticResource Estilo.AyudaCampo}" Margin="0,4,0,16"/>
+                    <Grid Visibility="{Binding EsSeccionRespaldos, Converter={StaticResource BoolAVisible}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="328"/>
+                        </Grid.ColumnDefinitions>
 
-                            <Border Background="{StaticResource Pincel.SuperficieAlt}"
-                                    BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="1"
-                                    CornerRadius="4" Padding="14,12">
-                                <StackPanel>
-                                    <TextBlock Text="Carpeta de respaldos" FontSize="12" FontWeight="SemiBold"
-                                               Foreground="{StaticResource Pincel.TextoSuave}"/>
-                                    <TextBlock Text="{Binding CarpetaRespaldos}" FontSize="13.5"
-                                               Foreground="{StaticResource Pincel.Texto}" TextWrapping="Wrap"
-                                               Margin="0,4,0,12"/>
+                        <Border Grid.Column="0" Style="{StaticResource Estilo.PanelAjustes}">
+                            <StackPanel>
+                                <TextBlock Text="Respaldos de la base de datos" Style="{StaticResource Estilo.TituloPanel}"/>
+                                <TextBlock Text="Copia completa de la base de datos. Puedes crearla cuando quieras y guardarla fuera del equipo."
+                                           Style="{StaticResource Estilo.AyudaCampo}" Margin="0,4,0,16"/>
 
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <StackPanel>
-                                            <TextBlock Text="Último respaldo" FontSize="12" FontWeight="SemiBold"
-                                                       Foreground="{StaticResource Pincel.TextoSuave}"/>
-                                            <TextBlock Text="{Binding UltimoRespaldoTexto}" FontSize="14.5"
-                                                       FontWeight="SemiBold" Foreground="{StaticResource Pincel.Texto}"
-                                                       Margin="0,4,0,0" Typography.NumeralAlignment="Tabular"/>
-                                        </StackPanel>
-                                        <TextBlock Grid.Column="1" Text="{Binding ResumenRespaldos}" FontSize="12.5"
-                                                   Foreground="{StaticResource Pincel.TextoSecundario}"
-                                                   VerticalAlignment="Bottom" Margin="12,0,0,0"/>
-                                    </Grid>
+                                <Border Background="{StaticResource Pincel.SuperficieAlt}"
+                                        BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="1"
+                                        CornerRadius="4" Padding="14,12">
+                                    <StackPanel>
+                                        <TextBlock Text="Carpeta de respaldos" Style="{StaticResource Estilo.EtiquetaDato}"/>
+                                        <TextBlock Text="{Binding CarpetaRespaldos}" FontSize="13.5"
+                                                   Foreground="{StaticResource Pincel.Texto}" TextWrapping="Wrap"
+                                                   Margin="0,4,0,0"/>
+                                        <TextBlock Text="Los respaldos son archivos .db que puedes copiar a una memoria USB o a la nube para tenerlos a salvo."
+                                                   Style="{StaticResource Estilo.AyudaCampo}" Margin="0,8,0,0"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                                    <Button Content="Crear respaldo ahora" Style="{StaticResource Estilo.BotonPrimarioChico}"
+                                            Height="38" Padding="16,0"
+                                            Command="{Binding CrearRespaldoCommand}"
+                                            AutomationProperties.Name="Crear respaldo ahora"/>
+                                    <Button Content="Abrir carpeta" Margin="8,0,0,0"
+                                            Style="{StaticResource Estilo.BotonSecundario}" Height="38" Padding="14,0"
+                                            Command="{Binding AbrirCarpetaRespaldosCommand}"
+                                            AutomationProperties.Name="Abrir carpeta de respaldos"/>
                                 </StackPanel>
-                            </Border>
-
-                            <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
-                                <Button Content="Crear respaldo ahora" Style="{StaticResource Estilo.BotonPrimarioChico}"
-                                        Height="38" Padding="16,0"
-                                        Command="{Binding CrearRespaldoCommand}"
-                                        AutomationProperties.Name="Crear respaldo ahora"/>
-                                <Button Content="Abrir carpeta" Margin="8,0,0,0"
-                                        Style="{StaticResource Estilo.BotonSecundario}" Height="38" Padding="14,0"
-                                        Command="{Binding AbrirCarpetaRespaldosCommand}"
-                                        AutomationProperties.Name="Abrir carpeta de respaldos"/>
                             </StackPanel>
+                        </Border>
 
-                            <TextBlock Text="Los respaldos son archivos .db que puedes copiar a una memoria USB o a la nube para tenerlos a salvo."
-                                       Style="{StaticResource Estilo.AyudaCampo}" Margin="0,14,0,0"/>
-                        </StackPanel>
-                    </Border>
+                        <Border Grid.Column="1" Style="{StaticResource Estilo.PanelAjustes}" Margin="16,0,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Último respaldo" Style="{StaticResource Estilo.TituloPanel}"/>
+                                <TextBlock Text="{Binding UltimoRespaldoTexto}" FontSize="18" FontWeight="SemiBold"
+                                           Foreground="{StaticResource Pincel.Texto}" TextWrapping="Wrap"
+                                           Margin="0,8,0,0" Typography.NumeralAlignment="Tabular"/>
+                                <TextBlock Text="{Binding ResumenRespaldos}" FontSize="13"
+                                           Foreground="{StaticResource Pincel.TextoSecundario}"
+                                           TextWrapping="Wrap" Margin="0,4,0,0"/>
+
+                                <Border Style="{StaticResource Estilo.FilaLista}" Margin="0,14,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="Qué guarda un respaldo" Style="{StaticResource Estilo.EtiquetaDato}"/>
+                                        <TextBlock Text="Toda la base: productos, ventas, encargos, finanzas, empleados y ajustes."
+                                                   FontSize="13" Foreground="{StaticResource Pincel.TextoSecundario}"
+                                                   TextWrapping="Wrap" LineHeight="19" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource Estilo.FilaLista}">
+                                    <StackPanel>
+                                        <TextBlock Text="Cuándo se actualiza" Style="{StaticResource Estilo.EtiquetaDato}"/>
+                                        <TextBlock Text="Se guarda una copia automática al día y se conservan los últimos 30 respaldos."
+                                                   FontSize="13" Foreground="{StaticResource Pincel.TextoSecundario}"
+                                                   TextWrapping="Wrap" LineHeight="19" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
 
                     <!-- ===== Telegram ===== -->
-                    <Border Style="{StaticResource Estilo.PanelAjustes}" Width="620"
-                            Visibility="{Binding EsSeccionTelegram, Converter={StaticResource BoolAVisible}}">
-                        <StackPanel>
+                    <Grid Visibility="{Binding EsSeccionTelegram, Converter={StaticResource BoolAVisible}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="328"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Style="{StaticResource Estilo.PanelAjustes}">
+                            <StackPanel>
                             <TextBlock Text="Bot de Telegram" Style="{StaticResource Estilo.TituloPanel}"/>
                             <TextBlock Text="Consulta ventas, stock y finanzas desde tu teléfono. Solo responde a los chats permitidos."
                                        Style="{StaticResource Estilo.AyudaCampo}" Margin="0,4,0,16"/>
@@ -389,8 +494,97 @@
                                     Height="38" Padding="16,0" HorizontalAlignment="Left" Margin="0,16,0,0"
                                     Command="{Binding GuardarTelegramCommand}"
                                     AutomationProperties.Name="Guardar configuración de Telegram"/>
-                        </StackPanel>
-                    </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="1" Style="{StaticResource Estilo.PanelAjustes}" Margin="16,0,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Cómo activar el bot" Style="{StaticResource Estilo.TituloPanel}"/>
+                                <TextBlock Text="Sigue estos pasos desde tu teléfono."
+                                           Style="{StaticResource Estilo.AyudaCampo}" Margin="0,4,0,12"/>
+
+                                <Border Style="{StaticResource Estilo.FilaLista}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="24" Height="24" CornerRadius="12"
+                                                Background="{StaticResource Pincel.PrimarioSuave}"
+                                                BorderBrush="{StaticResource Pincel.PrimarioLinea}" BorderThickness="1"
+                                                VerticalAlignment="Top">
+                                            <TextBlock Text="1" FontSize="12" FontWeight="Bold"
+                                                       Foreground="{StaticResource Pincel.PrimarioOscuro}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <TextBlock Grid.Column="1" Text="Abre Telegram y busca @BotFather."
+                                                   FontSize="13" Foreground="{StaticResource Pincel.TextoSecundario}"
+                                                   TextWrapping="Wrap" LineHeight="19" Margin="10,2,0,0"/>
+                                    </Grid>
+                                </Border>
+
+                                <Border Style="{StaticResource Estilo.FilaLista}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="24" Height="24" CornerRadius="12"
+                                                Background="{StaticResource Pincel.PrimarioSuave}"
+                                                BorderBrush="{StaticResource Pincel.PrimarioLinea}" BorderThickness="1"
+                                                VerticalAlignment="Top">
+                                            <TextBlock Text="2" FontSize="12" FontWeight="Bold"
+                                                       Foreground="{StaticResource Pincel.PrimarioOscuro}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <TextBlock Grid.Column="1" Text="Envía /newbot, elige un nombre y copia el token que te entrega."
+                                                   FontSize="13" Foreground="{StaticResource Pincel.TextoSecundario}"
+                                                   TextWrapping="Wrap" LineHeight="19" Margin="10,2,0,0"/>
+                                    </Grid>
+                                </Border>
+
+                                <Border Style="{StaticResource Estilo.FilaLista}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="24" Height="24" CornerRadius="12"
+                                                Background="{StaticResource Pincel.PrimarioSuave}"
+                                                BorderBrush="{StaticResource Pincel.PrimarioLinea}" BorderThickness="1"
+                                                VerticalAlignment="Top">
+                                            <TextBlock Text="3" FontSize="12" FontWeight="Bold"
+                                                       Foreground="{StaticResource Pincel.PrimarioOscuro}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <TextBlock Grid.Column="1" Text="Pega el token aquí, activa el bot y guarda la configuración."
+                                                   FontSize="13" Foreground="{StaticResource Pincel.TextoSecundario}"
+                                                   TextWrapping="Wrap" LineHeight="19" Margin="10,2,0,0"/>
+                                    </Grid>
+                                </Border>
+
+                                <Border Style="{StaticResource Estilo.FilaLista}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="24" Height="24" CornerRadius="12"
+                                                Background="{StaticResource Pincel.PrimarioSuave}"
+                                                BorderBrush="{StaticResource Pincel.PrimarioLinea}" BorderThickness="1"
+                                                VerticalAlignment="Top">
+                                            <TextBlock Text="4" FontSize="12" FontWeight="Bold"
+                                                       Foreground="{StaticResource Pincel.PrimarioOscuro}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <TextBlock Grid.Column="1" Text="Escribe los chats permitidos, uno por línea o separados por coma. Solo ellos pueden usar el bot."
+                                                   FontSize="13" Foreground="{StaticResource Pincel.TextoSecundario}"
+                                                   TextWrapping="Wrap" LineHeight="19" Margin="10,2,0,0"/>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
                 </Grid>
             </ScrollViewer>
         </Grid>
