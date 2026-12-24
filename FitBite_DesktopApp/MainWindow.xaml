@@ -1692,7 +1692,7 @@
                             Padding="12,9">
                         <TextBlock FontSize="12.5" Foreground="{StaticResource Pincel.TextoSecundario}"
                                    TextWrapping="Wrap" LineHeight="18"
-                                   Text="Las categorías «Salarios» y «Encargos» las usan Empleados y Encargos. Si las desactivas, esas funciones te avisarán hasta que las reactives."/>
+                                   Text="Dos categorías están conectadas a otros módulos: «Salarios» se usa al pagar a empleados y «Encargos» al entregar un encargo con cobro. Si las desactivas, esos módulos no podrán guardar hasta que las reactives."/>
                     </Border>
 
                     <Grid Grid.Row="3">

@@ -8,8 +8,8 @@ namespace FitBite_DesktopApp.UI.Helpers
     {
         public static readonly CultureInfo Cultura = CultureInfo.GetCultureInfo("es-NI");
 
-        private static readonly string[] Dias = { "Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb" };
         private static readonly string[] Meses = { "ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic" };
+        private static readonly string[] MesesLargos = { "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre" };
 
         public static string Moneda(decimal monto, string simbolo)
         {
@@ -27,17 +27,33 @@ namespace FitBite_DesktopApp.UI.Helpers
             return monto < 0 ? $"-{Moneda(-monto, simbolo)}" : Moneda(monto, simbolo);
         }
 
+        // Formato unico de la interfaz: "23 dic 2026".
         public static string FechaCorta(DateTime fecha) =>
-            $"{Dias[(int)fecha.DayOfWeek]} {fecha.Day} {Meses[fecha.Month - 1]}";
-
-        // Fecha para rangos de reportes: "1 dic 2026".
-        public static string FechaMedia(DateOnly fecha) => $"{fecha.Day} {Meses[fecha.Month - 1]} {fecha.Year}";
+            $"{fecha.Day} {Meses[fecha.Month - 1]} {fecha.Year}";
 
         public static string FechaCorta(DateOnly fecha) =>
-            FechaCorta(fecha.ToDateTime(TimeOnly.MinValue));
+            $"{fecha.Day} {Meses[fecha.Month - 1]} {fecha.Year}";
+
+        // Se conserva el nombre para los textos existentes; usa el mismo formato legible.
+        public static string FechaMedia(DateOnly fecha) => FechaCorta(fecha);
 
         public static string FechaHora(DateTime fecha) =>
             $"{FechaCorta(fecha)} · {fecha:HH:mm}";
+
+        // Rango semanal: "21 al 27 dic 2026" o "28 dic 2026 al 3 ene 2027".
+        public static string RangoSemanal(DateOnly desde, DateOnly hasta)
+        {
+            if (desde.Year == hasta.Year && desde.Month == hasta.Month)
+                return $"{desde.Day} al {hasta.Day} {Meses[hasta.Month - 1]} {hasta.Year}";
+            return $"{FechaCorta(desde)} al {FechaCorta(hasta)}";
+        }
+
+        // Titulo mensual: "Diciembre de 2026".
+        public static string RangoMensual(DateOnly fecha) =>
+            $"{MesesLargos[fecha.Month - 1]} de {fecha.Year}";
+
+        // Titulo anual: "2026".
+        public static string RangoAnual(DateOnly fecha) => fecha.Year.ToString(CultureInfo.InvariantCulture);
 
         // Deja solo digitos, "/" y "-" para los campos de fecha (dd/mm/aaaa).
         public static string LimpiarFecha(string? texto)

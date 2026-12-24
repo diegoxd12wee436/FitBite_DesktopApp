@@ -433,9 +433,13 @@ namespace FitBite_DesktopApp.UI.ViewModels
         private void AplicarResumen(ResumenFinanzas resumen, List<Finanza> movimientos)
         {
             _resumen = resumen;
-            _rangoTexto = resumen.Desde == resumen.Hasta
-                ? Formato.FechaMedia(resumen.Desde)
-                : $"{Formato.FechaMedia(resumen.Desde)} al {Formato.FechaMedia(resumen.Hasta)}";
+            _rangoTexto = _periodo switch
+            {
+                PeriodoResumen.Semanal => Formato.RangoSemanal(resumen.Desde, resumen.Hasta),
+                PeriodoResumen.Mensual => Formato.RangoMensual(resumen.Desde),
+                PeriodoResumen.Anual => Formato.RangoAnual(resumen.Desde),
+                _ => Formato.FechaCorta(resumen.Desde)
+            };
 
             _resumenVentasTexto = Formato.Moneda(resumen.TotalVentas, _simboloMoneda);
             _resumenIngresosExtraTexto = Formato.Moneda(resumen.TotalIngresosExtra, _simboloMoneda);

@@ -245,3 +245,11 @@ El `Token` se obtiene con @BotFather y el chat id se puede ver en los logs al es
 - Se documentó todo en `docs/DESIGN.md` (productos, inventario, finanzas, empleados, ajustes, ayuda y patrón de diálogos).
 - Pruebas: 90 pruebas de backend en verde, compilación sin advertencias ni errores, revisión del log sin `[ERR]` y capturas a tamaño mínimo 1280x720 de los ocho módulos revisadas.
 - Paquetes nuevos: ninguno.
+
+## [Fase 19] Pulido UI/UX: fechas legibles y textos claros
+
+- Formato único de fecha en la interfaz: `23 dic 2026` (sin día de semana y con año siempre); con hora, `23 dic 2026 · 15:07`. Se aplica en tablas, tarjetas, historiales, barra de estado y respaldos.
+- Finanzas muestra el rango según el periodo: Diario `23 dic 2026`, Semanal `21 al 27 dic 2026` (o `28 dic 2026 al 3 ene 2027` si cambia el año), Mensual `Diciembre de 2026` y Anual `2026`.
+- Etiquetas «Carpeta de respaldos» y «Último respaldo» en Ajustes pasan a sentence case (12 px) y la nota de categorías de Finanzas explica con claridad que «Salarios» la usa Empleados y «Encargos» la usa Encargos.
+- Los formularios conservan el formato `dd/mm/aaaa` con la ayuda visible.
+- Paquetes nuevos: ninguno.
