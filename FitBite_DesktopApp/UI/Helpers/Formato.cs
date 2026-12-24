@@ -11,17 +11,16 @@ namespace FitBite_DesktopApp.UI.Helpers
         private static readonly string[] Meses = { "ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic" };
         private static readonly string[] MesesLargos = { "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre" };
 
+        // Siempre dos decimales para que todas las cifras de dinero se lean igual.
         public static string Moneda(decimal monto, string simbolo)
         {
-            string numero = monto == decimal.Truncate(monto)
-                ? monto.ToString("N0", Cultura)
-                : monto.ToString("N2", Cultura);
+            string numero = monto.ToString("N2", Cultura);
             return $"{simbolo}{numero}";
         }
 
         public static string Cantidad(decimal cantidad) => cantidad.ToString("0.##", Cultura);
 
-        // Igual que Moneda, pero los negativos salen como "-C$120" y no "C$-120".
+        // Igual que Moneda, pero los negativos salen como "-C$120.00" y no "C$-120.00".
         public static string MonedaConSigno(decimal monto, string simbolo)
         {
             return monto < 0 ? $"-{Moneda(-monto, simbolo)}" : Moneda(monto, simbolo);

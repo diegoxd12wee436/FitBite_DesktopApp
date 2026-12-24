@@ -89,10 +89,6 @@
                       Content="Mostrar inactivos" VerticalAlignment="Center"
                       IsChecked="{Binding IncluirInactivos, Mode=TwoWay}"
                       AutomationProperties.Name="Mostrar productos inactivos"/>
-
-            <TextBlock Grid.Column="3" Text="{Binding TextoConteoProductos}" FontSize="13"
-                       Foreground="{StaticResource Pincel.TextoSuave}" VerticalAlignment="Center"
-                       HorizontalAlignment="Right" Margin="16,0,0,0"/>
         </Grid>
 
         <!-- Pestanas de categoria -->
@@ -234,7 +230,7 @@
                                                             <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}"/>
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding EsStockBajo}" Value="True">
-                                                                    <Setter Property="Foreground" Value="#8A5200"/>
+                                                                    <Setter Property="Foreground" Value="{StaticResource Pincel.Peligro}"/>
                                                                 </DataTrigger>
                                                                 <DataTrigger Binding="{Binding EsAgotado}" Value="True">
                                                                     <Setter Property="Foreground" Value="{StaticResource Pincel.Peligro}"/>
@@ -251,7 +247,7 @@
                                                             <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSuave}"/>
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding EsStockBajo}" Value="True">
-                                                                    <Setter Property="Foreground" Value="#8A5200"/>
+                                                                    <Setter Property="Foreground" Value="{StaticResource Pincel.Peligro}"/>
                                                                 </DataTrigger>
                                                                 <DataTrigger Binding="{Binding EsAgotado}" Value="True">
                                                                     <Setter Property="Foreground" Value="{StaticResource Pincel.Peligro}"/>

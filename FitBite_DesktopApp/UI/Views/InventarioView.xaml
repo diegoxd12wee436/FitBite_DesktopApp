@@ -192,7 +192,7 @@
                                         <ColumnDefinition Width="124"/>
                                         <ColumnDefinition Width="118"/>
                                         <ColumnDefinition Width="120"/>
-                                        <ColumnDefinition Width="142"/>
+                                        <ColumnDefinition Width="164"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Grid.Column="0" Text="Producto" Style="{StaticResource Estilo.EncabezadoColumna}"/>
                                     <TextBlock Grid.Column="1" Text="Categoría" Style="{StaticResource Estilo.EncabezadoColumna}"
@@ -221,7 +221,7 @@
                                                         <ColumnDefinition Width="124"/>
                                                         <ColumnDefinition Width="118"/>
                                                         <ColumnDefinition Width="120"/>
-                                                        <ColumnDefinition Width="142"/>
+                                                        <ColumnDefinition Width="164"/>
                                                     </Grid.ColumnDefinitions>
 
                                                     <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,10,0">
@@ -284,7 +284,7 @@
                                                         </TextBlock>
                                                     </Border>
 
-                                                    <Button Grid.Column="5" Content="Mover stock"
+                                                    <Button Grid.Column="5" Content="Registrar movimiento"
                                                             Style="{StaticResource Estilo.BotonSecundarioChico}"
                                                             HorizontalAlignment="Right" VerticalAlignment="Center"
                                                             Command="{Binding DataContext.AbrirMovimientoProductoCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"

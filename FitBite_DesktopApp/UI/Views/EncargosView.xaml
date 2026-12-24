@@ -168,7 +168,7 @@
                                                     Margin="0,12,0,0"
                                                     Visibility="{Binding EsPendiente, Converter={StaticResource BoolAVisible}}">
                                             <Button Content="Editar" Style="{StaticResource Estilo.BotonSecundarioChico}"
-                                                    Height="30" Padding="10,0" FontSize="12.5"
+                                                    Height="32" Padding="10,0"
                                                     Command="{Binding DataContext.EditarEncargoCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
                                                     CommandParameter="{Binding}"
                                                     AutomationProperties.Name="{Binding NombreEditarAccesible}"/>
@@ -178,7 +178,7 @@
                                                     CommandParameter="{Binding}"
                                                     AutomationProperties.Name="{Binding NombreCancelarAccesible}"/>
                                             <Button Content="Entregar" Style="{StaticResource Estilo.BotonPrimarioChico}"
-                                                    Height="30" Padding="10,0" FontSize="12.5" Margin="8,0,0,0"
+                                                    Height="32" Padding="10,0" FontSize="13" Margin="8,0,0,0"
                                                     Command="{Binding DataContext.PedirEntregaCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
                                                     CommandParameter="{Binding}"
                                                     AutomationProperties.Name="{Binding NombreEntregarAccesible}"/>

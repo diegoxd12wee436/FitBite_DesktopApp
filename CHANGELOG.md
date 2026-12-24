@@ -261,3 +261,12 @@ El `Token` se obtiene con @BotFather y el chat id se puede ver en los logs al es
 - Se unificó la escala de textos: títulos de vista 24 px, panel 16, sección 15, etiquetas 12.5, metadatos 12 y cuerpo 13.5-14.5; las insignias y ayudas suben a 12-12.5 px.
 - Se actualizó `.tastemaker/style-lock.md` con la nueva jerarquía, el formato de fecha y el shell real.
 - Paquetes nuevos: ninguno.
+
+## [Fase 21] Pulido UI/UX: tablas y datos
+
+- El stock de Productos ya no repite la unidad genérica: muestra `16` o `16 Libra`, nunca `16 Unidad`; se eliminó el conteo duplicado de productos (el resumen superior ya lo indica).
+- Stock bajo se marca en rojo (`Peligro`) también en Productos, igual que en Vender e Inventario.
+- Inventario unifica la acción de fila como "Registrar movimiento" (también en el nombre accesible) y amplía la columna para que el texto quepa.
+- `Formato.Moneda` usa siempre dos decimales (`C$ 120.00`) para que las tarjetas de Finanzas y todos los montos mantengan el mismo formato.
+- Los botones de acción de fila suben a 32 px de alto y 13 px de texto (Productos, Inventario, Encargos, Empleados, Ajustes y Finanzas).
+- Paquetes nuevos: ninguno.

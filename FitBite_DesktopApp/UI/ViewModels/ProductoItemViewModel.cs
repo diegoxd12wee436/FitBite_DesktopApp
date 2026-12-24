@@ -71,7 +71,8 @@ namespace FitBite_DesktopApp.UI.ViewModels
         private string CalcularStockTexto()
         {
             string cantidad = Formato.Cantidad(StockActual);
-            return UnidadMedida is null ? cantidad : $"{cantidad} {UnidadMedida}";
+            // La unidad generica no se repite: el stock queda como "16" o "16 Libra".
+            return UnidadAporta(UnidadMedida) ? $"{cantidad} {UnidadMedida}" : cantidad;
         }
 
         private string CalcularStockDetalle()

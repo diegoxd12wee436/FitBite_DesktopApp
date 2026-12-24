@@ -234,20 +234,6 @@ namespace FitBite_DesktopApp.UI.ViewModels
         public bool SinResultados => !_cargando && _todos.Count > 0 && Productos.Count == 0;
         public string IconoVacioClave => _todos.Count == 0 ? "package" : "search";
 
-        public string TextoConteoProductos
-        {
-            get
-            {
-                int visibles = Productos.Count;
-                int total = _todos.Count;
-                if (total == 0)
-                    return "0 productos";
-                if (visibles != total)
-                    return $"Mostrando {visibles} de {total}";
-                return total == 1 ? "1 producto" : $"{total} productos";
-            }
-        }
-
         public string TituloVacio
         {
             get
@@ -611,7 +597,6 @@ namespace FitBite_DesktopApp.UI.ViewModels
             Avisar(nameof(TituloVacio));
             Avisar(nameof(MensajeVacio));
             Avisar(nameof(FiltroActivo));
-            Avisar(nameof(TextoConteoProductos));
             Avisar(nameof(HayInactivosOcultos));
             Avisar(nameof(IconoVacioClave));
             QuitarFiltrosCommand.AvisarCambio();

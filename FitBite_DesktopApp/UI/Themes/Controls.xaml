@@ -408,9 +408,9 @@
     </Style>
 
     <Style x:Key="Estilo.BotonSecundarioChico" TargetType="Button" BasedOn="{StaticResource Estilo.BotonSecundario}">
-        <Setter Property="Height" Value="30"/>
+        <Setter Property="Height" Value="32"/>
         <Setter Property="Padding" Value="10,0"/>
-        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="FontSize" Value="13"/>
     </Style>
 
     <Style x:Key="Estilo.BotonPeligroSuave" TargetType="Button">
@@ -419,9 +419,9 @@
         <Setter Property="Foreground" Value="{StaticResource Pincel.Peligro}"/>
         <Setter Property="BorderBrush" Value="{StaticResource Pincel.PeligroLinea}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Height" Value="30"/>
+        <Setter Property="Height" Value="32"/>
         <Setter Property="Padding" Value="10,0"/>
-        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="FontSize" Value="13"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -452,9 +452,9 @@
         <Setter Property="Foreground" Value="{StaticResource Pincel.PrimarioOscuro}"/>
         <Setter Property="BorderBrush" Value="{StaticResource Pincel.PrimarioLinea}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Height" Value="30"/>
+        <Setter Property="Height" Value="32"/>
         <Setter Property="Padding" Value="10,0"/>
-        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="FontSize" Value="13"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>

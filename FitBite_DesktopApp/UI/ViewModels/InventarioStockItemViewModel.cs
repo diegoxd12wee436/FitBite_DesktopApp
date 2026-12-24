@@ -54,7 +54,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
         public string DetalleTexto { get; }
         public string EstadoTexto { get; }
 
-        public string NombreAccionAccesible => $"Mover stock de {Nombre}";
+        public string NombreAccionAccesible => $"Registrar movimiento de {Nombre}";
 
         public string CantidadConUnidad(decimal cantidad)
         {
