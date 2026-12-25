@@ -50,6 +50,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
         public decimal CantidadEnTicket => _cantidadEnTicket;
         public bool EstaSeleccionado => _cantidadEnTicket > 0;
         public string CantidadTexto => "×" + Formato.Cantidad(_cantidadEnTicket);
+        public string CantidadSimpleTexto => Formato.Cantidad(_cantidadEnTicket);
         public bool MostrarBotonAgregar => !EstaSeleccionado && EsDisponible;
         public bool MostrarInsigniaCantidad => EstaSeleccionado;
         public bool PuedeAgregar => EsDisponible && _cantidadEnTicket < StockActual;
@@ -61,6 +62,12 @@ namespace FitBite_DesktopApp.UI.ViewModels
                 : EstaSeleccionado
                     ? $"{Nombre}, en el ticket {CantidadTexto}"
                     : $"Agregar {Nombre}";
+        public string NombreAccesibleAgregar => $"Agregar {Nombre}";
+        public string NombreAccesibleMas => $"Agregar uno de {Nombre}";
+        public string NombreAccesibleMenos => _cantidadEnTicket <= 1m
+            ? $"Quitar {Nombre} del ticket"
+            : $"Quitar uno de {Nombre}";
+        public string TextoTooltipQuitar => _cantidadEnTicket <= 1m ? "Quitar del ticket" : "Quitar uno";
 
         public string TextoTooltip => EsNoDisponible
             ? "No está disponible en esta localización"
@@ -79,10 +86,14 @@ namespace FitBite_DesktopApp.UI.ViewModels
             Avisar(nameof(CantidadEnTicket));
             Avisar(nameof(EstaSeleccionado));
             Avisar(nameof(CantidadTexto));
+            Avisar(nameof(CantidadSimpleTexto));
             Avisar(nameof(MostrarBotonAgregar));
             Avisar(nameof(MostrarInsigniaCantidad));
             Avisar(nameof(PuedeAgregar));
             Avisar(nameof(NombreAccesible));
+            Avisar(nameof(NombreAccesibleMas));
+            Avisar(nameof(NombreAccesibleMenos));
+            Avisar(nameof(TextoTooltipQuitar));
             Avisar(nameof(TextoTooltip));
         }
 

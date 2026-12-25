@@ -182,11 +182,6 @@
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="{Binding TituloBarraHerramientas}" FontSize="14" FontWeight="SemiBold"
                                        Foreground="{StaticResource Pincel.Texto}" VerticalAlignment="Center"/>
-                            <Border Width="1" Height="16" Background="{StaticResource Pincel.Borde}"
-                                    Margin="12,0" VerticalAlignment="Center"/>
-                            <TextBlock Text="{Binding Pos.NombreNegocio}" FontSize="14"
-                                       Foreground="{StaticResource Pincel.TextoSecundario}"
-                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="420"/>
                         </StackPanel>
                         <Button HorizontalAlignment="Right" VerticalAlignment="Center"
                                 Style="{StaticResource Estilo.BotonSecundario}" Height="32" Padding="10,0"

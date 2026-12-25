@@ -31,7 +31,6 @@ namespace FitBite_DesktopApp.UI.ViewModels
         private readonly List<Venta> _ventasHoy = new();
 
         private string _simboloMoneda = "$";
-        private string _nombreNegocio = "Mi negocio";
         private bool _inicializado;
 
         private OpcionComboViewModel? _localizacionSeleccionada;
@@ -78,6 +77,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
             _configuracionService = configuracionService;
 
             AgregarProductoCommand = new RelayCommand(p => { if (p is ProductoVentaViewModel producto) AgregarProducto(producto); });
+            QuitarProductoCommand = new RelayCommand(p => { if (p is ProductoVentaViewModel producto) QuitarProducto(producto); });
             AumentarLineaCommand = new RelayCommand(p => { if (p is LineaTicketViewModel linea) AumentarLinea(linea); });
             DisminuirLineaCommand = new RelayCommand(p => { if (p is LineaTicketViewModel linea) DisminuirLinea(linea); });
             QuitarLineaCommand = new RelayCommand(p => { if (p is LineaTicketViewModel linea) QuitarLinea(linea); });
@@ -113,6 +113,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
         public ObservableCollection<OpcionComboViewModel> Localizaciones { get; } = new();
 
         public RelayCommand AgregarProductoCommand { get; }
+        public RelayCommand QuitarProductoCommand { get; }
         public RelayCommand AumentarLineaCommand { get; }
         public RelayCommand DisminuirLineaCommand { get; }
         public RelayCommand QuitarLineaCommand { get; }
@@ -130,7 +131,6 @@ namespace FitBite_DesktopApp.UI.ViewModels
         public AsyncRelayCommand DialogoPrimarioCommand { get; }
         public RelayCommand DialogoSecundarioCommand { get; }
 
-        public string NombreNegocio => _nombreNegocio;
         public string SimboloMoneda => _simboloMoneda;
         public string FechaHoraTexto => _fechaHoraTexto;
         public string EstadoTexto => _estadoTexto;
@@ -330,14 +330,10 @@ namespace FitBite_DesktopApp.UI.ViewModels
             try
             {
                 var configuracion = await _configuracionService.ObtenerAsync();
-                _nombreNegocio = string.IsNullOrWhiteSpace(configuracion.NombreNegocio)
-                    ? "Mi negocio"
-                    : configuracion.NombreNegocio.Trim();
                 _simboloMoneda = string.IsNullOrWhiteSpace(configuracion.Moneda)
                     ? "$"
                     : configuracion.Moneda.Trim();
 
-                Avisar(nameof(NombreNegocio));
                 Avisar(nameof(SimboloMoneda));
 
                 await CargarLocalizacionesAsync();
@@ -390,14 +386,10 @@ namespace FitBite_DesktopApp.UI.ViewModels
             try
             {
                 var configuracion = await _configuracionService.ObtenerAsync();
-                _nombreNegocio = string.IsNullOrWhiteSpace(configuracion.NombreNegocio)
-                    ? "Mi negocio"
-                    : configuracion.NombreNegocio.Trim();
                 _simboloMoneda = string.IsNullOrWhiteSpace(configuracion.Moneda)
                     ? "$"
                     : configuracion.Moneda.Trim();
 
-                Avisar(nameof(NombreNegocio));
                 Avisar(nameof(SimboloMoneda));
 
                 foreach (var linea in Lineas)
@@ -560,11 +552,19 @@ namespace FitBite_DesktopApp.UI.ViewModels
                 _productosPorId[vm.Id] = vm;
             }
 
+            var conteosPorCategoria = productos
+                .Where(p => p.Categoria != null)
+                .GroupBy(p => p.Categoria!.Id)
+                .ToDictionary(g => g.Key, g => g.Count());
+
             Categorias.Clear();
-            var todas = new CategoriaFiltroViewModel(0, "Todos");
+            var todas = new CategoriaFiltroViewModel(0, "Todos", productos.Count);
             Categorias.Add(todas);
             foreach (var categoria in categoriasActivas)
-                Categorias.Add(new CategoriaFiltroViewModel(categoria.Id, categoria.Nombre));
+            {
+                int cantidad = conteosPorCategoria.TryGetValue(categoria.Id, out int conteo) ? conteo : 0;
+                Categorias.Add(new CategoriaFiltroViewModel(categoria.Id, categoria.Nombre, cantidad));
+            }
 
             _categoriaSeleccionada = Categorias.FirstOrDefault(c => c.Id == categoriaPrevia) ?? todas;
             foreach (var categoria in Categorias)
@@ -730,6 +730,16 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
             producto.FijarCantidadEnTicket(linea.Cantidad);
             ActualizarTotalesYEstado();
+        }
+
+        // Quita una unidad del ticket desde la tarjeta del catalogo.
+        private void QuitarProducto(ProductoVentaViewModel producto)
+        {
+            var linea = Lineas.FirstOrDefault(l => l.ProductoId == producto.Id);
+            if (linea is null)
+                return;
+
+            DisminuirLinea(linea);
         }
 
         private void AumentarLinea(LineaTicketViewModel linea)

@@ -5,18 +5,29 @@ namespace FitBite_DesktopApp.UI.ViewModels
     {
         private bool _esSeleccionada;
 
-        public CategoriaFiltroViewModel(int id, string nombre)
+        public CategoriaFiltroViewModel(int id, string nombre, int cantidad = 0)
         {
             Id = id;
             Nombre = nombre;
+            Cantidad = cantidad;
         }
 
         public int Id { get; }
         public string Nombre { get; }
+        public int Cantidad { get; }
+        public string CantidadTexto => Cantidad.ToString();
+        public string IconoClave => Id == 0 ? "utensils" : "tag";
         public bool EsSeleccionada => _esSeleccionada;
-        public string NombreAccesible => _esSeleccionada
-            ? $"Categoría {Nombre}, seleccionada"
-            : $"Ver categoría {Nombre}";
+        public string NombreAccesible
+        {
+            get
+            {
+                string conteo = Cantidad == 1 ? "1 producto" : $"{Cantidad} productos";
+                return _esSeleccionada
+                    ? $"Categoría {Nombre}, {conteo}, seleccionada"
+                    : $"Ver categoría {Nombre}, {conteo}";
+            }
+        }
 
         public void FijarSeleccionada(bool valor)
         {
