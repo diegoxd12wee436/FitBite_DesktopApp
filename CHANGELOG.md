@@ -290,3 +290,25 @@ El `Token` se obtiene con @BotFather y el chat id se puede ver en los logs al es
 - Vender se revisó a 1280x720 con el ticket vacío y con varios productos: el total, el efectivo recibido, los montos rápidos y el botón Cobrar permanecen visibles; el listado del ticket desplaza cuando hay más líneas.
 - Pruebas: compilación sin advertencias ni errores, 95 pruebas en verde y capturas revisadas a 1600x900 y 1280x720 de Ajustes, Encargos, Ayuda y Vender.
 - Paquetes nuevos: ninguno.
+
+## [Fase 24] Localizaciones y precios por región
+
+- Nuevas entidades `Localizacion` (Jinotepe como principal y Managua, ambas activas por semilla) y `ProductoLocalizacion` (costo, precio y disponibilidad por producto y región); el stock sigue siendo compartido entre localizaciones.
+- Migración `AgregarLocalizacionesYPreciosRegionales`: crea las tablas, siembra las dos localizaciones, pasa el costo y el precio actuales de cada producto a todas las localizaciones activas y asigna las ventas anteriores a la localización principal antes de quitar las columnas viejas de `Productos`. La vuelta atrás (`Down`) recupera el costo y el precio desde la localización principal.
+- `LocalizacionService`: agregar (inicializa el costo y el precio de todos los productos copiando los de la principal), renombrar, desactivar o reactivar (la principal no se desactiva) y cambiar cuál es la principal.
+- `ProductoService`: alta y edición por localización; `ObtenerPropuestaPreciosAsync`, `AplicarActualizacionPreciosAsync` y `CalcularPrecioPropuesto` para actualizar precios en bloque (margen sobre el costo o ajuste porcentual, con redondeo a centavos y opcional al entero) solo en los productos activos y disponibles de esa región.
+- `VentaService`: vende en la localización elegida con su precio, valida que esté activa y que el producto esté disponible allí, y el motivo del movimiento incluye la región. Anular devuelve el stock compartido.
+- `FinanzaService` permite filtrar solo las ventas de una localización; los gastos e ingresos manuales siguen siendo del negocio completo. El bot de Telegram usa la localización principal.
+- Pruebas: 105 en verde (localizaciones, actualización masiva, venta y anulación por región, filtro de finanzas y migración de una base anterior).
+- Paquetes nuevos: ninguno.
+
+## [Fase 25] Localizaciones en la interfaz y productos reales
+
+- Vender pide la localización en la barra de búsqueda, recuerda la elegida al abrir y avisa si algún producto del ticket deja de estar disponible al cambiar de región.
+- Productos agrega selector de localización (muestra precio, costo y estado de esa región) y el modal "Actualizar precios" con modo (margen sobre el costo o ajuste porcentual), porcentaje, redondeo al entero, vista previa editable por producto y confirmación antes de guardar.
+- El formulario de producto indica la localización con la que se guarda y permite marcar "Disponible para vender en..." esa región.
+- Finanzas agrega filtro "Todas las localizaciones" o una región para las ventas y una nota aclaratoria; Ajustes suma la pestaña "Localizaciones" para agregar, renombrar, elegir principal, desactivar y reactivar regiones.
+- La ventana "Ventas de hoy" muestra la localización de cada venta.
+- En la base real se cargaron los 23 productos del resumen de costos de `Costos a febrero 2025.xlsx` con su costo y precio en Jinotepe y Managua, y la moneda del negocio quedó en C$. El stock inicial de esos productos es 0 hasta registrar entradas en Inventario.
+- Pruebas: compilación sin advertencias ni errores, 105 pruebas en verde y capturas revisadas a 1600x900 y 1280x720 de Vender, Productos (Jinotepe y Managua), actualización masiva, Finanzas y Ajustes/Localizaciones.
+- Paquetes nuevos: ninguno.

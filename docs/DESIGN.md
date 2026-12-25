@@ -37,6 +37,7 @@
 - Buscador con tecla F2, pestañas de categoría y estados vacíos con acción para quitar filtros.
 - Ticket fijo a la derecha de 384 px: líneas con control de cantidad, total único grande, métodos de pago desde la base (Efectivo preseleccionado), efectivo recibido, cambio, montos rápidos y botón verde "Cobrar".
 - Atajos: F2 enfoca el buscador, Enter agrega el primer producto disponible, F8 cobra, Esc cierra diálogos/overlays o limpia la búsqueda.
+- Selector de localización junto al buscador: al cambiarlo se recarga el catálogo con los precios y la disponibilidad de esa región; si un producto del ticket deja de venderse allí, se retira avisando. El ticket muestra "Vendiendo en {localización}".
 - Ventana "Ventas de hoy" con las ventas reales del día y opción de anular (devuelve el stock automáticamente).
 - Diálogos propios de éxito, error y confirmación; en confirmaciones el foco inicia en Cancelar y Enter/Esc cancelan sin ejecutar la acción.
 
@@ -54,9 +55,11 @@
 
 ## Pantalla de Productos
 
-- Catálogo en tabla con búsqueda por nombre o categoría, pestañas por categoría (Todos primero), casilla "Mostrar inactivos" y resumen real de productos activos, inactivos, agotados y con stock bajo.
-- Columnas: producto (miniatura o respaldo con inicial, nombre y unidad si no es la genérica), categoría, precio, costo, stock con mínimo, estado (Activo, Inactivo, Agotado, Stock bajo) y acciones Editar / Desactivar o Reactivar según el caso.
-- Formulario emergente para nuevo producto o edición con validaciones (nombre, categoría, precio, stock inicial, costo, foto opcional) y pie fijo para el error.
+- Catálogo en tabla con búsqueda por nombre o categoría, pestañas por categoría (Todos primero), selector de localización, casilla "Mostrar inactivos" y resumen real de productos activos, inactivos, agotados y con stock bajo.
+- Columnas: producto (miniatura o respaldo con inicial, nombre y unidad si no es la genérica), categoría, precio de la localización elegida, costo de la localización elegida, stock con mínimo, estado (Activo, Inactivo, Agotado, No disponible en esta región) y acciones Editar / Desactivar o Reactivar según el caso.
+- Botón "Actualizar precios" para la localización elegida: modal con modo (Margen sobre el costo o Ajuste al precio actual), porcentaje, casilla "Redondear los precios al entero más cercano", vista previa producto por producto (costo, precio actual, precio nuevo editable a mano y estado Cambia/Igual/Revisa) y confirmación antes de guardar. Solo incluye productos activos y disponibles en esa región.
+- Formulario emergente para nuevo producto o edición con validaciones (nombre, categoría, precio, stock inicial, costo, foto opcional), la localización activa indicada y la casilla "Disponible para vender en {localización}"; pie fijo para el error.
+- Al agregar una localización nueva en Ajustes, sus productos activos quedan disponibles con el costo y el precio de la localización principal para ajustarlos después con "Actualizar precios".
 - Desactivar pide confirmación y avisa que no se borra el historial; reactivar devuelve el producto al catálogo de Vender.
 - Panel "Categorías" para crear, renombrar en línea y desactivar o reactivar categorías, con confirmación al desactivar y aviso de que los cambios se guardan al instante.
 - Estados vacíos diferenciados: sin productos registrados, sin resultados de búsqueda y categoría vacía, con acción directa para crear o quitar filtros.
@@ -75,6 +78,7 @@
 
 - Cuatro tarjetas planas con Ventas, Ingresos extra, Gastos y Balance del periodo, calculadas con `FinanzaService.ObtenerResumenAsync`.
 - Pestañas Diario, Semanal, Mensual y Anual con navegación Anterior / Siguiente / Hoy y el rango de fechas visible.
+- Selector de localización en la cabecera: "Todas las localizaciones" (inicial) o una región activa. Al elegir una región solo se suman las ventas de esa localización; los gastos e ingresos manuales son del negocio completo y una nota lo aclara.
 - Lista de movimientos del periodo con fecha, tipo (Venta, Ingreso, Gasto), categoría, descripción y monto con signo y color.
 - Overlay "Nuevo movimiento" para registrar un Gasto o un Ingreso extra con validaciones de monto, categoría y fecha.
 - Panel "Categorías" para crear categorías de gasto o ingreso, renombrar en línea y desactivar o reactivar, con confirmación al desactivar y aviso de las categorías que usan Empleados y Encargos.
@@ -90,9 +94,10 @@
 
 ## Pantalla de Ajustes
 
-- Sub-pestañas Negocio, Métodos de pago, Respaldos y Telegram.
+- Sub-pestañas Negocio, Métodos de pago, Localizaciones, Respaldos y Telegram.
 - Negocio: nombre y moneda con validaciones; al guardar se refresca el nombre y la moneda en toda la app, incluido Vender.
 - Métodos de pago: lista de métodos con Predeterminado o Inactivo, renombrado en línea, agregar método nuevo con detección de duplicados, hacer predeterminado y desactivar o reactivar con confirmación; el predeterminado no se puede desactivar.
+- Localizaciones: alta con nombre único, lista con insignia Principal o Inactiva, renombrado en línea, hacer principal, desactivar o reactivar (la principal no se puede desactivar) y avisos inline del resultado. Al agregar una región se inicializan los precios de todos los productos desde la principal; las ventas y el stock no se duplican por región.
 - Respaldos: muestra la carpeta de respaldos y el último respaldo, con botón para crear un respaldo manual usando `RespaldoService`.
 - Telegram: configurar bot activo, token y chats permitidos, con validaciones de token y chat; se guarda en `%LocalAppData%\Fitbite\telegram.json` y avisa que el bot revisa los cambios en menos de un minuto.
 
@@ -109,6 +114,17 @@
 - Esc cierra diálogos, formularios, paneles y overlays; en Vender, Productos, Inventario y demás buscadores Esc limpia la búsqueda cuando no hay overlay abierto.
 - Al cerrar un overlay, el foco vuelve al botón que lo abrió; al abrir un diálogo, el foco cae en el botón principal enfocado.
 - En ventanas de 1280x720 los módulos mantienen sus tablas, tarjetas y formularios sin desbordes.
+
+## Localizaciones y precios por región
+
+- `Localizacion` tiene nombre único, `Activa` y `EsBase`; la semilla crea Jinotepe (principal) y Managua (activa). Se pueden agregar más regiones desde Ajustes > Localizaciones.
+- `ProductoLocalizacion` guarda `Costo`, `Precio` y `Disponible` por producto y localización (clave única ProductoId + LocalizacionId). `Producto` expone `ObtenerPrecioLocalizacion(id)` y `ObtenerPrecioBase()`.
+- El stock es compartido: vender en cualquier región descuenta del mismo `Producto.StockActual` y anular devuelve stock.
+- Crear un producto guarda su costo, precio y disponibilidad en la región elegida y crea el mismo costo y precio (disponible) en las demás regiones activas. Editar un producto cambia datos generales y solo el costo, precio y disponibilidad de la región indicada.
+- Crear una localización nueva copia el costo y el precio de la principal a todos los productos (disponibles si el producto está activo; no disponibles si está inactivo). Reactivar una localización o un producto crea las entradas faltantes con los valores de la principal.
+- Actualización masiva: el margen sobre costo calcula `costo + porcentaje % del costo` (si el costo es 0 conserva el precio actual) y el ajuste porcentual calcula `precio actual ± porcentaje %`; se redondea a centavos (AwayFromZero) y, si se pide, al entero más cercano. Solo entran productos activos y disponibles en esa región; la vista previa permite corregir cualquier precio antes de aplicar.
+- La migración `AgregarLocalizacionesYPreciosRegionales` asigna `Venta.LocalizacionId = 1` (principal) a las ventas históricas y copia costo y precio viejos de cada producto a todas las localizaciones activas sembradas.
+- En bases nuevas, los 23 productos del resumen de `Costos a febrero 2025.xlsx` se cargan en la base real con el costo y el precio de Jinotepe y Managua; la moneda queda en C$.
 
 ## Reglas alineadas al backend real
 
