@@ -1,0 +1,56 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Paleta neutra de escritorio con verde profundo como unico acento (v2). -->
+
+    <!-- Superficies -->
+    <SolidColorBrush x:Key="Pincel.Fondo" Color="#F4F5F6"/>
+    <SolidColorBrush x:Key="Pincel.Superficie" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="Pincel.SuperficieAlt" Color="#F7F8F9"/>
+    <SolidColorBrush x:Key="Pincel.SuperficieTenue" Color="#ECEEF0"/>
+
+    <!-- Texto -->
+    <SolidColorBrush x:Key="Pincel.Texto" Color="#1B1F23"/>
+    <SolidColorBrush x:Key="Pincel.TextoSecundario" Color="#4E575E"/>
+    <SolidColorBrush x:Key="Pincel.TextoSuave" Color="#5E6870"/>
+
+    <!-- Bordes -->
+    <SolidColorBrush x:Key="Pincel.Borde" Color="#D5DADF"/>
+    <SolidColorBrush x:Key="Pincel.BordeSuave" Color="#E4E8EB"/>
+    <SolidColorBrush x:Key="Pincel.BordeFuerte" Color="#B3BCC4"/>
+
+    <!-- Acento verde -->
+    <SolidColorBrush x:Key="Pincel.Primario" Color="#1F6B5B"/>
+    <SolidColorBrush x:Key="Pincel.PrimarioHover" Color="#185748"/>
+    <SolidColorBrush x:Key="Pincel.PrimarioPresionado" Color="#134539"/>
+    <SolidColorBrush x:Key="Pincel.PrimarioOscuro" Color="#154A3D"/>
+    <SolidColorBrush x:Key="Pincel.PrimarioSuave" Color="#EAF3F0"/>
+    <SolidColorBrush x:Key="Pincel.PrimarioMasSuave" Color="#F3F9F7"/>
+    <SolidColorBrush x:Key="Pincel.PrimarioLinea" Color="#B7D4CB"/>
+    <SolidColorBrush x:Key="Pincel.PrimarioSobre" Color="#3B8374"/>
+
+    <!-- Marca (solo logo) -->
+    <SolidColorBrush x:Key="Pincel.Acento" Color="#F3A85F"/>
+    <SolidColorBrush x:Key="Pincel.LogoChocolate" Color="#4A1D10"/>
+    <SolidColorBrush x:Key="Pincel.LogoDurazno" Color="#F8DFC8"/>
+
+    <!-- Peligro / anular -->
+    <SolidColorBrush x:Key="Pincel.Peligro" Color="#B42318"/>
+    <SolidColorBrush x:Key="Pincel.PeligroHover" Color="#961C13"/>
+    <SolidColorBrush x:Key="Pincel.PeligroPresionado" Color="#7E1710"/>
+    <SolidColorBrush x:Key="Pincel.PeligroSuave" Color="#FDF1EF"/>
+    <SolidColorBrush x:Key="Pincel.PeligroLinea" Color="#EFC4BE"/>
+
+    <!-- Ventana / estado -->
+    <SolidColorBrush x:Key="Pincel.FondoEstado" Color="#ECEEF0"/>
+    <SolidColorBrush x:Key="Pincel.TituloActivo" Color="#C42B1C"/>
+    <SolidColorBrush x:Key="Pincel.TituloActivoPresionado" Color="#A32217"/>
+    <SolidColorBrush x:Key="Pincel.VeloModal" Color="#73000000"/>
+    <SolidColorBrush x:Key="Pincel.PulgarScroll" Color="#C2C9CF"/>
+    <SolidColorBrush x:Key="Pincel.PulgarScrollHover" Color="#9AA5AE"/>
+    <SolidColorBrush x:Key="Pincel.TooltipFondo" Color="#1B1F23"/>
+
+    <!-- Tipografia -->
+    <FontFamily x:Key="Fuente.Ui">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="Fuente.Titulo">Segoe UI Variable Display, Segoe UI</FontFamily>
+    <FontFamily x:Key="Fuente.Logo">pack://application:,,,/FitBite_DesktopApp;component/Resources/Fonts/#Baloo 2</FontFamily>
+</ResourceDictionary>

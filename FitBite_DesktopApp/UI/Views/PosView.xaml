@@ -1,0 +1,819 @@
+<UserControl x:Class="FitBite_DesktopApp.UI.Views.PosView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{StaticResource Pincel.Fondo}"
+             UseLayoutRounding="True"
+             SnapsToDevicePixels="True">
+    <UserControl.Resources>
+        <!-- Boton principal de cobro con icono y tecla F8 -->
+        <Style x:Key="Estilo.BotonCobrar" TargetType="Button">
+            <Setter Property="Height" Value="52"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Fondo" Background="{StaticResource Pincel.Primario}" CornerRadius="4"
+                                SnapsToDevicePixels="True">
+                            <Grid Margin="14,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Path x:Name="Icono" Width="22" Height="22" Stretch="Uniform" VerticalAlignment="Center"
+                                      Data="{StaticResource Icono.banknote}" Stroke="#FFFFFF" StrokeThickness="2.2"
+                                      StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                <TextBlock x:Name="Texto" Grid.Column="1" Text="{Binding TextoBotonCobrar}"
+                                           FontSize="19" FontWeight="Bold" Foreground="#FFFFFF"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Border x:Name="Tecla" Grid.Column="2" Width="36" Height="25" CornerRadius="3"
+                                        Background="{StaticResource Pincel.PrimarioSobre}">
+                                    <TextBlock x:Name="TeclaTexto" Text="F8" FontSize="12" FontWeight="Bold"
+                                               Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <Border x:Name="AnilloFoco" Grid.ColumnSpan="3" Margin="3" BorderBrush="#FFFFFF"
+                                        BorderThickness="2" CornerRadius="3" Visibility="Collapsed" IsHitTestVisible="False"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsMouseOver" Value="True"/>
+                                    <Condition Property="IsEnabled" Value="True"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Fondo" Property="Background" Value="{StaticResource Pincel.PrimarioHover}"/>
+                            </MultiTrigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsPressed" Value="True"/>
+                                    <Condition Property="IsEnabled" Value="True"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Fondo" Property="Background" Value="{StaticResource Pincel.PrimarioPresionado}"/>
+                            </MultiTrigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="AnilloFoco" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Fondo" Property="Background" Value="{StaticResource Pincel.SuperficieTenue}"/>
+                                <Setter TargetName="Icono" Property="Stroke" Value="{StaticResource Pincel.TextoSuave}"/>
+                                <Setter TargetName="Texto" Property="Foreground" Value="{StaticResource Pincel.TextoSuave}"/>
+                                <Setter TargetName="Tecla" Property="Background" Value="Transparent"/>
+                                <Setter TargetName="Tecla" Property="BorderBrush" Value="{StaticResource Pincel.Borde}"/>
+                                <Setter TargetName="Tecla" Property="BorderThickness" Value="1"/>
+                                <Setter TargetName="TeclaTexto" Property="Foreground" Value="{StaticResource Pincel.TextoSuave}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Caja de cambio: verde suave normal, rojo suave cuando falta dinero -->
+        <Style x:Key="Estilo.CajaCambio" TargetType="Border">
+            <Setter Property="Height" Value="46"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="{StaticResource Pincel.PrimarioMasSuave}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Pincel.PrimarioLinea}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding CambioEsFaltante}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource Pincel.PeligroSuave}"/>
+                    <Setter Property="BorderBrush" Value="{StaticResource Pincel.PeligroLinea}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="Estilo.TextoCambio" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{StaticResource Pincel.PrimarioOscuro}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="12,0,8,0"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding CambioEsFaltante}" Value="True">
+                    <Setter Property="Foreground" Value="{StaticResource Pincel.Peligro}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Tarjeta de producto: fondo clickeable con accion visible y stepper al estar en el ticket -->
+        <ControlTemplate x:Key="PlantillaTarjetaProductoFondo" TargetType="Button">
+            <Border x:Name="Fondo" Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="4" SnapsToDevicePixels="True">
+                <Grid>
+                    <Border x:Name="Brillo" Background="#000000" CornerRadius="4" Opacity="0"
+                            IsHitTestVisible="False"/>
+                    <Border x:Name="Barra" Width="3" HorizontalAlignment="Left" CornerRadius="3,0,0,3"
+                            Background="{StaticResource Pincel.Primario}" Visibility="Collapsed"/>
+                    <ContentPresenter/>
+                </Grid>
+            </Border>
+            <ControlTemplate.Triggers>
+                <MultiTrigger>
+                    <MultiTrigger.Conditions>
+                        <Condition Property="IsMouseOver" Value="True"/>
+                        <Condition Property="IsEnabled" Value="True"/>
+                    </MultiTrigger.Conditions>
+                    <Setter TargetName="Fondo" Property="Background" Value="{StaticResource Pincel.SuperficieAlt}"/>
+                    <Setter TargetName="Fondo" Property="BorderBrush" Value="{StaticResource Pincel.BordeFuerte}"/>
+                    <MultiTrigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="Brillo" Storyboard.TargetProperty="Opacity"
+                                                 To="0.03" Duration="0:0:0.12"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </MultiTrigger.EnterActions>
+                    <MultiTrigger.ExitActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="Brillo" Storyboard.TargetProperty="Opacity"
+                                                 To="0" Duration="0:0:0.12"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </MultiTrigger.ExitActions>
+                </MultiTrigger>
+                <DataTrigger Binding="{Binding EstaSeleccionado}" Value="True">
+                    <Setter TargetName="Fondo" Property="Background" Value="{StaticResource Pincel.PrimarioMasSuave}"/>
+                    <Setter TargetName="Fondo" Property="BorderBrush" Value="{StaticResource Pincel.Primario}"/>
+                    <Setter TargetName="Barra" Property="Visibility" Value="Visible"/>
+                    <DataTrigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="Barra" Storyboard.TargetProperty="Opacity"
+                                                 From="0" To="1" Duration="0:0:0.12"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </DataTrigger.EnterActions>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding EsDisponible}" Value="False">
+                    <Setter TargetName="Fondo" Property="Background" Value="{StaticResource Pincel.SuperficieAlt}"/>
+                    <Setter TargetName="Fondo" Property="BorderBrush" Value="{StaticResource Pincel.BordeSuave}"/>
+                </DataTrigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+
+        <Style x:Key="Estilo.TarjetaProductoFondo" TargetType="Button">
+            <Setter Property="Height" Value="100"/>
+            <Setter Property="Background" Value="{StaticResource Pincel.Superficie}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Pincel.BordeSuave}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Template" Value="{StaticResource PlantillaTarjetaProductoFondo}"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="IsTabStop" Value="False"/>
+        </Style>
+
+        <!-- Boton "Agregar" de la tarjeta -->
+        <Style x:Key="Estilo.BotonAgregarProducto" TargetType="Button">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Background" Value="{StaticResource Pincel.Superficie}"/>
+            <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Pincel.Borde}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Fondo" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4" SnapsToDevicePixels="True">
+                            <Grid>
+                                <ContentPresenter Margin="6,0"
+                                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                <Border x:Name="AnilloFoco" Margin="1" BorderBrush="{StaticResource Pincel.Primario}"
+                                        BorderThickness="2" CornerRadius="3" Visibility="Collapsed"
+                                        IsHitTestVisible="False"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsMouseOver" Value="True"/>
+                                    <Condition Property="IsEnabled" Value="True"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Fondo" Property="Background" Value="{StaticResource Pincel.PrimarioSuave}"/>
+                                <Setter TargetName="Fondo" Property="BorderBrush" Value="{StaticResource Pincel.Primario}"/>
+                                <Setter Property="Foreground" Value="{StaticResource Pincel.PrimarioOscuro}"/>
+                            </MultiTrigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsPressed" Value="True"/>
+                                    <Condition Property="IsEnabled" Value="True"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Fondo" Property="Background" Value="{StaticResource Pincel.PrimarioLinea}"/>
+                            </MultiTrigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="AnilloFoco" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Fondo" Property="Background" Value="{StaticResource Pincel.SuperficieTenue}"/>
+                                <Setter TargetName="Fondo" Property="BorderBrush" Value="{StaticResource Pincel.BordeSuave}"/>
+                                <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSuave}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Stepper compacto dentro de la tarjeta seleccionada -->
+        <Style x:Key="Estilo.BotonStepperProducto" TargetType="Button">
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource Pincel.PrimarioOscuro}"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Fondo" Background="{TemplateBinding Background}" CornerRadius="3">
+                            <Grid>
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Border x:Name="AnilloFoco" Margin="1" BorderBrush="{StaticResource Pincel.Primario}"
+                                        BorderThickness="2" CornerRadius="3" Visibility="Collapsed"
+                                        IsHitTestVisible="False"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Fondo" Property="Background" Value="{StaticResource Pincel.PrimarioSuave}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Fondo" Property="Background" Value="{StaticResource Pincel.PrimarioLinea}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="AnilloFoco" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Foreground" Value="{StaticResource Pincel.BordeFuerte}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <DataTemplate x:Key="PlantillaProducto">
+            <Grid Height="100" Margin="0,0,12,12">
+                <!-- Fondo clickeable: agrega una unidad sin quitar el foco de los botones reales -->
+                <Button Style="{StaticResource Estilo.TarjetaProductoFondo}"
+                        Command="{Binding DataContext.AgregarProductoCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                        CommandParameter="{Binding}"
+                        IsEnabled="{Binding EsDisponible}"
+                        ToolTip="{Binding TextoTooltip}"
+                        ToolTipService.ShowOnDisabled="True"/>
+
+                <Grid Margin="10,8,8,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="56"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="92"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Miniatura 56x56 con inicial si no hay foto -->
+                    <Border x:Name="Miniatura" Grid.Column="0" Width="56" Height="56" CornerRadius="3"
+                            VerticalAlignment="Center" IsHitTestVisible="False"
+                            Background="{StaticResource Pincel.SuperficieAlt}"
+                            BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="1">
+                        <Grid>
+                            <TextBlock x:Name="Inicial" Text="{Binding Inicial}" FontSize="22" FontWeight="Bold"
+                                       Foreground="{StaticResource Pincel.PrimarioOscuro}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Border CornerRadius="2" Background="{Binding Imagen, Converter={StaticResource ImagenPincel}}"/>
+                            <Border x:Name="Velo" Background="#B8FFFFFF" CornerRadius="2" Visibility="Collapsed"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Nombre, precio y disponibilidad -->
+                    <StackPanel Grid.Column="1" Margin="10,0,6,0" VerticalAlignment="Center"
+                                IsHitTestVisible="False">
+                        <TextBlock x:Name="Nombre" Text="{Binding Nombre}" FontSize="14.5" FontWeight="SemiBold"
+                                   Foreground="{StaticResource Pincel.Texto}"
+                                   TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                                   MaxHeight="35" LineHeight="17.5" LineStackingStrategy="BlockLineHeight"/>
+                        <TextBlock x:Name="Precio" Text="{Binding PrecioTexto}" FontSize="17" FontWeight="Bold"
+                                   Foreground="{StaticResource Pincel.PrimarioOscuro}" Margin="0,3,0,0"/>
+                        <TextBlock x:Name="Stock" Text="{Binding StockTexto}" FontSize="12"
+                                   Foreground="{StaticResource Pincel.TextoSuave}" Margin="0,1,0,0"
+                                   TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+
+                    <!-- Agregar o stepper de cantidad -->
+                    <Grid Grid.Column="2" VerticalAlignment="Center">
+                        <Button x:Name="BotonAgregar" Style="{StaticResource Estilo.BotonAgregarProducto}"
+                                Command="{Binding DataContext.AgregarProductoCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                CommandParameter="{Binding}"
+                                IsEnabled="{Binding PuedeAgregar}"
+                                Visibility="{Binding MostrarBotonAgregar, Converter={StaticResource BoolAVisible}}"
+                                AutomationProperties.Name="{Binding NombreAccesibleAgregar}"
+                                ToolTip="Agregar al ticket">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center"
+                                      Data="{StaticResource Icono.plus}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="2.4" StrokeLineJoin="Round"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                <TextBlock Text="Agregar" Margin="5,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Border x:Name="Stepper" Height="34" CornerRadius="4"
+                                Background="{StaticResource Pincel.Superficie}"
+                                BorderBrush="{StaticResource Pincel.PrimarioLinea}" BorderThickness="1"
+                                Visibility="{Binding MostrarInsigniaCantidad, Converter={StaticResource BoolAVisible}}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="28"/>
+                                    <ColumnDefinition Width="34"/>
+                                    <ColumnDefinition Width="28"/>
+                                </Grid.ColumnDefinitions>
+                                <Button Style="{StaticResource Estilo.BotonStepperProducto}"
+                                        Command="{Binding DataContext.QuitarProductoCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                        CommandParameter="{Binding}"
+                                        AutomationProperties.Name="{Binding NombreAccesibleMenos}"
+                                        ToolTip="{Binding TextoTooltipQuitar}">
+                                    <Path Width="13" Height="13" Stretch="Uniform" Data="{StaticResource Icono.minus}"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                          StrokeThickness="2.7" StrokeLineJoin="Round"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                </Button>
+                                <TextBlock Grid.Column="1" Text="{Binding CantidadSimpleTexto}"
+                                           FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource Pincel.Texto}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Button Grid.Column="2" Style="{StaticResource Estilo.BotonStepperProducto}"
+                                        Command="{Binding DataContext.AgregarProductoCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                        CommandParameter="{Binding}"
+                                        IsEnabled="{Binding PuedeAgregar}"
+                                        AutomationProperties.Name="{Binding NombreAccesibleMas}"
+                                        ToolTip="Agregar uno" ToolTipService.ShowOnDisabled="True">
+                                    <Path Width="13" Height="13" Stretch="Uniform" Data="{StaticResource Icono.plus}"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                          StrokeThickness="2.7" StrokeLineJoin="Round"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                </Button>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding EstaSeleccionado}" Value="True">
+                    <Setter TargetName="Miniatura" Property="BorderBrush" Value="{StaticResource Pincel.PrimarioLinea}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding EsStockBajo}" Value="True">
+                    <Setter TargetName="Stock" Property="Foreground" Value="{StaticResource Pincel.Peligro}"/>
+                    <Setter TargetName="Stock" Property="FontWeight" Value="SemiBold"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding EsAgotado}" Value="True">
+                    <Setter TargetName="Velo" Property="Visibility" Value="Visible"/>
+                    <Setter TargetName="Nombre" Property="Foreground" Value="{StaticResource Pincel.TextoSuave}"/>
+                    <Setter TargetName="Precio" Property="Foreground" Value="{StaticResource Pincel.TextoSuave}"/>
+                    <Setter TargetName="Stock" Property="Foreground" Value="{StaticResource Pincel.Peligro}"/>
+                    <Setter TargetName="Stock" Property="FontWeight" Value="Bold"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <!-- Pestanas de categoria con icono y conteo -->
+        <Style x:Key="Estilo.PestanaCategoriaPos" TargetType="Button" BasedOn="{StaticResource Estilo.PestanaCategoria}">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Margin" Value="0,0,20,0"/>
+        </Style>
+
+        <DataTemplate x:Key="PlantillaCategoriaPos">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Path Width="15" Height="15" Stretch="Uniform" VerticalAlignment="Center"
+                      Data="{Binding IconoClave, Converter={StaticResource Icono}}"
+                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                      StrokeThickness="1.9" StrokeLineJoin="Round"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                <TextBlock Text="{Binding Nombre}" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                <Border Background="{StaticResource Pincel.SuperficieAlt}"
+                        BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="1"
+                        CornerRadius="3" MinWidth="22" Height="19" Padding="5,0" Margin="7,0,0,0"
+                        VerticalAlignment="Center">
+                    <TextBlock Text="{Binding CantidadTexto}" FontSize="11.5" FontWeight="SemiBold"
+                               Foreground="{StaticResource Pincel.TextoSecundario}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- Linea del ticket con miniatura y stepper de cantidad -->
+        <DataTemplate x:Key="PlantillaLineaTicket">
+            <Grid Margin="16,8,16,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="44"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Border Grid.RowSpan="2" Width="44" Height="44" CornerRadius="3" VerticalAlignment="Center"
+                        Background="{StaticResource Pincel.SuperficieAlt}"
+                        BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="1">
+                    <Grid>
+                        <TextBlock Text="{Binding Inicial}" FontSize="17" FontWeight="Bold"
+                                   Foreground="{StaticResource Pincel.PrimarioOscuro}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border CornerRadius="2" Background="{Binding Imagen, Converter={StaticResource ImagenPincel}}"/>
+                    </Grid>
+                </Border>
+
+                <TextBlock Grid.Column="1" Text="{Binding Nombre}" FontSize="14.5" FontWeight="SemiBold"
+                           Foreground="{StaticResource Pincel.Texto}" Margin="10,0,8,0"
+                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="2" Text="{Binding ImporteTexto}" FontSize="15.5" FontWeight="Bold"
+                           Foreground="{StaticResource Pincel.Texto}" HorizontalAlignment="Right"
+                           VerticalAlignment="Center"/>
+
+                <TextBlock Grid.Column="1" Grid.Row="1" Text="{Binding PrecioUnitarioTexto}" FontSize="12.5"
+                           Foreground="{StaticResource Pincel.TextoSuave}" Margin="10,2,8,0"
+                           VerticalAlignment="Center"/>
+
+                <Border Grid.Column="2" Grid.Row="1" Margin="0,6,0,0" HorizontalAlignment="Right"
+                        Height="32" CornerRadius="4" Background="{StaticResource Pincel.Superficie}"
+                        BorderBrush="{StaticResource Pincel.Borde}" BorderThickness="1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Style="{StaticResource Estilo.BotonStepper}"
+                                Command="{Binding DataContext.DisminuirLineaCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                CommandParameter="{Binding}"
+                                AutomationProperties.Name="{Binding NombreMenosAccesible}"
+                                ToolTip="{Binding TextoTooltipMenos}">
+                            <Path Width="14" Height="14" Stretch="Uniform" Data="{StaticResource Icono.minus}"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  StrokeThickness="2.9" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        </Button>
+                        <TextBlock Grid.Column="1" Text="{Binding CantidadTexto}" Width="38" TextAlignment="Center"
+                                   VerticalAlignment="Center" FontSize="15" FontWeight="Bold"
+                                   Foreground="{StaticResource Pincel.Texto}"/>
+                        <Button Grid.Column="2" Style="{StaticResource Estilo.BotonStepper}"
+                                Command="{Binding DataContext.AumentarLineaCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                CommandParameter="{Binding}" IsEnabled="{Binding PuedeAumentar}"
+                                AutomationProperties.Name="{Binding NombreMasAccesible}"
+                                ToolTip="Agregar uno" ToolTipService.ShowOnDisabled="True">
+                            <Path Width="14" Height="14" Stretch="Uniform" Data="{StaticResource Icono.plus}"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  StrokeThickness="2.9" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        </Button>
+                    </Grid>
+                </Border>
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="384"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ===== Catalogo ===== -->
+        <Border Grid.Column="0" Padding="20,16,20,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Titulo y conteo -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Vender" Style="{StaticResource Estilo.TituloVista}"/>
+                    <TextBlock Grid.Column="1" Text="{Binding CantidadProductosVisiblesTexto}" FontSize="13"
+                               Foreground="{StaticResource Pincel.TextoSuave}" VerticalAlignment="Bottom"
+                               Margin="0,0,0,4"/>
+                </Grid>
+
+                <!-- Buscador y localizacion donde se vende -->
+                <Grid Grid.Row="1" Margin="0,12,0,0" Height="40">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Grid>
+                        <TextBox x:Name="Buscador" Style="{StaticResource Estilo.CampoTexto}" Height="40"
+                                 Padding="38,0,42,0" MaxLength="60"
+                                 Text="{Binding TextoBusqueda, UpdateSourceTrigger=PropertyChanged}"
+                                 AutomationProperties.Name="Buscar producto por nombre">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Return" Command="{Binding AgregarPrimerResultadoCommand}"/>
+                            </TextBox.InputBindings>
+                        </TextBox>
+                        <Path Width="18" Height="18" Stretch="Uniform" HorizontalAlignment="Left" Margin="12,0,0,0"
+                              VerticalAlignment="Center" IsHitTestVisible="False"
+                              Data="{StaticResource Icono.search}" Stroke="{StaticResource Pincel.TextoSuave}"
+                              StrokeThickness="2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        <TextBlock Text="Buscar producto por nombre" FontSize="15"
+                                   Foreground="{StaticResource Pincel.TextoSuave}" Margin="40,0,0,0"
+                                   VerticalAlignment="Center" IsHitTestVisible="False"
+                                   Visibility="{Binding MostrarPlaceholderBusqueda, Converter={StaticResource BoolAVisible}}"/>
+                        <Border HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0"
+                                Height="22" MinWidth="28" CornerRadius="3" Padding="6,0"
+                                Background="{StaticResource Pincel.SuperficieAlt}"
+                                BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="1"
+                                IsHitTestVisible="False"
+                                Visibility="{Binding MostrarPlaceholderBusqueda, Converter={StaticResource BoolAVisible}}">
+                            <TextBlock Text="F2" FontSize="12" FontWeight="Bold"
+                                       Foreground="{StaticResource Pincel.TextoSuave}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <Button Style="{StaticResource Estilo.BotonIcono}" Width="24" Height="24"
+                                HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0"
+                                Command="{Binding LimpiarBusquedaCommand}"
+                                AutomationProperties.Name="Limpiar búsqueda" ToolTip="Limpiar búsqueda (Esc)"
+                                Visibility="{Binding MostrarPlaceholderBusqueda, Converter={StaticResource BoolInversoAVisible}}">
+                            <Path Width="12" Height="12" Stretch="Uniform" Data="{StaticResource Icono.x}"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  StrokeThickness="2.2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        </Button>
+                    </Grid>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Localización" FontSize="12.5" FontWeight="SemiBold"
+                                   Foreground="{StaticResource Pincel.TextoSecundario}"
+                                   VerticalAlignment="Center" Margin="0,0,7,0"/>
+                        <ComboBox x:Name="SelectorLocalizacionVenta" Style="{StaticResource Estilo.ComboBox}"
+                                  Width="168" Height="40"
+                                  ItemsSource="{Binding Localizaciones}"
+                                  DisplayMemberPath="Nombre"
+                                  SelectedItem="{Binding LocalizacionSeleccionada, Mode=TwoWay}"
+                                  AutomationProperties.Name="Localización donde estás vendiendo"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Pestanas de categoria -->
+                <Border Grid.Row="2" Margin="0,6,0,0" BorderBrush="{StaticResource Pincel.BordeSuave}"
+                        BorderThickness="0,0,0,1">
+                    <ItemsControl ItemsSource="{Binding Categorias}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource Estilo.PestanaCategoriaPos}"
+                                        Content="{Binding}"
+                                        ContentTemplate="{StaticResource PlantillaCategoriaPos}"
+                                        Command="{Binding DataContext.SeleccionarCategoriaCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                        CommandParameter="{Binding}"
+                                        AutomationProperties.Name="{Binding NombreAccesible}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Border>
+
+                <!-- Grilla de productos y estados vacios -->
+                <Grid Grid.Row="3" Margin="0,12,0,0">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                  Margin="0,0,-12,0" Focusable="False"
+                                  Visibility="{Binding ConProductosVisibles, Converter={StaticResource BoolAVisible}}">
+                        <ItemsControl x:Name="ListaProductos" ItemsSource="{Binding ProductosVisibles}"
+                                      ItemTemplate="{StaticResource PlantillaProducto}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="2"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <!-- Sin productos en la base -->
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="360"
+                                Visibility="{Binding CatalogoVacio, Converter={StaticResource BoolAVisible}}">
+                        <Border Width="56" Height="56" CornerRadius="28" HorizontalAlignment="Center"
+                                Background="{StaticResource Pincel.Superficie}"
+                                BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="1">
+                            <Path Width="26" Height="26" Stretch="Uniform" Data="{StaticResource Icono.shopping-bag}"
+                                  Stroke="{StaticResource Pincel.TextoSuave}" StrokeThickness="1.9"
+                                  StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        </Border>
+                        <TextBlock Text="Aún no hay productos" Style="{StaticResource Estilo.TituloVacio}"/>
+                        <TextBlock Text="Agrega tu catálogo desde el módulo Productos del menú lateral para empezar a vender."
+                                   Style="{StaticResource Estilo.TextoVacio}"/>
+                    </StackPanel>
+
+                    <!-- Busqueda o categoria sin resultados -->
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="360"
+                                Visibility="{Binding SinResultados, Converter={StaticResource BoolAVisible}}">
+                        <Border Width="56" Height="56" CornerRadius="28" HorizontalAlignment="Center"
+                                Background="{StaticResource Pincel.Superficie}"
+                                BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="1">
+                            <Path Width="26" Height="26" Stretch="Uniform" Data="{StaticResource Icono.search}"
+                                  Stroke="{StaticResource Pincel.TextoSuave}" StrokeThickness="1.9"
+                                  StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        </Border>
+                        <TextBlock Text="Sin resultados" Style="{StaticResource Estilo.TituloVacio}"/>
+                        <TextBlock Text="Prueba con otro nombre o quita el filtro de categoría."
+                                   Style="{StaticResource Estilo.TextoVacio}"/>
+                        <Button Style="{StaticResource Estilo.BotonSecundario}" Content="Quitar filtros"
+                                Command="{Binding QuitarFiltrosCommand}" HorizontalAlignment="Center"
+                                Margin="0,14,0,0" AutomationProperties.Name="Quitar filtros de búsqueda"/>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- ===== Ticket ===== -->
+        <Border Grid.Column="1" Background="{StaticResource Pincel.Superficie}"
+                BorderBrush="{StaticResource Pincel.Borde}" BorderThickness="1,0,0,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Cabecera del ticket -->
+                <Border Grid.Row="0" Padding="16,14,16,12"
+                        BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="0,0,0,1">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Venta actual" Style="{StaticResource Estilo.TituloPanel}"
+                                       VerticalAlignment="Center"/>
+                            <Button Grid.Column="1" Style="{StaticResource Estilo.BotonSecundarioChico}"
+                                    Height="28" Padding="8,0" Command="{Binding LimpiarTicketCommand}"
+                                    AutomationProperties.Name="Limpiar ticket" ToolTip="Vaciar el ticket">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center"
+                                          Data="{StaticResource Icono.trash-2}"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                          StrokeThickness="2.1" StrokeLineJoin="Round"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                    <TextBlock Text="Limpiar" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                        <TextBlock Text="{Binding ResumenTicket}" FontSize="12.5"
+                                   Foreground="{StaticResource Pincel.TextoSuave}" Margin="0,3,0,0"/>
+                        <TextBlock Text="{Binding LocalizacionActualTexto}" FontSize="12.5" FontWeight="SemiBold"
+                                   Foreground="{StaticResource Pincel.PrimarioOscuro}" Margin="0,2,0,0"
+                                   TextTrimming="CharacterEllipsis"
+                                   Visibility="{Binding TieneLocalizacionSeleccionada, Converter={StaticResource BoolAVisible}}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Lineas del ticket o estado vacio -->
+                <Grid Grid.Row="1">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                  Focusable="False" Padding="0,6,0,6"
+                                  Visibility="{Binding TieneLineas, Converter={StaticResource BoolAVisible}}">
+                        <ItemsControl ItemsSource="{Binding Lineas}"
+                                      ItemTemplate="{StaticResource PlantillaLineaTicket}"
+                                      Margin="0,0,0,2"/>
+                    </ScrollViewer>
+
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="260"
+                                Visibility="{Binding TicketVacio, Converter={StaticResource BoolAVisible}}">
+                        <Border Width="56" Height="56" CornerRadius="28" HorizontalAlignment="Center"
+                                Background="{StaticResource Pincel.SuperficieAlt}"
+                                BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="1">
+                            <Path Width="26" Height="26" Stretch="Uniform"
+                                  Data="{StaticResource Icono.shopping-cart}"
+                                  Stroke="{StaticResource Pincel.TextoSuave}" StrokeThickness="1.9"
+                                  StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        </Border>
+                        <TextBlock Text="El ticket está vacío" Style="{StaticResource Estilo.TituloVacio}"
+                                   Margin="0,12,0,0"/>
+                        <TextBlock Text="Elige productos del catálogo para armar la venta."
+                                   Style="{StaticResource Estilo.TextoVacio}" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Total -->
+                <Border Grid.Row="2" Padding="16,10,16,10"
+                        BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="0,1,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Total" FontSize="15" FontWeight="Bold"
+                                   Foreground="{StaticResource Pincel.Texto}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="{Binding TotalTexto}"
+                                   FontFamily="{StaticResource Fuente.Titulo}" FontSize="30" FontWeight="Bold"
+                                   Foreground="{StaticResource Pincel.Texto}" VerticalAlignment="Center"/>
+                    </Grid>
+                </Border>
+
+                <!-- Metodo de pago, efectivo recibido y montos rapidos -->
+                <StackPanel Grid.Row="3" Margin="16,12,16,10">
+                    <TextBlock Text="Método de pago" Style="{StaticResource Estilo.TituloTarjeta}" Margin="0,0,0,8"/>
+                    <ItemsControl ItemsSource="{Binding MetodosPago}" Margin="0,0,-8,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="3"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource Estilo.BotonMetodoPago}" Margin="0,0,8,0"
+                                        Content="{Binding}"
+                                        ContentTemplate="{StaticResource PlantillaMetodoPago}"
+                                        Command="{Binding DataContext.SeleccionarMetodoPagoCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                        CommandParameter="{Binding}"
+                                        AutomationProperties.Name="{Binding NombreAccesible}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Solo se muestra si el metodo elegido es Efectivo y hay articulos -->
+                    <StackPanel Margin="0,12,0,0"
+                                Visibility="{Binding MostrarSeccionEfectivo, Converter={StaticResource BoolAVisible}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Efectivo recibido" FontSize="12.5" FontWeight="SemiBold"
+                                           Foreground="{StaticResource Pincel.TextoSecundario}" Margin="0,0,0,5"/>
+                                <Grid Height="46">
+                                    <TextBox x:Name="CampoRecibido" Style="{StaticResource Estilo.CampoTexto}"
+                                             Height="46" FontSize="18" FontWeight="Bold" Padding="12,0,10,0"
+                                             MaxLength="12"
+                                             Text="{Binding RecibidoTexto, UpdateSourceTrigger=PropertyChanged}"
+                                             AutomationProperties.Name="Efectivo recibido">
+                                        <TextBox.InputBindings>
+                                            <KeyBinding Key="Return" Command="{Binding CobrarCommand}"/>
+                                        </TextBox.InputBindings>
+                                    </TextBox>
+                                    <TextBlock Text="Monto exacto" FontSize="13.5"
+                                               Foreground="{StaticResource Pincel.TextoSuave}"
+                                               Margin="13,0,0,0" VerticalAlignment="Center"
+                                               IsHitTestVisible="False"
+                                               Visibility="{Binding MostrarPlaceholderRecibido, Converter={StaticResource BoolAVisible}}"/>
+                                </Grid>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                                <TextBlock Text="Cambio" FontSize="12.5" FontWeight="SemiBold"
+                                           Foreground="{StaticResource Pincel.TextoSecundario}" Margin="0,0,0,5"/>
+                                <Border Style="{StaticResource Estilo.CajaCambio}">
+                                    <TextBlock Style="{StaticResource Estilo.TextoCambio}"
+                                               Text="{Binding CambioTexto}"/>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+
+                        <ItemsControl ItemsSource="{Binding MontosRapidos}" Margin="0,10,-8,0">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="3"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource Estilo.BotonMontoRapido}" Margin="0,0,8,0"
+                                            Content="{Binding Texto}"
+                                            Command="{Binding DataContext.AplicarMontoRapidoCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                            CommandParameter="{Binding}"
+                                            AutomationProperties.Name="{Binding NombreAccesible}"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Boton principal -->
+                <Border Grid.Row="4" Padding="16,10,16,14">
+                    <Button x:Name="BotonCobrar" Style="{StaticResource Estilo.BotonCobrar}"
+                            Command="{Binding CobrarCommand}" IsEnabled="{Binding PuedeCobrar}"
+                            AutomationProperties.Name="Cobrar venta" ToolTip="Cobrar (F8)"/>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
