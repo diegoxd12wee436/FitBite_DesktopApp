@@ -4,19 +4,26 @@ using FitBite_DesktopApp.UI.Helpers;
 
 namespace FitBite_DesktopApp.UI.ViewModels
 {
-    // Un producto en la lista de Productos: datos ya formateados y banderas para la vista.
+    // Un producto en la lista de Productos: datos ya formateados para la localizacion
+    // seleccionada y banderas para la vista.
     public sealed class ProductoItemViewModel
     {
-        public ProductoItemViewModel(Producto producto, string simboloMoneda)
+        public ProductoItemViewModel(Producto producto, int localizacionId, string simboloMoneda)
         {
+            Producto = producto;
             Id = producto.Id;
             Nombre = string.IsNullOrWhiteSpace(producto.Nombre) ? "Sin nombre" : producto.Nombre.Trim();
             CategoriaId = producto.CategoriaId;
             CategoriaNombre = string.IsNullOrWhiteSpace(producto.Categoria?.Nombre)
                 ? "Sin categoría"
                 : producto.Categoria!.Nombre.Trim();
-            PrecioVenta = producto.PrecioVenta;
-            CostoUnitario = producto.CostoUnitario;
+
+            var precioLocal = producto.ObtenerPrecioLocalizacion(localizacionId);
+            TienePrecioLocalizacion = precioLocal != null;
+            DisponibleEnLocalizacion = precioLocal?.Disponible ?? false;
+            PrecioVenta = precioLocal?.Precio ?? 0m;
+            CostoUnitario = precioLocal?.Costo ?? 0m;
+
             StockActual = Math.Round(producto.StockActual, 2, MidpointRounding.AwayFromZero);
             StockMinimo = Math.Round(producto.StockMinimo, 2, MidpointRounding.AwayFromZero);
             UnidadMedida = string.IsNullOrWhiteSpace(producto.UnidadMedida) ? null : producto.UnidadMedida.Trim();
@@ -25,8 +32,8 @@ namespace FitBite_DesktopApp.UI.ViewModels
             Imagen = Imagenes.Cargar(ImagenRuta);
             Inicial = Nombre.Length > 0 ? Nombre[..1].ToUpperInvariant() : "?";
 
-            PrecioTexto = Formato.Moneda(PrecioVenta, simboloMoneda);
-            CostoTexto = Formato.Moneda(CostoUnitario, simboloMoneda);
+            PrecioTexto = TienePrecioLocalizacion ? Formato.Moneda(PrecioVenta, simboloMoneda) : "—";
+            CostoTexto = TienePrecioLocalizacion ? Formato.Moneda(CostoUnitario, simboloMoneda) : "—";
             StockTexto = CalcularStockTexto();
             StockDetalleTexto = CalcularStockDetalle();
             UnidadTexto = UnidadAporta(UnidadMedida) ? $"Se mide en {UnidadMedida}" : string.Empty;
@@ -38,10 +45,13 @@ namespace FitBite_DesktopApp.UI.ViewModels
             && !unidad.Equals("Unidad", StringComparison.OrdinalIgnoreCase)
             && !unidad.Equals("Unidades", StringComparison.OrdinalIgnoreCase);
 
+        public Producto Producto { get; }
         public int Id { get; }
         public string Nombre { get; }
         public int CategoriaId { get; }
         public string CategoriaNombre { get; }
+        public bool TienePrecioLocalizacion { get; }
+        public bool DisponibleEnLocalizacion { get; }
         public decimal PrecioVenta { get; }
         public decimal CostoUnitario { get; }
         public decimal StockActual { get; }
@@ -49,7 +59,11 @@ namespace FitBite_DesktopApp.UI.ViewModels
         public string? UnidadMedida { get; }
         public string UnidadTexto { get; }
         public bool TieneUnidad => UnidadTexto.Length > 0;
-        public string EstadoTexto => Activo ? "Activo" : "Inactivo";
+        public string EstadoTexto => !Activo
+            ? "Inactivo"
+            : DisponibleEnLocalizacion
+                ? "Activo"
+                : "No disponible";
         public string? ImagenRuta { get; }
         public bool Activo { get; }
         public BitmapImage? Imagen { get; }
@@ -61,6 +75,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
         public bool EsActivo => Activo;
         public bool EsInactivo => !Activo;
+        public bool EsNoDisponible => Activo && !DisponibleEnLocalizacion;
         public bool EsAgotado => StockActual <= 0;
         public bool EsStockBajo => StockActual > 0 && StockActual <= StockMinimo;
 

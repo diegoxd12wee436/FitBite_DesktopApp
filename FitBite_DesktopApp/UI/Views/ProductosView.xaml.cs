@@ -43,5 +43,15 @@ namespace FitBite_DesktopApp.UI.Views
                 Keyboard.Focus(BotonCategorias);
             }));
         }
+
+        // Devuelve el foco al boton de actualizacion masiva al cerrar su panel.
+        public void EnfocarBotonActualizarPrecios()
+        {
+            Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+            {
+                BotonActualizarPrecios.Focus();
+                Keyboard.Focus(BotonActualizarPrecios);
+            }));
+        }
     }
 }

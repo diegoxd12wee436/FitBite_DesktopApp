@@ -98,6 +98,20 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right"
+                            VerticalAlignment="Center" Margin="0,0,16,6">
+                    <TextBlock Text="Localización" FontSize="12.5" FontWeight="SemiBold"
+                               Foreground="{StaticResource Pincel.TextoSecundario}"
+                               VerticalAlignment="Center" Margin="0,0,7,0"/>
+                    <ComboBox x:Name="SelectorLocalizacionFinanzas" Style="{StaticResource Estilo.ComboBox}"
+                              Width="180" Height="34"
+                              ItemsSource="{Binding LocalizacionesFiltro}"
+                              DisplayMemberPath="Nombre"
+                              SelectedItem="{Binding LocalizacionFiltroSeleccionada, Mode=TwoWay}"
+                              AutomationProperties.Name="Filtrar finanzas por localización"
+                              ToolTip="Filtra las ventas del periodo por localización"/>
+                </StackPanel>
+
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"
                             Margin="0,0,0,6">
                     <Button Content="Anterior" Style="{StaticResource Estilo.BotonSecundarioChico}"
@@ -175,7 +189,14 @@
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <TextBlock Text="Movimientos del periodo" Style="{StaticResource Estilo.TituloSeccion}"/>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="Movimientos del periodo" Style="{StaticResource Estilo.TituloSeccion}"/>
+                <TextBlock Text="{Binding NotaFiltroLocalizacion}" FontSize="12.5"
+                           Foreground="{StaticResource Pincel.TextoSuave}" VerticalAlignment="Center"
+                           Margin="12,1,0,0" TextTrimming="CharacterEllipsis" MaxWidth="560"
+                           ToolTip="{Binding NotaFiltroLocalizacion}"
+                           Visibility="{Binding NotaFiltroLocalizacionVisible, Converter={StaticResource BoolAVisible}}"/>
+            </StackPanel>
             <TextBlock Grid.Column="1" Text="{Binding ResumenMovimientos}" FontSize="12.5"
                        Foreground="{StaticResource Pincel.TextoSuave}" VerticalAlignment="Center"/>
         </Grid>

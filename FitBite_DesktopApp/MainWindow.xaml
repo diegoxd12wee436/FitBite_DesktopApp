@@ -1,4 +1,4 @@
-﻿<Window x:Class="FitBite_DesktopApp.MainWindow"
+<Window x:Class="FitBite_DesktopApp.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="clr-namespace:FitBite_DesktopApp.UI.Views"
@@ -342,7 +342,7 @@
                                                                FontWeight="SemiBold"
                                                                Foreground="{StaticResource Pincel.TextoSecundario}"
                                                                TextTrimming="CharacterEllipsis"/>
-                                                    <TextBlock Text="{Binding ArticulosTexto}" FontSize="12.5"
+                                                    <TextBlock Text="{Binding UbicacionTexto}" FontSize="12.5"
                                                                Foreground="{StaticResource Pincel.TextoSuave}"
                                                                Margin="0,1,0,0"/>
                                                 </StackPanel>
@@ -866,6 +866,24 @@
                                 </StackPanel>
                             </Grid>
 
+                            <Border Margin="0,12,0,0" Background="{StaticResource Pincel.SuperficieAlt}"
+                                    BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="1" CornerRadius="4"
+                                    Padding="12,10">
+                                <StackPanel>
+                                    <TextBlock FontSize="13" Foreground="{StaticResource Pincel.TextoSecundario}">
+                                        <Run Text="Localización: "/><Run Text="{Binding LocalizacionFormularioNombre, Mode=OneWay}" FontWeight="SemiBold" Foreground="{StaticResource Pincel.Texto}"/>
+                                    </TextBlock>
+                                    <CheckBox x:Name="CampoProductoDisponible" Style="{StaticResource Estilo.Casilla}"
+                                              Margin="0,8,0,0"
+                                              Content="{Binding TextoDisponibleFormulario}"
+                                              IsChecked="{Binding DisponibleFormulario, Mode=TwoWay}"
+                                              AutomationProperties.Name="{Binding TextoDisponibleFormulario}"/>
+                                    <TextBlock Text="El costo y el precio se guardan solo para esta localización; el stock es compartido entre todas."
+                                               FontSize="12" Foreground="{StaticResource Pincel.TextoSuave}"
+                                               TextWrapping="Wrap" Margin="0,5,0,0" LineHeight="17"/>
+                                </StackPanel>
+                            </Border>
+
                             <TextBlock Text="Foto del producto (opcional)" Style="{StaticResource Estilo.EtiquetaCampo}"
                                        Margin="0,12,0,6"/>
                             <Grid>
@@ -1209,6 +1227,238 @@
                                         Height="38" MinWidth="96" Padding="16,0" FontSize="13.5"
                                         Command="{Binding CerrarCategoriasCommand}"
                                         AutomationProperties.Name="Cerrar categorías"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ===== Actualizacion masiva de precios por localizacion ===== -->
+        <Grid Grid.Row="0" Grid.RowSpan="2" Panel.ZIndex="9" Style="{StaticResource Estilo.Overlay}"
+              Background="{StaticResource Pincel.VeloModal}"
+              Visibility="{Binding Productos.ActualizacionVisible, Converter={StaticResource BoolAVisible}}">
+            <Border DataContext="{Binding Productos}" Width="780" MaxHeight="640"
+                    Background="{StaticResource Pincel.Superficie}"
+                    BorderBrush="{StaticResource Pincel.Borde}" BorderThickness="1" CornerRadius="4"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                    KeyboardNavigation.TabNavigation="Cycle">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Padding="24,16,16,12"
+                            BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="0,0,0,1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Actualizar precios" FontFamily="{StaticResource Fuente.Titulo}"
+                                           FontSize="19" FontWeight="Bold" Foreground="{StaticResource Pincel.Texto}"/>
+                                <TextBlock FontSize="13" Foreground="{StaticResource Pincel.TextoSecundario}" Margin="0,3,0,0">
+                                    <Run Text="Localización: "/><Run Text="{Binding ActualizacionLocalizacionNombre, Mode=OneWay}" FontWeight="SemiBold"/>
+                                </TextBlock>
+                            </StackPanel>
+                            <Button Grid.Column="1" VerticalAlignment="Top"
+                                    Style="{StaticResource Estilo.BotonIcono}"
+                                    Command="{Binding CerrarActualizacionCommand}"
+                                    AutomationProperties.Name="Cerrar actualización de precios" ToolTip="Cerrar (Esc)">
+                                <Path Width="16" Height="16" Stretch="Uniform" Data="{StaticResource Icono.x}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="2" StrokeLineJoin="Round"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Row="1" Padding="24,14,24,12"
+                            BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="0,0,0,1">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Calcular con" FontSize="12.5" FontWeight="SemiBold"
+                                           Foreground="{StaticResource Pincel.TextoSecundario}"
+                                           VerticalAlignment="Center"/>
+                                <ComboBox Grid.Column="1" Style="{StaticResource Estilo.ComboBox}"
+                                          Width="218" Height="36" Margin="8,0,0,0"
+                                          ItemsSource="{Binding ModosActualizacion}"
+                                          DisplayMemberPath="Nombre"
+                                          SelectedItem="{Binding ModoActualizacionSeleccionado, Mode=TwoWay}"
+                                          AutomationProperties.Name="Cómo calcular los precios nuevos"/>
+                                <TextBlock Grid.Column="2" Text="Porcentaje (%)" FontSize="12.5" FontWeight="SemiBold"
+                                           Foreground="{StaticResource Pincel.TextoSecundario}"
+                                           VerticalAlignment="Center" Margin="18,0,0,0"/>
+                                <TextBox Grid.Column="3" x:Name="CampoPorcentajeActualizacion"
+                                         Style="{StaticResource Estilo.CampoTexto}"
+                                         Width="86" Height="36" Padding="10,0" MaxLength="8"
+                                         Margin="8,0,0,0"
+                                         Text="{Binding PorcentajeActualizacionTexto, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="Porcentaje para calcular el precio nuevo"/>
+                                <Button Grid.Column="4" Content="Calcular vista previa"
+                                        Style="{StaticResource Estilo.BotonSecundario}"
+                                        Height="36" Padding="12,0" HorizontalAlignment="Right"
+                                        Command="{Binding CalcularVistaPreviaCommand}"
+                                        AutomationProperties.Name="Calcular vista previa de precios"/>
+                            </Grid>
+
+                            <CheckBox Style="{StaticResource Estilo.Casilla}" Margin="0,12,0,0"
+                                      Content="Redondear los precios al entero más cercano"
+                                      IsChecked="{Binding RedondearAlEntero, Mode=TwoWay}"
+                                      AutomationProperties.Name="Redondear los precios al entero más cercano"/>
+
+                            <TextBlock Text="{Binding AyudaPorcentaje}" FontSize="12.5"
+                                       Foreground="{StaticResource Pincel.TextoSecundario}"
+                                       TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="18"/>
+
+                            <TextBlock Text="{Binding ResumenActualizacion}" FontSize="12.5"
+                                       Foreground="{StaticResource Pincel.TextoSuave}"
+                                       TextWrapping="Wrap" Margin="0,8,0,0"
+                                       Visibility="{Binding TieneResumenActualizacion, Converter={StaticResource BoolAVisible}}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Grid Grid.Row="2" Margin="24,12,24,12">
+                        <Border BorderBrush="{StaticResource Pincel.Borde}" BorderThickness="1" CornerRadius="4"
+                                Visibility="{Binding HayPropuestas, Converter={StaticResource BoolAVisible}}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="32"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <Border Grid.Row="0" Background="{StaticResource Pincel.SuperficieAlt}"
+                                        BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="0,0,0,1"
+                                        Padding="12,0">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="86"/>
+                                            <ColumnDefinition Width="106"/>
+                                            <ColumnDefinition Width="124"/>
+                                            <ColumnDefinition Width="64"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="Producto" Style="{StaticResource Estilo.EncabezadoColumna}"/>
+                                        <TextBlock Grid.Column="1" Text="Costo" Style="{StaticResource Estilo.EncabezadoColumna}"
+                                                   HorizontalAlignment="Right"/>
+                                        <TextBlock Grid.Column="2" Text="Precio actual" Style="{StaticResource Estilo.EncabezadoColumna}"
+                                                   HorizontalAlignment="Right"/>
+                                        <TextBlock Grid.Column="3" Text="Precio nuevo" Style="{StaticResource Estilo.EncabezadoColumna}"
+                                                   Margin="4,0,0,0"/>
+                                        <TextBlock Grid.Column="4" Text="Estado" Style="{StaticResource Estilo.EncabezadoColumna}"
+                                                   HorizontalAlignment="Right"/>
+                                    </Grid>
+                                </Border>
+
+                                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                                              HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                                    <ItemsControl x:Name="ListaPropuestasPrecio" ItemsSource="{Binding Propuestas}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="0,0,0,1"
+                                                        Padding="12,7">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="86"/>
+                                                            <ColumnDefinition Width="106"/>
+                                                            <ColumnDefinition Width="124"/>
+                                                            <ColumnDefinition Width="64"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Grid.Column="0" Text="{Binding Nombre}" FontSize="13.5"
+                                                                   FontWeight="SemiBold" Foreground="{StaticResource Pincel.Texto}"
+                                                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                                                   ToolTip="{Binding Nombre}" Margin="0,0,8,0"/>
+                                                        <TextBlock Grid.Column="1" Text="{Binding CostoTexto}" FontSize="12.5"
+                                                                   Foreground="{StaticResource Pincel.TextoSecundario}"
+                                                                   HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                                   Typography.NumeralAlignment="Tabular"/>
+                                                        <TextBlock Grid.Column="2" Text="{Binding PrecioActualTexto}" FontSize="13"
+                                                                   Foreground="{StaticResource Pincel.TextoSecundario}"
+                                                                   HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                                   Typography.NumeralAlignment="Tabular"/>
+                                                        <TextBox Grid.Column="3" Style="{StaticResource Estilo.CampoTexto}"
+                                                                 Height="34" Padding="8,0" MaxLength="12" Margin="6,0,0,0"
+                                                                 Text="{Binding PrecioNuevoTexto, UpdateSourceTrigger=PropertyChanged}"
+                                                                 helpers:CampoError.Activo="{Binding ErrorPrecio}"
+                                                                 AutomationProperties.Name="{Binding NombrePrecioNuevoAccesible}"/>
+                                                        <TextBlock Grid.Column="4" Text="{Binding EstadoTexto}" FontSize="12"
+                                                                   HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Foreground" Value="{StaticResource Pincel.PrimarioOscuro}"/>
+                                                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding EsSinCambio}" Value="True">
+                                                                            <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSuave}"/>
+                                                                            <Setter Property="FontWeight" Value="Normal"/>
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding ErrorPrecio}" Value="True">
+                                                                            <Setter Property="Foreground" Value="{StaticResource Pincel.Peligro}"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </Grid>
+                        </Border>
+
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="360"
+                                    Visibility="{Binding SinPropuestas, Converter={StaticResource BoolAVisible}}">
+                            <TextBlock Text="Calculando vista previa…" FontSize="14"
+                                       Foreground="{StaticResource Pincel.TextoSuave}"
+                                       HorizontalAlignment="Center"
+                                       Visibility="{Binding CalculandoActualizacion, Converter={StaticResource BoolAVisible}}"/>
+                            <TextBlock Text="Toca «Calcular vista previa» para ver los precios propuestos."
+                                       FontSize="13.5" Foreground="{StaticResource Pincel.TextoSecundario}"
+                                       TextWrapping="Wrap" TextAlignment="Center"
+                                       Visibility="{Binding CalculandoActualizacion, Converter={StaticResource BoolInversoAVisible}}"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Grid.Row="3" Padding="24,10,24,14"
+                            BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="0,1,0,0">
+                        <StackPanel>
+                            <Border Style="{StaticResource Estilo.CajaError}" Margin="0,0,0,10"
+                                    Visibility="{Binding TieneErrorActualizacion, Converter={StaticResource BoolAVisible}}">
+                                <TextBlock Text="{Binding ErrorActualizacion}" FontSize="13" FontWeight="SemiBold"
+                                           Foreground="{StaticResource Pincel.Peligro}" TextWrapping="Wrap"/>
+                            </Border>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Los precios se guardan solo en esta localización." FontSize="12"
+                                           Foreground="{StaticResource Pincel.TextoSuave}" VerticalAlignment="Center"
+                                           TextWrapping="Wrap" Margin="0,0,12,0"/>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                    <Button Content="Cancelar" Style="{StaticResource Estilo.BotonSecundario}"
+                                            Height="44" MinWidth="104" Padding="16,0" FontSize="14.5"
+                                            Command="{Binding CerrarActualizacionCommand}"
+                                            AutomationProperties.Name="Cancelar actualización de precios"/>
+                                    <Button Content="Aplicar cambios" Style="{StaticResource Estilo.BotonPrimarioDialogo}"
+                                            Margin="8,0,0,0"
+                                            Command="{Binding AplicarActualizacionCommand}"
+                                            AutomationProperties.Name="Aplicar precios nuevos a la localización"/>
+                                </StackPanel>
                             </Grid>
                         </StackPanel>
                     </Border>

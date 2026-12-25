@@ -110,10 +110,13 @@ namespace FitBite_DesktopApp.UI.ViewModels
         private readonly FinanzaService _finanzaService;
         private readonly CategoriaFinanzaService _categoriaService;
         private readonly ConfiguracionNegocioService _configuracionService;
+        private readonly LocalizacionService _localizacionService;
 
         private string _simboloMoneda = "$";
         private bool _inicializado;
         private bool _cargando = true;
+        private bool _cargandoLocalizacionesFiltro;
+        private OpcionComboViewModel? _localizacionFiltroSeleccionada;
         private PeriodoResumen _periodo = PeriodoResumen.Diario;
         private DateOnly _fechaReferencia = DateOnly.FromDateTime(DateTime.Now);
         private ResumenFinanzas? _resumen;
@@ -155,11 +158,16 @@ namespace FitBite_DesktopApp.UI.ViewModels
         public FinanzasViewModel(
             FinanzaService finanzaService,
             CategoriaFinanzaService categoriaService,
-            ConfiguracionNegocioService configuracionService)
+            ConfiguracionNegocioService configuracionService,
+            LocalizacionService localizacionService)
         {
             _finanzaService = finanzaService;
             _categoriaService = categoriaService;
             _configuracionService = configuracionService;
+            _localizacionService = localizacionService;
+
+            LocalizacionesFiltro.Add(new OpcionComboViewModel(0, "Todas las localizaciones"));
+            _localizacionFiltroSeleccionada = LocalizacionesFiltro[0];
 
             Periodos.Add(new PestanaViewModel("diario", "Diario"));
             Periodos.Add(new PestanaViewModel("semanal", "Semanal"));
@@ -225,6 +233,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
         public ObservableCollection<OpcionComboViewModel> CategoriasFormulario { get; } = new();
         public ObservableCollection<CategoriaFinanzaGestionViewModel> CategoriasGestion { get; } = new();
         public ObservableCollection<OpcionComboViewModel> OpcionesTipoCategoria { get; } = new();
+        public ObservableCollection<OpcionComboViewModel> LocalizacionesFiltro { get; } = new();
 
         public RelayCommand SeleccionarPeriodoCommand { get; }
         public RelayCommand PeriodoAnteriorCommand { get; }
@@ -250,6 +259,35 @@ namespace FitBite_DesktopApp.UI.ViewModels
         public string SimboloMoneda => _simboloMoneda;
         public bool Cargando => _cargando;
         public string RangoTexto => _rangoTexto;
+
+        // Filtro por localizacion: solo afecta a las ventas; gastos e ingresos manuales son del negocio.
+        public OpcionComboViewModel? LocalizacionFiltroSeleccionada
+        {
+            get => _localizacionFiltroSeleccionada;
+            set
+            {
+                if (ReferenceEquals(_localizacionFiltroSeleccionada, value)
+                    || (value != null && _localizacionFiltroSeleccionada?.Id == value.Id))
+                    return;
+
+                _localizacionFiltroSeleccionada = value;
+                Avisar(nameof(LocalizacionFiltroSeleccionada));
+                Avisar(nameof(FiltroLocalizacionActivo));
+                Avisar(nameof(NotaFiltroLocalizacion));
+                Avisar(nameof(NotaFiltroLocalizacionVisible));
+
+                if (_inicializado && !_cargandoLocalizacionesFiltro)
+                    _ = CargarPeriodoAsync(mostrarCargando: true);
+            }
+        }
+
+        public bool FiltroLocalizacionActivo => (_localizacionFiltroSeleccionada?.Id ?? 0) > 0;
+
+        public string NotaFiltroLocalizacion => FiltroLocalizacionActivo
+            ? $"Solo ventas de {_localizacionFiltroSeleccionada!.Nombre}; ingresos extra y gastos son del negocio completo."
+            : string.Empty;
+
+        public bool NotaFiltroLocalizacionVisible => FiltroLocalizacionActivo;
         public string ResumenVentasTexto => _resumenVentasTexto;
         public string ResumenIngresosExtraTexto => _resumenIngresosExtraTexto;
         public string ResumenGastosTexto => _resumenGastosTexto;
@@ -383,6 +421,8 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
         public async Task RefrescarAsync()
         {
+            await CargarLocalizacionesFiltroAsync();
+
             try
             {
                 var configuracion = await _configuracionService.ObtenerAsync();
@@ -404,6 +444,38 @@ namespace FitBite_DesktopApp.UI.ViewModels
             }
         }
 
+        private async Task CargarLocalizacionesFiltroAsync()
+        {
+            int seleccionadaPrevia = _localizacionFiltroSeleccionada?.Id ?? 0;
+            try
+            {
+                var localizaciones = await _localizacionService.ObtenerTodasAsync(soloActivas: true);
+                _cargandoLocalizacionesFiltro = true;
+                try
+                {
+                    LocalizacionesFiltro.Clear();
+                    LocalizacionesFiltro.Add(new OpcionComboViewModel(0, "Todas las localizaciones"));
+                    foreach (var localizacion in localizaciones)
+                        LocalizacionesFiltro.Add(new OpcionComboViewModel(localizacion.Id, localizacion.Nombre));
+
+                    _localizacionFiltroSeleccionada = LocalizacionesFiltro.FirstOrDefault(l => l.Id == seleccionadaPrevia)
+                        ?? LocalizacionesFiltro[0];
+                    Avisar(nameof(LocalizacionFiltroSeleccionada));
+                    Avisar(nameof(FiltroLocalizacionActivo));
+                    Avisar(nameof(NotaFiltroLocalizacion));
+                    Avisar(nameof(NotaFiltroLocalizacionVisible));
+                }
+                finally
+                {
+                    _cargandoLocalizacionesFiltro = false;
+                }
+            }
+            catch
+            {
+                // Si falla la lista de localizaciones queda la opcion "Todas".
+            }
+        }
+
         private async Task<bool> CargarPeriodoAsync(bool mostrarCargando)
         {
             int version = ++_versionCarga;
@@ -417,7 +489,10 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
             try
             {
-                var resumen = await _finanzaService.ObtenerResumenAsync(_periodo, _fechaReferencia);
+                int? localizacionId = _localizacionFiltroSeleccionada?.Id is > 0
+                    ? _localizacionFiltroSeleccionada!.Id
+                    : null;
+                var resumen = await _finanzaService.ObtenerResumenAsync(_periodo, _fechaReferencia, localizacionId);
                 var movimientos = await _finanzaService.VerMovimientosFinanzasAsync(_periodo, _fechaReferencia);
                 if (version != _versionCarga)
                     return false;

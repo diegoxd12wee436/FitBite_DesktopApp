@@ -20,6 +20,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
     public sealed class PosViewModel : ObservableObject
     {
         private readonly ProductoService _productoService;
+        private readonly LocalizacionService _localizacionService;
         private readonly VentaService _ventaService;
         private readonly MetodoPagoService _metodoPagoService;
         private readonly ConfiguracionNegocioService _configuracionService;
@@ -32,6 +33,11 @@ namespace FitBite_DesktopApp.UI.ViewModels
         private string _simboloMoneda = "$";
         private string _nombreNegocio = "Mi negocio";
         private bool _inicializado;
+
+        private OpcionComboViewModel? _localizacionSeleccionada;
+        private int? _localizacionIdCargada;
+        private bool _cargandoLocalizacion;
+        private int _versionCatalogo;
 
         private string _textoBusqueda = string.Empty;
         private CategoriaFiltroViewModel? _categoriaSeleccionada;
@@ -60,11 +66,13 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
         public PosViewModel(
             ProductoService productoService,
+            LocalizacionService localizacionService,
             VentaService ventaService,
             MetodoPagoService metodoPagoService,
             ConfiguracionNegocioService configuracionService)
         {
             _productoService = productoService;
+            _localizacionService = localizacionService;
             _ventaService = ventaService;
             _metodoPagoService = metodoPagoService;
             _configuracionService = configuracionService;
@@ -102,6 +110,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
         public ObservableCollection<MetodoPagoOpcionViewModel> MetodosPago { get; } = new();
         public ObservableCollection<MontoRapidoViewModel> MontosRapidos { get; } = new();
         public ObservableCollection<VentaDiaViewModel> VentasDia { get; } = new();
+        public ObservableCollection<OpcionComboViewModel> Localizaciones { get; } = new();
 
         public RelayCommand AgregarProductoCommand { get; }
         public RelayCommand AumentarLineaCommand { get; }
@@ -126,6 +135,31 @@ namespace FitBite_DesktopApp.UI.ViewModels
         public string FechaHoraTexto => _fechaHoraTexto;
         public string EstadoTexto => _estadoTexto;
         public string VentasHoyTotalTexto => Formato.Moneda(_ventasHoyTotal, _simboloMoneda);
+
+        // Localizacion en la que se esta vendiendo: define precios y disponibilidad del catalogo.
+        public OpcionComboViewModel? LocalizacionSeleccionada
+        {
+            get => _localizacionSeleccionada;
+            set
+            {
+                if (ReferenceEquals(_localizacionSeleccionada, value)
+                    || (value != null && _localizacionSeleccionada?.Id == value.Id))
+                    return;
+
+                _localizacionSeleccionada = value;
+                Avisar(nameof(LocalizacionSeleccionada));
+                Avisar(nameof(TieneLocalizacionSeleccionada));
+                Avisar(nameof(LocalizacionActualTexto));
+
+                if (_inicializado && value != null && !_cargandoLocalizacion)
+                    _ = CambiarLocalizacionAsync();
+            }
+        }
+
+        public bool TieneLocalizacionSeleccionada => _localizacionSeleccionada != null;
+        public string LocalizacionActualTexto => _localizacionSeleccionada != null
+            ? $"Vendiendo en {_localizacionSeleccionada.Nombre}"
+            : "Selecciona una localización";
 
         public string TextoBusqueda
         {
@@ -306,6 +340,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
                 Avisar(nameof(NombreNegocio));
                 Avisar(nameof(SimboloMoneda));
 
+                await CargarLocalizacionesAsync();
                 await RecargarCatalogoAsync();
                 await CargarMetodosPagoAsync();
                 await RecargarVentasHoyAsync();
@@ -334,6 +369,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
             try
             {
+                await CargarLocalizacionesAsync();
                 await RecargarCatalogoAsync();
             }
             catch
@@ -367,6 +403,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
                 foreach (var linea in Lineas)
                     linea.ActualizarFormateador(monto => Formato.Moneda(monto, _simboloMoneda));
 
+                await CargarLocalizacionesAsync();
                 await RecargarCatalogoAsync();
                 await CargarMetodosPagoAsync();
                 await RecargarVentasHoyAsync();
@@ -429,9 +466,81 @@ namespace FitBite_DesktopApp.UI.ViewModels
             Avisar(nameof(FechaHoraTexto));
         }
 
+        // Carga las localizaciones activas y conserva la seleccionada si sigue activa.
+        private async Task CargarLocalizacionesAsync()
+        {
+            int? seleccionadaPrevia = _localizacionSeleccionada?.Id;
+
+            _cargandoLocalizacion = true;
+            try
+            {
+                var localizaciones = await _localizacionService.ObtenerTodasAsync(soloActivas: true);
+                Localizaciones.Clear();
+                foreach (var localizacion in localizaciones)
+                    Localizaciones.Add(new OpcionComboViewModel(localizacion.Id, localizacion.Nombre));
+
+                var elegida = Localizaciones.FirstOrDefault(l => l.Id == seleccionadaPrevia)
+                    ?? Localizaciones.FirstOrDefault();
+
+                _localizacionSeleccionada = elegida;
+                Avisar(nameof(LocalizacionSeleccionada));
+                Avisar(nameof(TieneLocalizacionSeleccionada));
+                Avisar(nameof(LocalizacionActualTexto));
+            }
+            finally
+            {
+                _cargandoLocalizacion = false;
+            }
+        }
+
+        private async Task CambiarLocalizacionAsync()
+        {
+            if (!_inicializado || _localizacionSeleccionada is null)
+                return;
+
+            try
+            {
+                await RecargarCatalogoAsync();
+            }
+            catch
+            {
+                // Si falla la recarga, el dialogo de error se muestra al intentar cobrar.
+            }
+        }
+
         private async Task RecargarCatalogoAsync()
         {
-            var productos = await _productoService.ObtenerActivosAsync();
+            int version = ++_versionCatalogo;
+            var localizacion = _localizacionSeleccionada;
+            if (localizacion is null)
+            {
+                _todosLosProductos.Clear();
+                _productosPorId.Clear();
+                ProductosVisibles.Clear();
+                Lineas.Clear();
+                Categorias.Clear();
+                _categoriaSeleccionada = null;
+                ActualizarTotalesYEstado();
+                return;
+            }
+
+            int localizacionId = localizacion.Id;
+            bool cambioLocalizacion = _localizacionIdCargada.HasValue && _localizacionIdCargada != localizacionId;
+            var lineasPrevias = Lineas.Select(l => (l.ProductoId, l.Cantidad)).ToList();
+
+            var todos = await _productoService.ObtenerActivosAsync();
+            if (version != _versionCatalogo || _localizacionSeleccionada?.Id != localizacionId)
+                return;
+
+            // Solo se ofrece lo disponible y con precio valido en la localizacion elegida.
+            var productos = todos
+                .Where(p =>
+                {
+                    var precioLocal = p.ObtenerPrecioLocalizacion(localizacionId);
+                    return precioLocal != null && precioLocal.Disponible && precioLocal.Precio > 0m;
+                })
+                .ToList();
+
             int categoriaPrevia = _categoriaSeleccionada?.Id ?? 0;
 
             var categoriasActivas = productos
@@ -446,49 +555,69 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
             foreach (var producto in productos)
             {
-                var vm = new ProductoVentaViewModel(producto, _simboloMoneda);
+                var vm = new ProductoVentaViewModel(producto, localizacionId, _simboloMoneda);
                 _todosLosProductos.Add(vm);
                 _productosPorId[vm.Id] = vm;
             }
 
             Categorias.Clear();
-            var todos = new CategoriaFiltroViewModel(0, "Todos");
-            Categorias.Add(todos);
+            var todas = new CategoriaFiltroViewModel(0, "Todos");
+            Categorias.Add(todas);
             foreach (var categoria in categoriasActivas)
                 Categorias.Add(new CategoriaFiltroViewModel(categoria.Id, categoria.Nombre));
 
-            _categoriaSeleccionada = Categorias.FirstOrDefault(c => c.Id == categoriaPrevia) ?? todos;
+            _categoriaSeleccionada = Categorias.FirstOrDefault(c => c.Id == categoriaPrevia) ?? todas;
             foreach (var categoria in Categorias)
                 categoria.FijarSeleccionada(ReferenceEquals(categoria, _categoriaSeleccionada));
 
-            SincronizarTicketConCatalogo();
-            AplicarFiltro();
-            ActualizarTotalesYEstado();
-        }
-
-        private void SincronizarTicketConCatalogo()
-        {
-            foreach (var linea in Lineas.ToList())
+            // El ticket se reconstruye con los precios de la localizacion actual:
+            // se conservan cantidades y se quitan productos que aqui no se ofrecen.
+            int productosRetirados = 0;
+            Lineas.Clear();
+            foreach (var (productoId, cantidad) in lineasPrevias)
             {
-                if (!_productosPorId.TryGetValue(linea.ProductoId, out var producto) || producto.EsAgotado)
+                if (!_productosPorId.TryGetValue(productoId, out var producto) || producto.EsAgotado)
                 {
-                    Lineas.Remove(linea);
+                    productosRetirados++;
                     continue;
                 }
 
-                linea.FijarStockMaximo(producto.StockActual);
-                if (linea.Cantidad > producto.StockActual)
+                decimal cantidadFinal = Math.Min(cantidad, Math.Round(producto.StockActual, 2, MidpointRounding.AwayFromZero));
+                if (cantidadFinal <= 0)
                 {
-                    decimal cantidad = Math.Round(producto.StockActual, 2, MidpointRounding.AwayFromZero);
-                    if (cantidad <= 0)
-                    {
-                        Lineas.Remove(linea);
-                        continue;
-                    }
-                    linea.FijarCantidad(cantidad);
+                    productosRetirados++;
+                    continue;
                 }
 
-                producto.FijarCantidadEnTicket(linea.Cantidad);
+                var linea = new LineaTicketViewModel(producto, monto => Formato.Moneda(monto, _simboloMoneda));
+                linea.FijarCantidad(cantidadFinal);
+                producto.FijarCantidadEnTicket(cantidadFinal);
+                Lineas.Add(linea);
+            }
+
+            _localizacionIdCargada = localizacionId;
+
+            AplicarFiltro();
+            ActualizarTotalesYEstado();
+
+            if (cambioLocalizacion)
+            {
+                if (lineasPrevias.Count > 0)
+                {
+                    string detalle = productosRetirados > 0
+                        ? (productosRetirados == 1
+                            ? "Se quitó 1 producto que no está disponible en esta localización."
+                            : $"Se quitaron {productosRetirados} productos que no están disponibles en esta localización.")
+                        : "Revisa el total antes de cobrar.";
+                    MostrarDialogoExito(
+                        "Localización cambiada",
+                        $"Se actualizaron los precios del ticket para «{localizacion.Nombre}».",
+                        detalle);
+                }
+                else
+                {
+                    FijarEstado($"Vendiendo en {localizacion.Nombre}");
+                }
             }
         }
 
@@ -746,6 +875,8 @@ namespace FitBite_DesktopApp.UI.ViewModels
                 return;
 
             var metodo = _metodoSeleccionado;
+            int? localizacionId = _localizacionSeleccionada?.Id;
+            string? localizacionNombre = _localizacionSeleccionada?.Nombre;
             decimal totalVenta = _total;
             var carrito = Lineas
                 .Select(l => new Carrito { IdProducto = l.ProductoId, Cantidad = l.Cantidad })
@@ -766,7 +897,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
             CobrarCommand.AvisarCambio();
             try
             {
-                venta = await _ventaService.VentaARealizarAsync(carrito, metodo.Id);
+                venta = await _ventaService.VentaARealizarAsync(carrito, metodo.Id, localizacionId);
             }
             catch (Exception ex) when (ex is ReglaNegocioException or StockInsuficienteException or NoEncontradoException)
             {
@@ -823,6 +954,8 @@ namespace FitBite_DesktopApp.UI.ViewModels
             }
 
             string detalle = $"Venta #{venta.Id} · {metodo.Nombre}";
+            if (!string.IsNullOrWhiteSpace(localizacionNombre))
+                detalle += $" · {localizacionNombre}";
             if (eraEfectivo && recibido.HasValue)
             {
                 detalle += $"\nRecibido {Formato.Moneda(recibido.Value, _simboloMoneda)} · Cambio {Formato.Moneda(cambio, _simboloMoneda)}";

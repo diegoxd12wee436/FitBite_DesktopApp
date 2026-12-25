@@ -78,11 +78,80 @@ namespace FitBite_DesktopApp.UI.ViewModels
         }
     }
 
-    // Pantalla Ajustes: datos del negocio, metodos de pago, respaldos y Telegram.
+    // Una localizacion (region) en la lista de Ajustes: renombrar, hacer principal, activar.
+    public sealed class LocalizacionGestionViewModel : ObservableObject
+    {
+        private bool _enEdicion;
+        private string _nombreEditable;
+        private bool _errorNombre;
+
+        public LocalizacionGestionViewModel(int id, string nombre, bool activa, bool esBase)
+        {
+            Id = id;
+            Nombre = nombre;
+            Activa = activa;
+            EsBase = esBase;
+            _nombreEditable = nombre;
+        }
+
+        public int Id { get; }
+        public string Nombre { get; }
+        public bool Activa { get; }
+        public bool EsBase { get; }
+
+        public bool EsActiva => Activa;
+        public bool EsInactiva => !Activa;
+        public bool EsPrincipal => EsBase;
+        public bool MostrarEstablecerBase => Activa && !EsBase;
+        public bool MostrarDesactivar => Activa && !EsBase;
+        public bool MostrarReactivar => !Activa;
+
+        public bool EnEdicion
+        {
+            get => _enEdicion;
+            private set => PonSiCambia(ref _enEdicion, value);
+        }
+
+        public string NombreEditable
+        {
+            get => _nombreEditable;
+            set => PonSiCambia(ref _nombreEditable, value ?? string.Empty);
+        }
+
+        public bool ErrorNombre
+        {
+            get => _errorNombre;
+            set => PonSiCambia(ref _errorNombre, value);
+        }
+
+        public string NombreRenombrarAccesible => $"Renombrar localización {Nombre}";
+        public string NombreDesactivarAccesible => $"Desactivar localización {Nombre}";
+        public string NombreReactivarAccesible => $"Reactivar localización {Nombre}";
+        public string NombrePrincipalAccesible => $"Hacer principal la localización {Nombre}";
+        public string NombreGuardarAccesible => $"Guardar nombre de {Nombre}";
+        public string NombreCancelarEdicionAccesible => $"Cancelar cambio de nombre de {Nombre}";
+
+        public void IniciarEdicion()
+        {
+            NombreEditable = Nombre;
+            ErrorNombre = false;
+            EnEdicion = true;
+        }
+
+        public void CancelarEdicion()
+        {
+            NombreEditable = Nombre;
+            ErrorNombre = false;
+            EnEdicion = false;
+        }
+    }
+
+    // Pantalla Ajustes: datos del negocio, metodos de pago, localizaciones, respaldos y Telegram.
     public sealed class AjustesViewModel : ObservableObject
     {
         private readonly ConfiguracionNegocioService _configuracionService;
         private readonly MetodoPagoService _metodoPagoService;
+        private readonly LocalizacionService _localizacionService;
         private readonly RespaldoService _respaldoService;
         private readonly IAlmacenRespaldos _almacenRespaldos;
         private readonly IConfiguracionTelegramStore _telegramStore;
@@ -108,6 +177,14 @@ namespace FitBite_DesktopApp.UI.ViewModels
         private string _avisoMetodos = string.Empty;
         private bool _tieneAvisoMetodos;
 
+        // Localizaciones
+        private string _nuevaLocalizacionNombre = string.Empty;
+        private string _errorLocalizaciones = string.Empty;
+        private bool _tieneErrorLocalizaciones;
+        private bool _errorNuevaLocalizacion;
+        private string _avisoLocalizaciones = string.Empty;
+        private bool _tieneAvisoLocalizaciones;
+
         // Respaldos
         private string _carpetaRespaldos = string.Empty;
         private string _ultimoRespaldoTexto = "Aún no hay respaldos";
@@ -125,18 +202,21 @@ namespace FitBite_DesktopApp.UI.ViewModels
         public AjustesViewModel(
             ConfiguracionNegocioService configuracionService,
             MetodoPagoService metodoPagoService,
+            LocalizacionService localizacionService,
             RespaldoService respaldoService,
             IAlmacenRespaldos almacenRespaldos,
             IConfiguracionTelegramStore telegramStore)
         {
             _configuracionService = configuracionService;
             _metodoPagoService = metodoPagoService;
+            _localizacionService = localizacionService;
             _respaldoService = respaldoService;
             _almacenRespaldos = almacenRespaldos;
             _telegramStore = telegramStore;
 
             Secciones.Add(new PestanaViewModel("negocio", "Negocio"));
             Secciones.Add(new PestanaViewModel("pagos", "Métodos de pago"));
+            Secciones.Add(new PestanaViewModel("localizaciones", "Localizaciones"));
             Secciones.Add(new PestanaViewModel("respaldos", "Respaldos"));
             Secciones.Add(new PestanaViewModel("telegram", "Telegram"));
             Secciones[0].FijarSeleccionada(true);
@@ -172,6 +252,36 @@ namespace FitBite_DesktopApp.UI.ViewModels
                 p is MetodoPagoGestionViewModel item ? ReactivarMetodoAsync(item) : Task.CompletedTask);
             EstablecerPredeterminadoCommand = new AsyncRelayCommand(p =>
                 p is MetodoPagoGestionViewModel item ? EstablecerPredeterminadoAsync(item) : Task.CompletedTask);
+
+            AgregarLocalizacionCommand = new AsyncRelayCommand(_ => AgregarLocalizacionAsync());
+            IniciarRenombrarLocalizacionCommand = new RelayCommand(p =>
+            {
+                if (p is LocalizacionGestionViewModel item)
+                    IniciarRenombrarLocalizacion(item);
+            });
+            GuardarNombreLocalizacionCommand = new AsyncRelayCommand(p =>
+                p is LocalizacionGestionViewModel item ? GuardarNombreLocalizacionAsync(item) : Task.CompletedTask);
+            CancelarRenombrarLocalizacionCommand = new RelayCommand(p =>
+            {
+                if (p is LocalizacionGestionViewModel item)
+                {
+                    item.CancelarEdicion();
+                    LimpiarErrorLocalizaciones();
+                }
+            });
+            PedirDesactivarLocalizacionCommand = new RelayCommand(p =>
+            {
+                if (p is LocalizacionGestionViewModel item && item.Activa && !item.EsBase)
+                    PedirDesactivarLocalizacion(item);
+            });
+            ReactivarLocalizacionCommand = new AsyncRelayCommand(p =>
+                p is LocalizacionGestionViewModel item ? ReactivarLocalizacionAsync(item) : Task.CompletedTask);
+            PedirEstablecerBaseCommand = new RelayCommand(p =>
+            {
+                if (p is LocalizacionGestionViewModel item && item.Activa && !item.EsBase)
+                    PedirEstablecerBase(item);
+            });
+
             CrearRespaldoCommand = new AsyncRelayCommand(_ => CrearRespaldoAsync());
             AbrirCarpetaRespaldosCommand = new RelayCommand(_ => AbrirCarpetaRespaldos());
             GuardarTelegramCommand = new AsyncRelayCommand(_ => GuardarTelegramAsync());
@@ -179,6 +289,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
         public ObservableCollection<PestanaViewModel> Secciones { get; } = new();
         public ObservableCollection<MetodoPagoGestionViewModel> MetodosPago { get; } = new();
+        public ObservableCollection<LocalizacionGestionViewModel> Localizaciones { get; } = new();
 
         public RelayCommand SeleccionarSeccionCommand { get; }
         public AsyncRelayCommand GuardarNegocioCommand { get; }
@@ -189,6 +300,13 @@ namespace FitBite_DesktopApp.UI.ViewModels
         public RelayCommand PedirDesactivarMetodoCommand { get; }
         public AsyncRelayCommand ReactivarMetodoCommand { get; }
         public AsyncRelayCommand EstablecerPredeterminadoCommand { get; }
+        public AsyncRelayCommand AgregarLocalizacionCommand { get; }
+        public RelayCommand IniciarRenombrarLocalizacionCommand { get; }
+        public AsyncRelayCommand GuardarNombreLocalizacionCommand { get; }
+        public RelayCommand CancelarRenombrarLocalizacionCommand { get; }
+        public RelayCommand PedirDesactivarLocalizacionCommand { get; }
+        public AsyncRelayCommand ReactivarLocalizacionCommand { get; }
+        public RelayCommand PedirEstablecerBaseCommand { get; }
         public AsyncRelayCommand CrearRespaldoCommand { get; }
         public RelayCommand AbrirCarpetaRespaldosCommand { get; }
         public AsyncRelayCommand GuardarTelegramCommand { get; }
@@ -203,6 +321,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
         public bool Cargando => _cargando;
         public bool EsSeccionNegocio => _seccionActiva == "negocio";
         public bool EsSeccionPagos => _seccionActiva == "pagos";
+        public bool EsSeccionLocalizaciones => _seccionActiva == "localizaciones";
         public bool EsSeccionRespaldos => _seccionActiva == "respaldos";
         public bool EsSeccionTelegram => _seccionActiva == "telegram";
 
@@ -278,6 +397,28 @@ namespace FitBite_DesktopApp.UI.ViewModels
         public string AvisoMetodos => _avisoMetodos;
         public bool TieneAvisoMetodos => _tieneAvisoMetodos;
 
+        // ===== Localizaciones =====
+
+        public string NuevaLocalizacionNombre
+        {
+            get => _nuevaLocalizacionNombre;
+            set
+            {
+                if (!PonSiCambia(ref _nuevaLocalizacionNombre, value ?? string.Empty))
+                    return;
+                Avisar(nameof(MostrarPlaceholderNuevaLocalizacion));
+            }
+        }
+
+        public bool MostrarPlaceholderNuevaLocalizacion => _nuevaLocalizacionNombre.Length == 0;
+        public bool SinLocalizaciones => Localizaciones.Count == 0;
+        public bool HayLocalizaciones => Localizaciones.Count > 0;
+        public string ErrorLocalizaciones => _errorLocalizaciones;
+        public bool TieneErrorLocalizaciones => _tieneErrorLocalizaciones;
+        public bool ErrorNuevaLocalizacion => _errorNuevaLocalizacion;
+        public string AvisoLocalizaciones => _avisoLocalizaciones;
+        public bool TieneAvisoLocalizaciones => _tieneAvisoLocalizaciones;
+
         // ===== Respaldos =====
 
         public string CarpetaRespaldos => _carpetaRespaldos;
@@ -320,6 +461,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
             {
                 await CargarConfiguracionAsync(actualizarCampos: true);
                 await CargarMetodosPagoAsync();
+                await CargarLocalizacionesAsync();
                 await CargarRespaldosAsync();
                 await CargarTelegramAsync();
                 _inicializado = true;
@@ -375,6 +517,23 @@ namespace FitBite_DesktopApp.UI.ViewModels
             }
 
             Avisar(nameof(SinMetodosPago));
+        }
+
+        private async Task CargarLocalizacionesAsync()
+        {
+            var localizaciones = await _localizacionService.ObtenerTodasAsync(soloActivas: false);
+            Localizaciones.Clear();
+            foreach (var localizacion in localizaciones
+                .OrderByDescending(l => l.EsBase)
+                .ThenByDescending(l => l.Activa)
+                .ThenBy(l => l.Nombre, StringComparer.CurrentCultureIgnoreCase))
+            {
+                Localizaciones.Add(new LocalizacionGestionViewModel(
+                    localizacion.Id, localizacion.Nombre, localizacion.Activa, localizacion.EsBase));
+            }
+
+            Avisar(nameof(SinLocalizaciones));
+            Avisar(nameof(HayLocalizaciones));
         }
 
         private async Task CargarRespaldosAsync()
@@ -464,6 +623,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
             Avisar(nameof(EsSeccionNegocio));
             Avisar(nameof(EsSeccionPagos));
+            Avisar(nameof(EsSeccionLocalizaciones));
             Avisar(nameof(EsSeccionRespaldos));
             Avisar(nameof(EsSeccionTelegram));
         }
@@ -703,6 +863,184 @@ namespace FitBite_DesktopApp.UI.ViewModels
             MostrarAvisoMetodos($"«{item.Nombre}» vuelve a estar disponible al cobrar.");
         }
 
+        // ===== Localizaciones =====
+
+        private async Task AgregarLocalizacionAsync()
+        {
+            LimpiarErrorLocalizaciones();
+            LimpiarAvisoLocalizaciones();
+
+            string nombre = _nuevaLocalizacionNombre.Trim();
+            if (nombre.Length == 0)
+            {
+                MostrarErrorLocalizaciones("Escribe el nombre de la nueva localización.", nameof(ErrorNuevaLocalizacion));
+                return;
+            }
+
+            try
+            {
+                await _localizacionService.AgregarAsync(nombre);
+            }
+            catch (Exception ex) when (ex is ReglaNegocioException or NoEncontradoException)
+            {
+                MostrarErrorLocalizaciones(ex.Message, nameof(ErrorNuevaLocalizacion));
+                return;
+            }
+            catch (Exception)
+            {
+                MostrarErrorLocalizaciones("No se pudo agregar la localización. Inténtalo de nuevo.");
+                return;
+            }
+
+            _nuevaLocalizacionNombre = string.Empty;
+            Avisar(nameof(NuevaLocalizacionNombre));
+            Avisar(nameof(MostrarPlaceholderNuevaLocalizacion));
+            await CargarLocalizacionesAsync();
+            MostrarAvisoLocalizaciones(
+                $"«{nombre}» ya está disponible. Los productos activos se copiaron con el costo y el precio de la localización principal; ajústalos en Productos → Actualizar precios.");
+        }
+
+        private void IniciarRenombrarLocalizacion(LocalizacionGestionViewModel item)
+        {
+            foreach (var otra in Localizaciones)
+            {
+                if (!ReferenceEquals(otra, item) && otra.EnEdicion)
+                    otra.CancelarEdicion();
+            }
+
+            LimpiarErrorLocalizaciones();
+            LimpiarAvisoLocalizaciones();
+            item.IniciarEdicion();
+        }
+
+        private async Task GuardarNombreLocalizacionAsync(LocalizacionGestionViewModel item)
+        {
+            if (!item.EnEdicion)
+                return;
+
+            string nuevo = item.NombreEditable.Trim();
+            if (nuevo.Length == 0)
+            {
+                MostrarErrorLocalizaciones("El nombre de la localización es obligatorio.", null, item);
+                return;
+            }
+            if (nuevo == item.Nombre)
+            {
+                item.CancelarEdicion();
+                LimpiarErrorLocalizaciones();
+                return;
+            }
+
+            string anterior = item.Nombre;
+            try
+            {
+                await _localizacionService.RenombrarAsync(item.Id, nuevo);
+            }
+            catch (Exception ex) when (ex is ReglaNegocioException or NoEncontradoException)
+            {
+                MostrarErrorLocalizaciones(ex.Message, null, item);
+                return;
+            }
+            catch (Exception)
+            {
+                MostrarErrorLocalizaciones("No se pudo renombrar la localización. Inténtalo de nuevo.", null, item);
+                return;
+            }
+
+            LimpiarErrorLocalizaciones();
+            await CargarLocalizacionesAsync();
+            MostrarAvisoLocalizaciones($"«{anterior}» ahora se llama «{nuevo}».");
+        }
+
+        private void PedirDesactivarLocalizacion(LocalizacionGestionViewModel item)
+        {
+            Dialogo.Confirmar(
+                $"¿Desactivar «{item.Nombre}»?",
+                "Dejará de ofrecerse al vender y al actualizar precios.",
+                "Los productos, las ventas y los precios de esa localización se conservan; puedes reactivarla cuando quieras.",
+                "Sí, desactivar",
+                () => DesactivarLocalizacionAsync(item));
+        }
+
+        private async Task DesactivarLocalizacionAsync(LocalizacionGestionViewModel item)
+        {
+            LimpiarErrorLocalizaciones();
+            LimpiarAvisoLocalizaciones();
+            try
+            {
+                await _localizacionService.DesactivarAsync(item.Id);
+            }
+            catch (Exception ex) when (ex is ReglaNegocioException or NoEncontradoException)
+            {
+                MostrarErrorLocalizaciones(ex.Message);
+                return;
+            }
+            catch (Exception)
+            {
+                MostrarErrorLocalizaciones("Ocurrió un error inesperado. Inténtalo de nuevo.");
+                return;
+            }
+
+            await CargarLocalizacionesAsync();
+            MostrarAvisoLocalizaciones($"«{item.Nombre}» ya no aparece al vender; puedes reactivarla cuando quieras.");
+        }
+
+        private async Task ReactivarLocalizacionAsync(LocalizacionGestionViewModel item)
+        {
+            LimpiarErrorLocalizaciones();
+            LimpiarAvisoLocalizaciones();
+            try
+            {
+                await _localizacionService.ReactivarAsync(item.Id);
+            }
+            catch (Exception ex) when (ex is ReglaNegocioException or NoEncontradoException)
+            {
+                MostrarErrorLocalizaciones(ex.Message);
+                return;
+            }
+            catch (Exception)
+            {
+                MostrarErrorLocalizaciones("Ocurrió un error inesperado. Inténtalo de nuevo.");
+                return;
+            }
+
+            await CargarLocalizacionesAsync();
+            MostrarAvisoLocalizaciones($"«{item.Nombre}» vuelve a estar disponible al vender.");
+        }
+
+        private void PedirEstablecerBase(LocalizacionGestionViewModel item)
+        {
+            Dialogo.Confirmar(
+                $"¿Hacer principal «{item.Nombre}»?",
+                "Será la localización que se elige al abrir Vender y la que se copia al agregar una región nueva.",
+                "Las ventas ya registradas conservan su localización original.",
+                "Sí, hacer principal",
+                () => EstablecerBaseAsync(item));
+        }
+
+        private async Task EstablecerBaseAsync(LocalizacionGestionViewModel item)
+        {
+            LimpiarErrorLocalizaciones();
+            LimpiarAvisoLocalizaciones();
+            try
+            {
+                await _localizacionService.EstablecerBaseAsync(item.Id);
+            }
+            catch (Exception ex) when (ex is ReglaNegocioException or NoEncontradoException)
+            {
+                MostrarErrorLocalizaciones(ex.Message);
+                return;
+            }
+            catch (Exception)
+            {
+                MostrarErrorLocalizaciones("Ocurrió un error inesperado. Inténtalo de nuevo.");
+                return;
+            }
+
+            await CargarLocalizacionesAsync();
+            MostrarAvisoLocalizaciones($"«{item.Nombre}» es ahora la localización principal.");
+        }
+
         // ===== Respaldos =====
 
         private async Task CrearRespaldoAsync()
@@ -857,6 +1195,30 @@ namespace FitBite_DesktopApp.UI.ViewModels
         }
 
         private void LimpiarAvisoMetodos() => MostrarAvisoMetodos(string.Empty);
+
+        private void MostrarErrorLocalizaciones(string mensaje, string? campo = null, LocalizacionGestionViewModel? item = null)
+        {
+            _errorNuevaLocalizacion = campo == nameof(ErrorNuevaLocalizacion);
+            foreach (var localizacion in Localizaciones)
+                localizacion.ErrorNombre = ReferenceEquals(localizacion, item);
+            _errorLocalizaciones = mensaje;
+            _tieneErrorLocalizaciones = !string.IsNullOrWhiteSpace(mensaje);
+            Avisar(nameof(ErrorLocalizaciones));
+            Avisar(nameof(TieneErrorLocalizaciones));
+            Avisar(nameof(ErrorNuevaLocalizacion));
+        }
+
+        private void LimpiarErrorLocalizaciones() => MostrarErrorLocalizaciones(string.Empty);
+
+        private void MostrarAvisoLocalizaciones(string mensaje)
+        {
+            _avisoLocalizaciones = mensaje;
+            _tieneAvisoLocalizaciones = !string.IsNullOrWhiteSpace(mensaje);
+            Avisar(nameof(AvisoLocalizaciones));
+            Avisar(nameof(TieneAvisoLocalizaciones));
+        }
+
+        private void LimpiarAvisoLocalizaciones() => MostrarAvisoLocalizaciones(string.Empty);
 
         private void MostrarErrorTelegram(string mensaje, string? campo = null)
         {

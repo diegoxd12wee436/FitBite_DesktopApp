@@ -33,7 +33,7 @@
         <!-- Titulo -->
         <StackPanel>
             <TextBlock Text="Ajustes" Style="{StaticResource Estilo.TituloVista}"/>
-            <TextBlock Text="Datos del negocio, métodos de pago, respaldos y bot de Telegram."
+            <TextBlock Text="Datos del negocio, métodos de pago, localizaciones, respaldos y bot de Telegram."
                        Style="{StaticResource Estilo.SubtituloVista}"/>
         </StackPanel>
 
@@ -367,6 +367,199 @@
 
                                 <TextBlock Text="Si desactivas un método, las ventas anteriores lo conservan y solo deja de ofrecerse al cobrar."
                                            Style="{StaticResource Estilo.AyudaCampo}" Margin="0,12,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- ===== Localizaciones ===== -->
+                    <Grid Visibility="{Binding EsSeccionLocalizaciones, Converter={StaticResource BoolAVisible}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="328"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Style="{StaticResource Estilo.PanelAjustes}">
+                            <StackPanel>
+                                <TextBlock Text="Localizaciones" Style="{StaticResource Estilo.TituloPanel}"/>
+                                <TextBlock Text="Las regiones donde vendes (Jinotepe, Managua u otra). Cada una tiene su propio costo y precio por producto; el stock es el mismo para todas."
+                                           Style="{StaticResource Estilo.AyudaCampo}" Margin="0,4,0,16"/>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid Height="40">
+                                        <TextBox x:Name="CampoNuevaLocalizacion" Style="{StaticResource Estilo.CampoTexto}"
+                                                 Height="40" Padding="10,0" MaxLength="80"
+                                                 Text="{Binding NuevaLocalizacionNombre, UpdateSourceTrigger=PropertyChanged}"
+                                                 helpers:CampoError.Activo="{Binding ErrorNuevaLocalizacion}"
+                                                 AutomationProperties.Name="Nombre de la nueva localización"/>
+                                        <TextBlock Text="Nueva localización (por ejemplo Granada)"
+                                                   FontSize="14.5" Foreground="{StaticResource Pincel.TextoSuave}"
+                                                   VerticalAlignment="Center" Margin="12,0,0,0" IsHitTestVisible="False"
+                                                   Visibility="{Binding MostrarPlaceholderNuevaLocalizacion, Converter={StaticResource BoolAVisible}}"/>
+                                    </Grid>
+                                    <Button Grid.Column="1" Content="Agregar" Margin="8,0,0,0"
+                                            Style="{StaticResource Estilo.BotonPrimarioChico}"
+                                            Height="40" Padding="16,0"
+                                            Command="{Binding AgregarLocalizacionCommand}"
+                                            AutomationProperties.Name="Agregar localización"/>
+                                </Grid>
+
+                                <Border Style="{StaticResource Estilo.CajaError}"
+                                        Visibility="{Binding TieneErrorLocalizaciones, Converter={StaticResource BoolAVisible}}">
+                                    <TextBlock Text="{Binding ErrorLocalizaciones}" FontSize="13" FontWeight="SemiBold"
+                                               Foreground="{StaticResource Pincel.Peligro}" TextWrapping="Wrap"/>
+                                </Border>
+                                <Border Style="{StaticResource Estilo.CajaAviso}"
+                                        Visibility="{Binding TieneAvisoLocalizaciones, Converter={StaticResource BoolAVisible}}">
+                                    <TextBlock Text="{Binding AvisoLocalizaciones}" FontSize="13" FontWeight="SemiBold"
+                                               Foreground="{StaticResource Pincel.PrimarioOscuro}" TextWrapping="Wrap"/>
+                                </Border>
+
+                                <Grid Margin="0,16,0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Localizaciones registradas" FontSize="13" FontWeight="SemiBold"
+                                               Foreground="{StaticResource Pincel.TextoSecundario}"/>
+                                    <TextBlock Grid.Column="1" Text="La principal no se puede desactivar"
+                                               FontSize="12" Foreground="{StaticResource Pincel.TextoSuave}"/>
+                                </Grid>
+
+                                <Border BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="0,1,0,0">
+                                    <ItemsControl ItemsSource="{Binding Localizaciones}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Style="{StaticResource Estilo.FilaLista}">
+                                                    <Grid>
+                                                        <!-- Modo visible -->
+                                                        <Grid Visibility="{Binding EnEdicion, Converter={StaticResource BoolInversoAVisible}}">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
+                                                                        Margin="0,0,10,0">
+                                                                <TextBlock Text="{Binding Nombre}" FontSize="14.5"
+                                                                           FontWeight="SemiBold" Foreground="{StaticResource Pincel.Texto}"
+                                                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                                                           ToolTip="{Binding Nombre}"/>
+                                                                <Border Background="{StaticResource Pincel.PrimarioSuave}"
+                                                                        BorderBrush="{StaticResource Pincel.PrimarioLinea}" BorderThickness="1"
+                                                                        CornerRadius="3" Padding="7,2" Margin="8,0,0,0"
+                                                                        VerticalAlignment="Center"
+                                                                        Visibility="{Binding EsPrincipal, Converter={StaticResource BoolAVisible}}">
+                                                                    <TextBlock Text="Principal" FontSize="12" FontWeight="SemiBold"
+                                                                               Foreground="{StaticResource Pincel.PrimarioOscuro}"/>
+                                                                </Border>
+                                                                <Border Background="{StaticResource Pincel.SuperficieAlt}"
+                                                                        BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="1"
+                                                                        CornerRadius="3" Padding="7,2" Margin="8,0,0,0"
+                                                                        VerticalAlignment="Center"
+                                                                        Visibility="{Binding EsInactiva, Converter={StaticResource BoolAVisible}}">
+                                                                    <TextBlock Text="Inactiva" FontSize="12" FontWeight="SemiBold"
+                                                                               Foreground="{StaticResource Pincel.TextoSecundario}"/>
+                                                                </Border>
+                                                            </StackPanel>
+                                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                                <Button Content="Renombrar" Style="{StaticResource Estilo.BotonSecundarioChico}"
+                                                                        Click="RenombrarLocalizacion_Click"
+                                                                        AutomationProperties.Name="{Binding NombreRenombrarAccesible}"/>
+                                                                <Button Content="Hacer principal" Style="{StaticResource Estilo.BotonPrimarioSuave}"
+                                                                        Margin="6,0,0,0"
+                                                                        Command="{Binding DataContext.PedirEstablecerBaseCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                                                        CommandParameter="{Binding}"
+                                                                        Visibility="{Binding MostrarEstablecerBase, Converter={StaticResource BoolAVisible}}"
+                                                                        AutomationProperties.Name="{Binding NombrePrincipalAccesible}"/>
+                                                                <Button Content="Desactivar" Style="{StaticResource Estilo.BotonPeligroSuave}"
+                                                                        Margin="6,0,0,0"
+                                                                        Command="{Binding DataContext.PedirDesactivarLocalizacionCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                                                        CommandParameter="{Binding}"
+                                                                        Visibility="{Binding MostrarDesactivar, Converter={StaticResource BoolAVisible}}"
+                                                                        AutomationProperties.Name="{Binding NombreDesactivarAccesible}"/>
+                                                                <Button Content="Reactivar" Style="{StaticResource Estilo.BotonPrimarioSuave}"
+                                                                        Margin="6,0,0,0"
+                                                                        Command="{Binding DataContext.ReactivarLocalizacionCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                                                        CommandParameter="{Binding}"
+                                                                        Visibility="{Binding MostrarReactivar, Converter={StaticResource BoolAVisible}}"
+                                                                        AutomationProperties.Name="{Binding NombreReactivarAccesible}"/>
+                                                            </StackPanel>
+                                                        </Grid>
+
+                                                        <!-- Modo edición inline -->
+                                                        <Grid Visibility="{Binding EnEdicion, Converter={StaticResource BoolAVisible}}">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBox x:Name="NombreLocalizacionEditable" Style="{StaticResource Estilo.CampoTexto}"
+                                                                     Height="36" Padding="10,0" MaxLength="80"
+                                                                     Text="{Binding NombreEditable, UpdateSourceTrigger=PropertyChanged}"
+                                                                     helpers:CampoError.Activo="{Binding ErrorNombre}"
+                                                                     KeyDown="NombreLocalizacionEditable_KeyDown"
+                                                                     AutomationProperties.Name="{Binding NombreRenombrarAccesible}"/>
+                                                            <Button Grid.Column="1" Content="Guardar" Margin="6,0,0,0"
+                                                                    Style="{StaticResource Estilo.BotonPrimarioChico}"
+                                                                    Height="36" Padding="12,0"
+                                                                    Command="{Binding DataContext.GuardarNombreLocalizacionCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                                                    CommandParameter="{Binding}"
+                                                                    AutomationProperties.Name="{Binding NombreGuardarAccesible}"/>
+                                                            <Button Grid.Column="2" Content="Cancelar" Margin="6,0,0,0"
+                                                                    Style="{StaticResource Estilo.BotonSecundarioChico}" Height="36" Padding="12,0"
+                                                                    Command="{Binding DataContext.CancelarRenombrarLocalizacionCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                                                    CommandParameter="{Binding}"
+                                                                    AutomationProperties.Name="{Binding NombreCancelarEdicionAccesible}"/>
+                                                        </Grid>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Border>
+
+                                <StackPanel HorizontalAlignment="Center" MaxWidth="320" Margin="0,20,0,6"
+                                            Visibility="{Binding SinLocalizaciones, Converter={StaticResource BoolAVisible}}">
+                                    <TextBlock Text="Aún no hay localizaciones" Style="{StaticResource Estilo.TituloVacio}"/>
+                                    <TextBlock Text="Agrega la primera arriba para poder vender y asignar precios."
+                                               Style="{StaticResource Estilo.TextoVacio}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="1" Style="{StaticResource Estilo.PanelAjustes}" Margin="16,0,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Cómo funciona" Style="{StaticResource Estilo.TituloPanel}"/>
+                                <TextBlock Text="Vender en cada región sin duplicar productos ni stock."
+                                           Style="{StaticResource Estilo.AyudaCampo}" Margin="0,4,0,12"/>
+
+                                <Border Style="{StaticResource Estilo.FilaLista}">
+                                    <StackPanel>
+                                        <TextBlock Text="Costo y precio por región" Style="{StaticResource Estilo.EtiquetaDato}"/>
+                                        <TextBlock Text="En Productos eliges la localización para ver y cambiar su costo, precio y disponibilidad. También puedes actualizar todos los precios de una región de una sola vez."
+                                                   FontSize="13" Foreground="{StaticResource Pincel.TextoSecundario}"
+                                                   TextWrapping="Wrap" LineHeight="19" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource Estilo.FilaLista}">
+                                    <StackPanel>
+                                        <TextBlock Text="Stock compartido" Style="{StaticResource Estilo.EtiquetaDato}"/>
+                                        <TextBlock Text="El mismo inventario se descuenta al vender en cualquier localización; no hace falta duplicar productos."
+                                                   FontSize="13" Foreground="{StaticResource Pincel.TextoSecundario}"
+                                                   TextWrapping="Wrap" LineHeight="19" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource Estilo.FilaLista}">
+                                    <StackPanel>
+                                        <TextBlock Text="Localización principal" Style="{StaticResource Estilo.EtiquetaDato}"/>
+                                        <TextBlock Text="Es la que se elige al abrir Vender y la que se copia al agregar otra región. No se puede desactivar, pero puedes marcar otra como principal."
+                                                   FontSize="13" Foreground="{StaticResource Pincel.TextoSecundario}"
+                                                   TextWrapping="Wrap" LineHeight="19" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Border>
                             </StackPanel>
                         </Border>
                     </Grid>

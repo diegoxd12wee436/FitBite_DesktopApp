@@ -53,6 +53,44 @@ namespace FitBite_DesktopApp.UI.Views
             }
         }
 
+        private void RenombrarLocalizacion_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not FrameworkElement boton || boton.DataContext is not LocalizacionGestionViewModel item)
+                return;
+
+            if (DataContext is AjustesViewModel vm)
+                vm.IniciarRenombrarLocalizacionCommand.Execute(item);
+
+            Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+            {
+                DependencyObject? contenedor = boton;
+                while (contenedor != null && contenedor is not ContentPresenter)
+                    contenedor = VisualTreeHelper.GetParent(contenedor);
+
+                TextBox? campo = BuscarDescendiente<TextBox>(contenedor ?? boton, "NombreLocalizacionEditable");
+                if (campo is null || !ReferenceEquals(campo.DataContext, item))
+                    return;
+
+                campo.Focus();
+                campo.SelectAll();
+                Keyboard.Focus(campo);
+            }));
+        }
+
+        private void NombreLocalizacionEditable_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Enter)
+                return;
+
+            e.Handled = true;
+            if (sender is FrameworkElement { DataContext: LocalizacionGestionViewModel item }
+                && DataContext is AjustesViewModel vm
+                && vm.GuardarNombreLocalizacionCommand.CanExecute(item))
+            {
+                vm.GuardarNombreLocalizacionCommand.Execute(item);
+            }
+        }
+
         private static T? BuscarDescendiente<T>(DependencyObject raiz, string nombre) where T : FrameworkElement
         {
             int hijos = VisualTreeHelper.GetChildrenCount(raiz);

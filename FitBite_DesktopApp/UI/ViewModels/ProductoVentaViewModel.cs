@@ -4,23 +4,28 @@ using FitBite_DesktopApp.UI.Helpers;
 
 namespace FitBite_DesktopApp.UI.ViewModels
 {
-    // Un producto listo para mostrarse en el catalogo del POS.
+    // Un producto listo para mostrarse en el catalogo del POS, con el precio
+    // y la disponibilidad de la localizacion donde se esta vendiendo.
     public sealed class ProductoVentaViewModel : ObservableObject
     {
         private decimal _cantidadEnTicket;
 
-        public ProductoVentaViewModel(Producto producto, string simboloMoneda)
+        public ProductoVentaViewModel(Producto producto, int localizacionId, string simboloMoneda)
         {
             Id = producto.Id;
             Nombre = string.IsNullOrWhiteSpace(producto.Nombre) ? "Sin nombre" : producto.Nombre.Trim();
             CategoriaId = producto.CategoriaId;
-            PrecioVenta = producto.PrecioVenta;
+
+            var precioLocal = producto.ObtenerPrecioLocalizacion(localizacionId);
+            PrecioVenta = precioLocal?.Precio ?? 0m;
+            DisponibleEnLocalizacion = precioLocal != null && precioLocal.Disponible && PrecioVenta > 0m;
+
             StockActual = Math.Round(producto.StockActual, 2, MidpointRounding.AwayFromZero);
             StockMinimo = Math.Round(producto.StockMinimo, 2, MidpointRounding.AwayFromZero);
             ImagenRuta = producto.ImagenRuta;
             Imagen = Imagenes.Cargar(producto.ImagenRuta);
             Inicial = Nombre.Length > 0 ? Nombre[..1].ToUpperInvariant() : "?";
-            PrecioTexto = Formato.Moneda(PrecioVenta, simboloMoneda);
+            PrecioTexto = DisponibleEnLocalizacion ? Formato.Moneda(PrecioVenta, simboloMoneda) : "No disponible";
             StockTexto = CalcularStockTexto();
         }
 
@@ -28,6 +33,7 @@ namespace FitBite_DesktopApp.UI.ViewModels
         public string Nombre { get; }
         public int CategoriaId { get; }
         public decimal PrecioVenta { get; }
+        public bool DisponibleEnLocalizacion { get; }
         public decimal StockActual { get; }
         public decimal StockMinimo { get; }
         public string? ImagenRuta { get; }
@@ -37,27 +43,32 @@ namespace FitBite_DesktopApp.UI.ViewModels
         public string StockTexto { get; }
 
         public bool EsAgotado => StockActual <= 0;
+        public bool EsNoDisponible => !DisponibleEnLocalizacion;
         public bool EsStockBajo => StockActual > 0 && StockActual <= StockMinimo;
-        public bool EsDisponible => !EsAgotado;
+        public bool EsDisponible => !EsAgotado && DisponibleEnLocalizacion;
 
         public decimal CantidadEnTicket => _cantidadEnTicket;
         public bool EstaSeleccionado => _cantidadEnTicket > 0;
         public string CantidadTexto => "×" + Formato.Cantidad(_cantidadEnTicket);
-        public bool MostrarBotonAgregar => !EstaSeleccionado && !EsAgotado;
+        public bool MostrarBotonAgregar => !EstaSeleccionado && EsDisponible;
         public bool MostrarInsigniaCantidad => EstaSeleccionado;
-        public bool PuedeAgregar => !EsAgotado && _cantidadEnTicket < StockActual;
+        public bool PuedeAgregar => EsDisponible && _cantidadEnTicket < StockActual;
 
-        public string NombreAccesible => EsAgotado
-            ? $"{Nombre}, agotado"
-            : EstaSeleccionado
-                ? $"{Nombre}, en el ticket {CantidadTexto}"
-                : $"Agregar {Nombre}";
+        public string NombreAccesible => EsNoDisponible
+            ? $"{Nombre}, no disponible en esta localización"
+            : EsAgotado
+                ? $"{Nombre}, agotado"
+                : EstaSeleccionado
+                    ? $"{Nombre}, en el ticket {CantidadTexto}"
+                    : $"Agregar {Nombre}";
 
-        public string TextoTooltip => EsAgotado
-            ? "Agotado"
-            : EstaSeleccionado
-                ? (PuedeAgregar ? "Agregar uno más" : "Ya no queda más stock")
-                : "Agregar al ticket";
+        public string TextoTooltip => EsNoDisponible
+            ? "No está disponible en esta localización"
+            : EsAgotado
+                ? "Agotado"
+                : EstaSeleccionado
+                    ? (PuedeAgregar ? "Agregar uno más" : "Ya no queda más stock")
+                    : "Agregar al ticket";
 
         public void FijarCantidadEnTicket(decimal cantidad)
         {
@@ -77,6 +88,8 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
         private string CalcularStockTexto()
         {
+            if (!DisponibleEnLocalizacion)
+                return "No disponible aquí";
             if (EsAgotado)
                 return "Agotado";
 

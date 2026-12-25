@@ -51,10 +51,10 @@
             </StackPanel>
         </Grid>
 
-        <!-- Buscador y filtro de inactivos -->
+        <!-- Buscador, localizacion y actualizacion masiva -->
         <Grid Grid.Row="1" Margin="0,12,0,0">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="360"/>
+                <ColumnDefinition Width="300"/>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="Auto"/>
@@ -85,10 +85,41 @@
                 </Button>
             </Grid>
 
+            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right"
+                        VerticalAlignment="Center" Margin="12,0,0,0"
+                        ToolTip="{Binding LocalizacionActualTexto}">
+                <TextBlock Text="Localización" FontSize="12.5" FontWeight="SemiBold"
+                           Foreground="{StaticResource Pincel.TextoSecundario}"
+                           VerticalAlignment="Center" Margin="0,0,7,0"/>
+                <ComboBox x:Name="SelectorLocalizacionProductos" Style="{StaticResource Estilo.ComboBox}"
+                          Width="150" Height="40"
+                          ItemsSource="{Binding Localizaciones}"
+                          DisplayMemberPath="Nombre"
+                          SelectedItem="{Binding LocalizacionSeleccionada, Mode=TwoWay}"
+                          AutomationProperties.Name="Localización de los productos"
+                          ToolTip="Elige la región para ver y editar su costo, precio y disponibilidad"/>
+            </StackPanel>
+
             <CheckBox Grid.Column="2" Style="{StaticResource Estilo.Casilla}"
-                      Content="Mostrar inactivos" VerticalAlignment="Center"
+                      Content="Mostrar inactivos" VerticalAlignment="Center" Margin="14,0,0,0"
                       IsChecked="{Binding IncluirInactivos, Mode=TwoWay}"
                       AutomationProperties.Name="Mostrar productos inactivos"/>
+
+            <Button Grid.Column="3" x:Name="BotonActualizarPrecios"
+                    Style="{StaticResource Estilo.BotonSecundario}" Height="40" Padding="12,0"
+                    Margin="12,0,0,0"
+                    Command="{Binding AbrirActualizacionPreciosCommand}"
+                    AutomationProperties.Name="Actualizar precios de la localización"
+                    ToolTip="Calcular y aplicar precios nuevos a todos los productos de esta localización">
+                <StackPanel Orientation="Horizontal">
+                    <Path Width="15" Height="15" Stretch="Uniform" VerticalAlignment="Center"
+                          Data="{StaticResource Icono.wallet}"
+                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                          StrokeThickness="1.9" StrokeLineJoin="Round"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                    <TextBlock Text="Actualizar precios" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
         </Grid>
 
         <!-- Pestanas de categoria -->
@@ -136,11 +167,11 @@
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="118"/>
+                                <ColumnDefinition Width="106"/>
                                 <ColumnDefinition Width="84"/>
                                 <ColumnDefinition Width="78"/>
-                                <ColumnDefinition Width="136"/>
-                                <ColumnDefinition Width="88"/>
+                                <ColumnDefinition Width="130"/>
+                                <ColumnDefinition Width="110"/>
                                 <ColumnDefinition Width="168"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="Producto" Style="{StaticResource Estilo.EncabezadoColumna}"/>
@@ -167,11 +198,11 @@
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="118"/>
+                                                <ColumnDefinition Width="106"/>
                                                 <ColumnDefinition Width="84"/>
                                                 <ColumnDefinition Width="78"/>
-                                                <ColumnDefinition Width="136"/>
-                                                <ColumnDefinition Width="88"/>
+                                                <ColumnDefinition Width="130"/>
+                                                <ColumnDefinition Width="110"/>
                                                 <ColumnDefinition Width="168"/>
                                             </Grid.ColumnDefinitions>
 
@@ -270,6 +301,10 @@
                                                                 <Setter Property="Background" Value="{StaticResource Pincel.SuperficieAlt}"/>
                                                                 <Setter Property="BorderBrush" Value="{StaticResource Pincel.BordeSuave}"/>
                                                             </DataTrigger>
+                                                            <DataTrigger Binding="{Binding EsNoDisponible}" Value="True">
+                                                                <Setter Property="Background" Value="{StaticResource Pincel.SuperficieAlt}"/>
+                                                                <Setter Property="BorderBrush" Value="{StaticResource Pincel.BordeSuave}"/>
+                                                            </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
                                                 </Border.Style>
@@ -279,6 +314,9 @@
                                                             <Setter Property="Foreground" Value="{StaticResource Pincel.PrimarioOscuro}"/>
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding EsInactivo}" Value="True">
+                                                                    <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSecundario}"/>
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding EsNoDisponible}" Value="True">
                                                                     <Setter Property="Foreground" Value="{StaticResource Pincel.TextoSecundario}"/>
                                                                 </DataTrigger>
                                                             </Style.Triggers>

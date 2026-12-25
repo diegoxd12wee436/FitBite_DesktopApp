@@ -51,7 +51,7 @@ namespace FitBite_DesktopApp
         private bool HayOverlayAbierto =>
             _vm.Pos.DialogoVisible || _vm.Pos.VentasDiaVisible ||
             _vm.Encargos.DialogoVisible || _vm.Encargos.FormularioVisible ||
-            _vm.Productos.DialogoVisible || _vm.Productos.FormularioVisible || _vm.Productos.CategoriasVisible ||
+            _vm.Productos.DialogoVisible || _vm.Productos.FormularioVisible || _vm.Productos.CategoriasVisible || _vm.Productos.ActualizacionVisible ||
             _vm.Inventario.FormularioVisible || _vm.Inventario.Dialogo.Visible ||
             _vm.Finanzas.FormularioVisible || _vm.Finanzas.CategoriasVisible || _vm.Finanzas.Dialogo.Visible ||
             _vm.Empleados.FormularioVisible || _vm.Empleados.PagoVisible || _vm.Empleados.Dialogo.Visible ||
@@ -95,6 +95,11 @@ namespace FitBite_DesktopApp
                 else if (_vm.Productos.DialogoVisible)
                 {
                     _vm.Productos.CerrarDialogo();
+                    e.Handled = true;
+                }
+                else if (_vm.Productos.ActualizacionVisible)
+                {
+                    _vm.Productos.CerrarActualizacion();
                     e.Handled = true;
                 }
                 else if (_vm.Encargos.FormularioVisible)
@@ -262,7 +267,8 @@ namespace FitBite_DesktopApp
                         Keyboard.Focus(CampoProductoNombre);
                     }));
                 }
-                else if (!_vm.Productos.DialogoVisible && !_vm.Productos.CategoriasVisible && _vm.EsModuloProductos)
+                else if (!_vm.Productos.DialogoVisible && !_vm.Productos.CategoriasVisible
+                         && !_vm.Productos.ActualizacionVisible && _vm.EsModuloProductos)
                 {
                     VistaProductos.EnfocarBuscador();
                 }
@@ -280,7 +286,8 @@ namespace FitBite_DesktopApp
                             BotonDialogoProductosAceptar.Focus();
                     }));
                 }
-                else if (!_vm.Productos.FormularioVisible && !_vm.Productos.CategoriasVisible && _vm.EsModuloProductos)
+                else if (!_vm.Productos.FormularioVisible && !_vm.Productos.CategoriasVisible
+                         && !_vm.Productos.ActualizacionVisible && _vm.EsModuloProductos)
                 {
                     VistaProductos.EnfocarBuscador();
                 }
@@ -296,9 +303,27 @@ namespace FitBite_DesktopApp
                         Keyboard.Focus(CampoNuevaCategoria);
                     }));
                 }
-                else if (!_vm.Productos.DialogoVisible && !_vm.Productos.FormularioVisible && _vm.EsModuloProductos)
+                else if (!_vm.Productos.DialogoVisible && !_vm.Productos.FormularioVisible
+                         && !_vm.Productos.ActualizacionVisible && _vm.EsModuloProductos)
                 {
                     VistaProductos.EnfocarBotonCategorias();
+                }
+            }
+            else if (e.PropertyName == nameof(ProductosViewModel.ActualizacionVisible))
+            {
+                if (_vm.Productos.ActualizacionVisible)
+                {
+                    Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+                    {
+                        CampoPorcentajeActualizacion.Focus();
+                        CampoPorcentajeActualizacion.SelectAll();
+                        Keyboard.Focus(CampoPorcentajeActualizacion);
+                    }));
+                }
+                else if (!_vm.Productos.DialogoVisible && !_vm.Productos.FormularioVisible
+                         && !_vm.Productos.CategoriasVisible && _vm.EsModuloProductos)
+                {
+                    VistaProductos.EnfocarBotonActualizarPrecios();
                 }
             }
         }

@@ -197,43 +197,62 @@
                                Margin="0,0,0,4"/>
                 </Grid>
 
-                <!-- Buscador -->
+                <!-- Buscador y localizacion donde se vende -->
                 <Grid Grid.Row="1" Margin="0,12,0,0" Height="40">
-                    <TextBox x:Name="Buscador" Style="{StaticResource Estilo.CampoTexto}" Height="40"
-                             Padding="38,0,42,0" MaxLength="60"
-                             Text="{Binding TextoBusqueda, UpdateSourceTrigger=PropertyChanged}"
-                             AutomationProperties.Name="Buscar producto por nombre">
-                        <TextBox.InputBindings>
-                            <KeyBinding Key="Return" Command="{Binding AgregarPrimerResultadoCommand}"/>
-                        </TextBox.InputBindings>
-                    </TextBox>
-                    <Path Width="18" Height="18" Stretch="Uniform" HorizontalAlignment="Left" Margin="12,0,0,0"
-                          VerticalAlignment="Center" IsHitTestVisible="False"
-                          Data="{StaticResource Icono.search}" Stroke="{StaticResource Pincel.TextoSuave}"
-                          StrokeThickness="2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-                    <TextBlock Text="Buscar producto por nombre" FontSize="15"
-                               Foreground="{StaticResource Pincel.TextoSuave}" Margin="40,0,0,0"
-                               VerticalAlignment="Center" IsHitTestVisible="False"
-                               Visibility="{Binding MostrarPlaceholderBusqueda, Converter={StaticResource BoolAVisible}}"/>
-                    <Border HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0"
-                            Height="22" MinWidth="28" CornerRadius="3" Padding="6,0"
-                            Background="{StaticResource Pincel.SuperficieAlt}"
-                            BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="1"
-                            IsHitTestVisible="False"
-                            Visibility="{Binding MostrarPlaceholderBusqueda, Converter={StaticResource BoolAVisible}}">
-                        <TextBlock Text="F2" FontSize="12" FontWeight="Bold"
-                                   Foreground="{StaticResource Pincel.TextoSuave}"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Border>
-                    <Button Style="{StaticResource Estilo.BotonIcono}" Width="24" Height="24"
-                            HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0"
-                            Command="{Binding LimpiarBusquedaCommand}"
-                            AutomationProperties.Name="Limpiar búsqueda" ToolTip="Limpiar búsqueda (Esc)"
-                            Visibility="{Binding MostrarPlaceholderBusqueda, Converter={StaticResource BoolInversoAVisible}}">
-                        <Path Width="12" Height="12" Stretch="Uniform" Data="{StaticResource Icono.x}"
-                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                              StrokeThickness="2.2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-                    </Button>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Grid>
+                        <TextBox x:Name="Buscador" Style="{StaticResource Estilo.CampoTexto}" Height="40"
+                                 Padding="38,0,42,0" MaxLength="60"
+                                 Text="{Binding TextoBusqueda, UpdateSourceTrigger=PropertyChanged}"
+                                 AutomationProperties.Name="Buscar producto por nombre">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Return" Command="{Binding AgregarPrimerResultadoCommand}"/>
+                            </TextBox.InputBindings>
+                        </TextBox>
+                        <Path Width="18" Height="18" Stretch="Uniform" HorizontalAlignment="Left" Margin="12,0,0,0"
+                              VerticalAlignment="Center" IsHitTestVisible="False"
+                              Data="{StaticResource Icono.search}" Stroke="{StaticResource Pincel.TextoSuave}"
+                              StrokeThickness="2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        <TextBlock Text="Buscar producto por nombre" FontSize="15"
+                                   Foreground="{StaticResource Pincel.TextoSuave}" Margin="40,0,0,0"
+                                   VerticalAlignment="Center" IsHitTestVisible="False"
+                                   Visibility="{Binding MostrarPlaceholderBusqueda, Converter={StaticResource BoolAVisible}}"/>
+                        <Border HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0"
+                                Height="22" MinWidth="28" CornerRadius="3" Padding="6,0"
+                                Background="{StaticResource Pincel.SuperficieAlt}"
+                                BorderBrush="{StaticResource Pincel.BordeSuave}" BorderThickness="1"
+                                IsHitTestVisible="False"
+                                Visibility="{Binding MostrarPlaceholderBusqueda, Converter={StaticResource BoolAVisible}}">
+                            <TextBlock Text="F2" FontSize="12" FontWeight="Bold"
+                                       Foreground="{StaticResource Pincel.TextoSuave}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <Button Style="{StaticResource Estilo.BotonIcono}" Width="24" Height="24"
+                                HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0"
+                                Command="{Binding LimpiarBusquedaCommand}"
+                                AutomationProperties.Name="Limpiar búsqueda" ToolTip="Limpiar búsqueda (Esc)"
+                                Visibility="{Binding MostrarPlaceholderBusqueda, Converter={StaticResource BoolInversoAVisible}}">
+                            <Path Width="12" Height="12" Stretch="Uniform" Data="{StaticResource Icono.x}"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  StrokeThickness="2.2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        </Button>
+                    </Grid>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Localización" FontSize="12.5" FontWeight="SemiBold"
+                                   Foreground="{StaticResource Pincel.TextoSecundario}"
+                                   VerticalAlignment="Center" Margin="0,0,7,0"/>
+                        <ComboBox x:Name="SelectorLocalizacionVenta" Style="{StaticResource Estilo.ComboBox}"
+                                  Width="168" Height="40"
+                                  ItemsSource="{Binding Localizaciones}"
+                                  DisplayMemberPath="Nombre"
+                                  SelectedItem="{Binding LocalizacionSeleccionada, Mode=TwoWay}"
+                                  AutomationProperties.Name="Localización donde estás vendiendo"/>
+                    </StackPanel>
                 </Grid>
 
                 <!-- Pestanas de categoria -->
@@ -358,6 +377,10 @@
                         </Grid>
                         <TextBlock Text="{Binding ResumenTicket}" FontSize="12.5"
                                    Foreground="{StaticResource Pincel.TextoSuave}" Margin="0,3,0,0"/>
+                        <TextBlock Text="{Binding LocalizacionActualTexto}" FontSize="12.5" FontWeight="SemiBold"
+                                   Foreground="{StaticResource Pincel.PrimarioOscuro}" Margin="0,2,0,0"
+                                   TextTrimming="CharacterEllipsis"
+                                   Visibility="{Binding TieneLocalizacionSeleccionada, Converter={StaticResource BoolAVisible}}"/>
                     </StackPanel>
                 </Border>
 

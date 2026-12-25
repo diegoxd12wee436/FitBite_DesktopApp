@@ -3,6 +3,7 @@ using System.Globalization;
 using System.IO;
 using System.Windows.Media.Imaging;
 using FitBite_DesktopApp.Application.Exceptions;
+using FitBite_DesktopApp.Application.Models;
 using FitBite_DesktopApp.Application.Services;
 using FitBite_DesktopApp.Domain;
 using FitBite_DesktopApp.UI.Helpers;
@@ -10,12 +11,14 @@ using Microsoft.Win32;
 
 namespace FitBite_DesktopApp.UI.ViewModels
 {
-    // Logica de la pantalla Productos: catalogo, filtros, alta/edicion, fotos y categorias.
+    // Logica de la pantalla Productos: catalogo, filtros, alta/edicion, fotos, categorias,
+    // localizaciones y actualizacion masiva de precios por region.
     public sealed class ProductosViewModel : ObservableObject
     {
         private readonly ProductoService _productoService;
         private readonly CategoriaService _categoriaService;
         private readonly ConfiguracionNegocioService _configuracionService;
+        private readonly LocalizacionService _localizacionService;
 
         private readonly List<Producto> _productos = new();
         private readonly List<ProductoItemViewModel> _todos = new();
@@ -30,11 +33,18 @@ namespace FitBite_DesktopApp.UI.ViewModels
         private bool _incluirInactivos;
         private string _resumenProductos = "Cargando...";
 
+        // Localizacion visible en la lista y usada en el formulario.
+        private OpcionComboViewModel? _localizacionSeleccionada;
+        private bool _cargandoLocalizacion;
+
         // Formulario de nuevo producto o edicion
         private bool _formularioVisible;
         private string _formularioTitulo = "Nuevo producto";
         private string _formularioSubtitulo = string.Empty;
         private int? _idEnEdicion;
+        private int _localizacionFormularioId;
+        private string _localizacionFormularioNombre = string.Empty;
+        private bool _disponibleFormulario = true;
         private string _stockActualTexto = string.Empty;
         private string _nombre = string.Empty;
         private CategoriaOpcionViewModel? _categoriaSeleccionadaFormulario;
@@ -55,6 +65,19 @@ namespace FitBite_DesktopApp.UI.ViewModels
         private bool _errorCosto;
         private bool _errorStockInicial;
         private bool _errorStockMinimo;
+
+        // Actualizacion masiva de precios por localizacion
+        private bool _actualizacionVisible;
+        private int _actualizacionLocalizacionId;
+        private string _actualizacionLocalizacionNombre = string.Empty;
+        private OpcionComboViewModel? _modoActualizacionSeleccionado;
+        private string _porcentajeActualizacionTexto = "50";
+        private bool _redondearAlEntero = true;
+        private bool _previewVigente;
+        private bool _calculandoActualizacion;
+        private string _errorActualizacion = string.Empty;
+        private bool _tieneErrorActualizacion;
+        private string _resumenActualizacion = string.Empty;
 
         // Panel de categorias
         private bool _categoriasVisible;
@@ -77,11 +100,17 @@ namespace FitBite_DesktopApp.UI.ViewModels
         public ProductosViewModel(
             ProductoService productoService,
             CategoriaService categoriaService,
-            ConfiguracionNegocioService configuracionService)
+            ConfiguracionNegocioService configuracionService,
+            LocalizacionService localizacionService)
         {
             _productoService = productoService;
             _categoriaService = categoriaService;
             _configuracionService = configuracionService;
+            _localizacionService = localizacionService;
+
+            ModosActualizacion.Add(new OpcionComboViewModel(0, "Margen sobre el costo"));
+            ModosActualizacion.Add(new OpcionComboViewModel(1, "Ajuste al precio actual"));
+            _modoActualizacionSeleccionado = ModosActualizacion[0];
 
             SeleccionarCategoriaCommand = new RelayCommand(p =>
             {
@@ -137,12 +166,20 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
             DialogoPrimarioCommand = new AsyncRelayCommand(_ => EjecutarDialogoPrimarioAsync());
             DialogoSecundarioCommand = new RelayCommand(_ => CerrarDialogo());
+
+            AbrirActualizacionPreciosCommand = new AsyncRelayCommand(_ => AbrirActualizacionPreciosAsync());
+            CalcularVistaPreviaCommand = new AsyncRelayCommand(_ => CalcularVistaPreviaAsync());
+            AplicarActualizacionCommand = new AsyncRelayCommand(_ => AplicarActualizacionAsync());
+            CerrarActualizacionCommand = new RelayCommand(_ => CerrarActualizacion());
         }
 
         public ObservableCollection<ProductoItemViewModel> Productos { get; } = new();
         public ObservableCollection<CategoriaFiltroViewModel> Categorias { get; } = new();
         public ObservableCollection<CategoriaGestionViewModel> CategoriasGestion { get; } = new();
         public ObservableCollection<CategoriaOpcionViewModel> CategoriasFormulario { get; } = new();
+        public ObservableCollection<OpcionComboViewModel> Localizaciones { get; } = new();
+        public ObservableCollection<OpcionComboViewModel> ModosActualizacion { get; } = new();
+        public ObservableCollection<PropuestaPrecioItemViewModel> Propuestas { get; } = new();
 
         public RelayCommand SeleccionarCategoriaCommand { get; }
         public RelayCommand LimpiarBusquedaCommand { get; }
@@ -166,6 +203,10 @@ namespace FitBite_DesktopApp.UI.ViewModels
         public AsyncRelayCommand ReactivarCategoriaCommand { get; }
         public AsyncRelayCommand DialogoPrimarioCommand { get; }
         public RelayCommand DialogoSecundarioCommand { get; }
+        public AsyncRelayCommand AbrirActualizacionPreciosCommand { get; }
+        public AsyncRelayCommand CalcularVistaPreviaCommand { get; }
+        public AsyncRelayCommand AplicarActualizacionCommand { get; }
+        public RelayCommand CerrarActualizacionCommand { get; }
 
         public string SimboloMoneda => _simboloMoneda;
         public string ResumenProductos => _resumenProductos;
@@ -283,7 +324,36 @@ namespace FitBite_DesktopApp.UI.ViewModels
             }
         }
 
-        // Formulario
+        // ===== Localizacion visible =====
+
+        public OpcionComboViewModel? LocalizacionSeleccionada
+        {
+            get => _localizacionSeleccionada;
+            set
+            {
+                if (ReferenceEquals(_localizacionSeleccionada, value)
+                    || (value != null && _localizacionSeleccionada?.Id == value.Id))
+                    return;
+
+                _localizacionSeleccionada = value;
+                Avisar(nameof(LocalizacionSeleccionada));
+                Avisar(nameof(TieneLocalizacionSeleccionada));
+                Avisar(nameof(LocalizacionActualTexto));
+
+                if (!_cargandoLocalizacion)
+                    ReconstruirItemsLocalizacion();
+            }
+        }
+
+        public bool TieneLocalizacionSeleccionada => _localizacionSeleccionada != null;
+        public string LocalizacionActualTexto => _localizacionSeleccionada != null
+            ? $"Precios y disponibilidad en {_localizacionSeleccionada.Nombre}"
+            : "Selecciona una localización";
+
+        private int LocalizacionIdActual => _localizacionSeleccionada?.Id ?? 0;
+
+        // ===== Formulario =====
+
         public bool FormularioVisible
         {
             get => _formularioVisible;
@@ -295,6 +365,85 @@ namespace FitBite_DesktopApp.UI.ViewModels
         public bool EsFormularioEdicion => _idEnEdicion.HasValue;
         public bool EsFormularioNuevo => !_idEnEdicion.HasValue;
         public string StockActualTexto => _stockActualTexto;
+        public string LocalizacionFormularioNombre => _localizacionFormularioNombre;
+        public string TextoDisponibleFormulario => $"Disponible para vender en {_localizacionFormularioNombre}";
+
+        public bool DisponibleFormulario
+        {
+            get => _disponibleFormulario;
+            set => PonSiCambia(ref _disponibleFormulario, value);
+        }
+
+        // ===== Actualizacion masiva de precios =====
+
+        public bool ActualizacionVisible
+        {
+            get => _actualizacionVisible;
+            private set => PonSiCambia(ref _actualizacionVisible, value);
+        }
+
+        public string ActualizacionLocalizacionNombre => _actualizacionLocalizacionNombre;
+        public bool CalculandoActualizacion => _calculandoActualizacion;
+
+        public OpcionComboViewModel? ModoActualizacionSeleccionado
+        {
+            get => _modoActualizacionSeleccionado;
+            set
+            {
+                if (!PonSiCambia(ref _modoActualizacionSeleccionado, value))
+                    return;
+
+                Avisar(nameof(EsModoMargen));
+                Avisar(nameof(AyudaPorcentaje));
+                InvalidarVistaPrevia();
+            }
+        }
+
+        public bool EsModoMargen => (_modoActualizacionSeleccionado?.Id ?? 0) == 0;
+
+        public string PorcentajeActualizacionTexto
+        {
+            get => _porcentajeActualizacionTexto;
+            set
+            {
+                string limpio = LimpiarPorcentaje(value);
+                if (!PonSiCambia(ref _porcentajeActualizacionTexto, limpio))
+                    return;
+
+                Avisar(nameof(AyudaPorcentaje));
+                InvalidarVistaPrevia();
+            }
+        }
+
+        public string AyudaPorcentaje
+        {
+            get
+            {
+                string valor = _porcentajeActualizacionTexto.Length == 0 ? "?" : _porcentajeActualizacionTexto;
+                return EsModoMargen
+                    ? $"Precio nuevo = costo + {valor} % del costo."
+                    : $"Precio nuevo = precio actual ajustado en {valor} %. Usa un número negativo para bajar precios.";
+            }
+        }
+
+        public bool RedondearAlEntero
+        {
+            get => _redondearAlEntero;
+            set
+            {
+                if (!PonSiCambia(ref _redondearAlEntero, value))
+                    return;
+
+                InvalidarVistaPrevia();
+            }
+        }
+
+        public string ErrorActualizacion => _errorActualizacion;
+        public bool TieneErrorActualizacion => _tieneErrorActualizacion;
+        public string ResumenActualizacion => _resumenActualizacion;
+        public bool TieneResumenActualizacion => _resumenActualizacion.Length > 0;
+        public bool HayPropuestas => Propuestas.Count > 0;
+        public bool SinPropuestas => Propuestas.Count == 0;
 
         public string Nombre
         {
@@ -482,19 +631,36 @@ namespace FitBite_DesktopApp.UI.ViewModels
         {
             var categorias = await _categoriaService.ObtenerTodasAsync(soloActivas: false);
             var productos = await _productoService.ObtenerTodosAsync();
+            var localizaciones = await _localizacionService.ObtenerTodasAsync(soloActivas: true);
 
             _categorias.Clear();
             _categorias.AddRange(categorias);
             _productos.Clear();
             _productos.AddRange(productos);
 
-            _todos.Clear();
-            foreach (var producto in productos
-                         .OrderBy(p => p.Activo ? 0 : 1)
-                         .ThenBy(p => p.Nombre, StringComparer.CurrentCultureIgnoreCase))
+            int seleccionadaPrevia = _localizacionSeleccionada?.Id ?? 0;
+            _cargandoLocalizacion = true;
+            try
             {
-                _todos.Add(new ProductoItemViewModel(producto, _simboloMoneda));
+                Localizaciones.Clear();
+                foreach (var localizacion in localizaciones)
+                    Localizaciones.Add(new OpcionComboViewModel(localizacion.Id, localizacion.Nombre));
+
+                _localizacionSeleccionada = Localizaciones.FirstOrDefault(l => l.Id == seleccionadaPrevia)
+                    ?? Localizaciones.FirstOrDefault(l =>
+                        localizaciones.Any(x => x.Id == l.Id && x.EsBase))
+                    ?? Localizaciones.FirstOrDefault();
             }
+            finally
+            {
+                _cargandoLocalizacion = false;
+            }
+
+            Avisar(nameof(LocalizacionSeleccionada));
+            Avisar(nameof(TieneLocalizacionSeleccionada));
+            Avisar(nameof(LocalizacionActualTexto));
+
+            ReconstruirItemsLocalizacion();
 
             if (_cargando)
             {
@@ -504,6 +670,23 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
             ReconstruirCategoriasFiltro();
             ReconstruirCategoriasGestion();
+            AplicarFiltro();
+            ActualizarResumen();
+        }
+
+        // Vuelve a armar la lista con los precios, costos y disponibilidad de la localizacion elegida.
+        private void ReconstruirItemsLocalizacion()
+        {
+            int localizacionId = LocalizacionIdActual;
+
+            _todos.Clear();
+            foreach (var producto in _productos
+                         .OrderBy(p => p.Activo ? 0 : 1)
+                         .ThenBy(p => p.Nombre, StringComparer.CurrentCultureIgnoreCase))
+            {
+                _todos.Add(new ProductoItemViewModel(producto, localizacionId, _simboloMoneda));
+            }
+
             AplicarFiltro();
             ActualizarResumen();
         }
@@ -639,8 +822,13 @@ namespace FitBite_DesktopApp.UI.ViewModels
             _idEnEdicion = null;
             _rutaFotoNueva = null;
             _rutaFotoAnterior = null;
+            _localizacionFormularioId = LocalizacionIdActual;
+            _localizacionFormularioNombre = _localizacionSeleccionada?.Nombre ?? "Sin localización";
+            DisponibleFormulario = true;
             _formularioTitulo = "Nuevo producto";
-            _formularioSubtitulo = "Al guardarlo aparecerá en el catálogo de Vender.";
+            _formularioSubtitulo = _localizacionSeleccionada != null
+                ? $"Se guardará con su precio y costo en {_localizacionSeleccionada.Nombre}."
+                : "Al guardarlo aparecerá en el catálogo de Vender.";
             Nombre = string.Empty;
             PrecioTexto = string.Empty;
             CostoTexto = string.Empty;
@@ -657,6 +845,9 @@ namespace FitBite_DesktopApp.UI.ViewModels
             Avisar(nameof(EsFormularioEdicion));
             Avisar(nameof(EsFormularioNuevo));
             Avisar(nameof(StockActualTexto));
+            Avisar(nameof(LocalizacionFormularioNombre));
+            Avisar(nameof(TextoDisponibleFormulario));
+            Avisar(nameof(DisponibleFormulario));
             FormularioVisible = true;
         }
 
@@ -665,11 +856,20 @@ namespace FitBite_DesktopApp.UI.ViewModels
             _idEnEdicion = item.Id;
             _rutaFotoNueva = null;
             _rutaFotoAnterior = item.ImagenRuta;
+            _localizacionFormularioId = LocalizacionIdActual;
+            _localizacionFormularioNombre = _localizacionSeleccionada?.Nombre ?? "Sin localización";
+            DisponibleFormulario = item.TienePrecioLocalizacion ? item.DisponibleEnLocalizacion : true;
             _formularioTitulo = "Editar producto";
-            _formularioSubtitulo = "Los cambios se aplican al catálogo de Vender.";
+            _formularioSubtitulo = _localizacionSeleccionada != null
+                ? $"Precio, costo y disponibilidad en {_localizacionSeleccionada.Nombre}."
+                : "Los cambios se aplican al catálogo de Vender.";
             Nombre = item.Nombre;
-            PrecioTexto = item.PrecioVenta.ToString("0.##", CultureInfo.InvariantCulture);
-            CostoTexto = item.CostoUnitario > 0 ? item.CostoUnitario.ToString("0.##", CultureInfo.InvariantCulture) : string.Empty;
+            PrecioTexto = item.TienePrecioLocalizacion
+                ? item.PrecioVenta.ToString("0.##", CultureInfo.InvariantCulture)
+                : string.Empty;
+            CostoTexto = item.TienePrecioLocalizacion && item.CostoUnitario > 0
+                ? item.CostoUnitario.ToString("0.##", CultureInfo.InvariantCulture)
+                : string.Empty;
             StockInicialTexto = string.Empty;
             StockMinimoTexto = item.StockMinimo > 0 ? item.StockMinimo.ToString("0.##", CultureInfo.InvariantCulture) : string.Empty;
             UnidadMedida = item.UnidadMedida ?? string.Empty;
@@ -685,6 +885,9 @@ namespace FitBite_DesktopApp.UI.ViewModels
             Avisar(nameof(EsFormularioEdicion));
             Avisar(nameof(EsFormularioNuevo));
             Avisar(nameof(StockActualTexto));
+            Avisar(nameof(LocalizacionFormularioNombre));
+            Avisar(nameof(TextoDisponibleFormulario));
+            Avisar(nameof(DisponibleFormulario));
             FormularioVisible = true;
         }
 
@@ -816,6 +1019,8 @@ namespace FitBite_DesktopApp.UI.ViewModels
             bool eraEdicion = _idEnEdicion.HasValue;
             string? imagenRuta = string.IsNullOrWhiteSpace(_imagenRutaFormulario) ? null : _imagenRutaFormulario;
             string? fotoAnterior = eraEdicion ? _rutaFotoAnterior : null;
+            int? localizacionId = _localizacionFormularioId > 0 ? _localizacionFormularioId : null;
+            bool disponible = _disponibleFormulario;
 
             try
             {
@@ -826,13 +1031,11 @@ namespace FitBite_DesktopApp.UI.ViewModels
                         Id = _idEnEdicion.Value,
                         Nombre = nombre,
                         CategoriaId = categoriaId,
-                        PrecioVenta = precio,
-                        CostoUnitario = costo,
                         StockMinimo = stockMinimo,
                         UnidadMedida = unidad,
                         ImagenRuta = imagenRuta
                     };
-                    await _productoService.ModificarAsync(producto);
+                    await _productoService.ModificarAsync(producto, costo, precio, disponible, localizacionId);
                 }
                 else
                 {
@@ -840,15 +1043,13 @@ namespace FitBite_DesktopApp.UI.ViewModels
                     {
                         Nombre = nombre,
                         CategoriaId = categoriaId,
-                        PrecioVenta = precio,
-                        CostoUnitario = costo,
                         StockActual = stockInicial,
                         StockMinimo = stockMinimo,
                         UnidadMedida = unidad,
                         ImagenRuta = imagenRuta,
                         Activo = true
                     };
-                    await _productoService.AgregarAsync(producto);
+                    await _productoService.AgregarAsync(producto, costo, precio, disponible, localizacionId);
                 }
             }
             catch (Exception ex) when (ex is ReglaNegocioException or NoEncontradoException)
@@ -1267,6 +1468,272 @@ namespace FitBite_DesktopApp.UI.ViewModels
 
             MostrarAvisoCategorias($"«{item.Nombre}» vuelve a estar disponible al crear productos.");
         }
+
+        // ===== Actualizacion masiva de precios por localizacion =====
+
+        private async Task AbrirActualizacionPreciosAsync()
+        {
+            if (_localizacionSeleccionada is null)
+            {
+                MostrarDialogoError(
+                    "Sin localización",
+                    "Selecciona una localización activa para actualizar sus precios.",
+                    string.Empty);
+                return;
+            }
+
+            _actualizacionLocalizacionId = _localizacionSeleccionada.Id;
+            _actualizacionLocalizacionNombre = _localizacionSeleccionada.Nombre;
+            _modoActualizacionSeleccionado = ModosActualizacion[0];
+            _porcentajeActualizacionTexto = "50";
+            _redondearAlEntero = true;
+            _previewVigente = false;
+            Propuestas.Clear();
+            LimpiarErrorActualizacion();
+
+            Avisar(nameof(ActualizacionLocalizacionNombre));
+            Avisar(nameof(ModoActualizacionSeleccionado));
+            Avisar(nameof(EsModoMargen));
+            Avisar(nameof(PorcentajeActualizacionTexto));
+            Avisar(nameof(RedondearAlEntero));
+            Avisar(nameof(AyudaPorcentaje));
+            Avisar(nameof(HayPropuestas));
+            Avisar(nameof(SinPropuestas));
+
+            _resumenActualizacion = "Calculando vista previa…";
+            Avisar(nameof(ResumenActualizacion));
+            Avisar(nameof(TieneResumenActualizacion));
+
+            ActualizacionVisible = true;
+            await CalcularVistaPreviaAsync();
+        }
+
+        public void CerrarActualizacion()
+        {
+            if (!_actualizacionVisible)
+                return;
+
+            ActualizacionVisible = false;
+            _previewVigente = false;
+            Propuestas.Clear();
+            LimpiarErrorActualizacion();
+            _resumenActualizacion = string.Empty;
+            Avisar(nameof(ResumenActualizacion));
+            Avisar(nameof(TieneResumenActualizacion));
+            Avisar(nameof(HayPropuestas));
+            Avisar(nameof(SinPropuestas));
+        }
+
+        private static string LimpiarPorcentaje(string? texto)
+        {
+            if (string.IsNullOrWhiteSpace(texto))
+                return string.Empty;
+
+            string original = texto.Trim();
+            bool negativo = original.StartsWith('-');
+            string limpio = Formato.LimpiarNumero(original);
+            if (limpio.Length == 0)
+                return negativo ? "-" : string.Empty;
+            return negativo ? "-" + limpio : limpio;
+        }
+
+        private bool TryParsearPorcentaje(out decimal porcentaje)
+        {
+            porcentaje = 0m;
+            string texto = _porcentajeActualizacionTexto.Trim();
+            if (texto.Length == 0 || texto == "-")
+                return false;
+            return decimal.TryParse(texto, NumberStyles.Number, CultureInfo.InvariantCulture, out porcentaje);
+        }
+
+        private void InvalidarVistaPrevia()
+        {
+            if (!_actualizacionVisible || (!_previewVigente && Propuestas.Count == 0))
+                return;
+
+            _previewVigente = false;
+            if (Propuestas.Count > 0)
+                Propuestas.Clear();
+
+            _resumenActualizacion = "Cambiaste los datos. Toca «Calcular vista previa» para ver los precios nuevos.";
+            Avisar(nameof(ResumenActualizacion));
+            Avisar(nameof(TieneResumenActualizacion));
+            Avisar(nameof(HayPropuestas));
+            Avisar(nameof(SinPropuestas));
+        }
+
+        private async Task CalcularVistaPreviaAsync()
+        {
+            if (!_actualizacionVisible)
+                return;
+
+            LimpiarErrorActualizacion();
+
+            if (!TryParsearPorcentaje(out decimal porcentaje))
+            {
+                MostrarErrorActualizacion("Escribe un porcentaje válido (por ejemplo 50 o -10).");
+                return;
+            }
+
+            bool modoMargen = EsModoMargen;
+            if (!modoMargen && porcentaje <= -100m)
+            {
+                MostrarErrorActualizacion("El ajuste porcentual debe ser mayor a -100 %.");
+                return;
+            }
+            if (modoMargen && porcentaje < 0m)
+            {
+                MostrarErrorActualizacion("El porcentaje de margen no puede ser negativo.");
+                return;
+            }
+
+            _calculandoActualizacion = true;
+            Avisar(nameof(CalculandoActualizacion));
+            try
+            {
+                var modo = modoMargen
+                    ? ModoActualizacionPrecios.MargenSobreCosto
+                    : ModoActualizacionPrecios.AjustePorcentual;
+                var propuesta = await _productoService.ObtenerPropuestaPreciosAsync(
+                    _actualizacionLocalizacionId, modo, porcentaje, _redondearAlEntero);
+
+                if (!_actualizacionVisible)
+                    return;
+
+                Propuestas.Clear();
+                foreach (var item in propuesta)
+                {
+                    Propuestas.Add(new PropuestaPrecioItemViewModel(
+                        item.ProductoId, item.Nombre, item.Costo, item.PrecioActual, item.PrecioNuevo, _simboloMoneda));
+                }
+
+                _previewVigente = true;
+                int cambian = propuesta.Count(p => p.Cambia);
+                if (propuesta.Count == 0)
+                {
+                    _resumenActualizacion = "No hay productos activos y disponibles en esta localización para actualizar.";
+                }
+                else
+                {
+                    string productosTexto = propuesta.Count == 1
+                        ? "1 producto disponible"
+                        : $"{propuesta.Count} productos disponibles";
+                    string cambianTexto = cambian == 0
+                        ? "ninguno cambia de precio"
+                        : cambian == 1
+                            ? "1 cambia de precio"
+                            : $"{cambian} cambian de precio";
+                    _resumenActualizacion = $"{productosTexto} · {cambianTexto}. Puedes corregir cualquier precio a mano.";
+                }
+            }
+            catch (Exception ex) when (ex is ReglaNegocioException or NoEncontradoException)
+            {
+                MostrarErrorActualizacion(ex.Message);
+            }
+            catch (Exception)
+            {
+                MostrarErrorActualizacion("No se pudo calcular la vista previa. Inténtalo de nuevo.");
+            }
+            finally
+            {
+                _calculandoActualizacion = false;
+                Avisar(nameof(CalculandoActualizacion));
+                Avisar(nameof(ResumenActualizacion));
+                Avisar(nameof(TieneResumenActualizacion));
+                Avisar(nameof(HayPropuestas));
+                Avisar(nameof(SinPropuestas));
+            }
+        }
+
+        private async Task AplicarActualizacionAsync()
+        {
+            LimpiarErrorActualizacion();
+
+            if (!_previewVigente)
+            {
+                MostrarErrorActualizacion("Primero toca «Calcular vista previa» con los datos actuales.");
+                return;
+            }
+            if (Propuestas.Count == 0)
+            {
+                MostrarErrorActualizacion("No hay productos disponibles en esta localización para actualizar.");
+                return;
+            }
+
+            var preciosNuevos = new Dictionary<int, decimal>();
+            bool hayInvalidos = false;
+            foreach (var fila in Propuestas)
+            {
+                fila.ErrorPrecio = !fila.PrecioValido;
+                if (fila.ErrorPrecio)
+                    hayInvalidos = true;
+            }
+            if (hayInvalidos)
+            {
+                MostrarErrorActualizacion("Revisa los precios marcados: todos deben ser mayores a cero.");
+                return;
+            }
+
+            foreach (var fila in Propuestas)
+                preciosNuevos[fila.ProductoId] = fila.PrecioNuevo;
+
+            int localizacionId = _actualizacionLocalizacionId;
+            string nombreLocalizacion = _actualizacionLocalizacionNombre;
+
+            int actualizados;
+            try
+            {
+                actualizados = await _productoService.AplicarActualizacionPreciosAsync(localizacionId, preciosNuevos);
+            }
+            catch (Exception ex) when (ex is ReglaNegocioException or NoEncontradoException)
+            {
+                MostrarErrorActualizacion(ex.Message);
+                return;
+            }
+            catch (Exception)
+            {
+                MostrarErrorActualizacion("No se pudieron guardar los precios. Inténtalo de nuevo.");
+                return;
+            }
+
+            CerrarActualizacion();
+
+            try
+            {
+                await RecargarDatosAsync();
+            }
+            catch
+            {
+                // Los precios ya quedaron guardados; se refresca al volver a abrir el modulo.
+            }
+
+            if (actualizados == 0)
+            {
+                MostrarDialogoExito(
+                    "Sin cambios de precio",
+                    $"Los precios de «{nombreLocalizacion}» ya coincidían con la vista previa.",
+                    string.Empty);
+            }
+            else
+            {
+                MostrarDialogoExito(
+                    "Precios actualizados",
+                    actualizados == 1
+                        ? $"Se actualizó 1 precio en «{nombreLocalizacion}»."
+                        : $"Se actualizaron {actualizados} precios en «{nombreLocalizacion}».",
+                    "El cambio ya se aplica al vender en esa localización. Las ventas anteriores conservan su precio.");
+            }
+        }
+
+        private void MostrarErrorActualizacion(string mensaje)
+        {
+            _errorActualizacion = mensaje;
+            _tieneErrorActualizacion = !string.IsNullOrWhiteSpace(mensaje);
+            Avisar(nameof(ErrorActualizacion));
+            Avisar(nameof(TieneErrorActualizacion));
+        }
+
+        private void LimpiarErrorActualizacion() => MostrarErrorActualizacion(string.Empty);
 
         // ===== Mensajes y dialogo =====
 
