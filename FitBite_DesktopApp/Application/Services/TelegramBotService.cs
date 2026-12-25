@@ -142,7 +142,9 @@ namespace FitBite_DesktopApp.Application.Services
         {
             // Se consulta la base en vivo en cada comando: los productos nuevos
             // o con stock recien cambiado aparecen sin reiniciar el bot.
-            var productos = await _productos.ObtenerActivosAsync(ct);
+            var productos = (await _productos.ObtenerActivosAsync(ct))
+                .Where(SeVendeEnBase)
+                .ToList();
             if (productos.Count == 0)
                 return "No hay productos activos.";
 
@@ -150,10 +152,11 @@ namespace FitBite_DesktopApp.Application.Services
             var sb = new StringBuilder("Productos activos:\n");
             foreach (var producto in productos)
             {
+                decimal precio = PrecioBase(producto);
                 string disponibilidad = producto.StockActual <= 0
                     ? "AGOTADO - no hay stock"
                     : $"stock {Cantidad(producto.StockActual)}";
-                sb.AppendLine($"- {producto.Nombre}: {Dinero(producto.PrecioVenta, moneda)} ({disponibilidad})");
+                sb.AppendLine($"- {producto.Nombre}: {Dinero(precio, moneda)} ({disponibilidad})");
             }
 
             return Recortar(sb.ToString().TrimEnd());
@@ -165,22 +168,22 @@ namespace FitBite_DesktopApp.Application.Services
             if (string.IsNullOrWhiteSpace(termino))
                 return "Uso: /buscar nombre (ejemplo: /buscar muffin)";
 
-            var productos = await _productos.ObtenerActivosAsync(ct);
-            var coincidencias = productos
+            var productos = (await _productos.ObtenerActivosAsync(ct))
+                .Where(SeVendeEnBase)
                 .Where(p => p.Nombre?.Contains(termino, StringComparison.OrdinalIgnoreCase) == true)
                 .ToList();
 
-            if (coincidencias.Count == 0)
+            if (productos.Count == 0)
                 return $"No encontre productos activos que coincidan con \"{termino}\".";
 
             string moneda = await ObtenerMonedaAsync(ct);
             var sb = new StringBuilder();
-            foreach (var producto in coincidencias)
+            foreach (var producto in productos)
             {
                 string disponibilidad = producto.StockActual <= 0
                     ? "AGOTADO - no hay stock"
                     : $"disponible: {Cantidad(producto.StockActual)} en stock";
-                sb.AppendLine($"- {producto.Nombre}: {Dinero(producto.PrecioVenta, moneda)} - {disponibilidad}");
+                sb.AppendLine($"- {producto.Nombre}: {Dinero(PrecioBase(producto), moneda)} - {disponibilidad}");
             }
 
             return Recortar(sb.ToString().TrimEnd());
@@ -201,7 +204,7 @@ namespace FitBite_DesktopApp.Application.Services
                 ? "AGOTADO - no hay stock"
                 : $"stock {Cantidad(producto.StockActual)}";
 
-            return $"{producto.Nombre}: {estado} (precio {Dinero(producto.PrecioVenta, moneda)})";
+            return $"{producto.Nombre}: {estado} (precio {Dinero(PrecioBase(producto), moneda)})";
         }
 
         // /sell <producto> <cantidad>: registra la venta con el metodo de pago
@@ -268,7 +271,9 @@ namespace FitBite_DesktopApp.Application.Services
             if (buscado.Length == 0)
                 return (null, "Escribe el nombre del producto.");
 
-            var productos = await _productos.ObtenerActivosAsync(ct);
+            var productos = (await _productos.ObtenerActivosAsync(ct))
+                .Where(SeVendeEnBase)
+                .ToList();
 
             var exactos = productos
                 .Where(p => string.Equals(p.Nombre?.Trim(), buscado, StringComparison.OrdinalIgnoreCase))
@@ -395,6 +400,16 @@ namespace FitBite_DesktopApp.Application.Services
 
         private static string Dinero(decimal monto, string moneda) =>
             $"{moneda}{monto.ToString("0.00", CultureInfo.InvariantCulture)}";
+
+        // El bot consulta y vende en la localizacion principal (Jinotepe).
+        private static bool SeVendeEnBase(Producto producto)
+        {
+            var precio = producto.ObtenerPrecioBase();
+            return precio is { Disponible: true, Precio: > 0m };
+        }
+
+        private static decimal PrecioBase(Producto producto) =>
+            producto.ObtenerPrecioBase()?.Precio ?? 0m;
 
         private static string Cantidad(decimal cantidad) =>
             cantidad.ToString("0.##", CultureInfo.InvariantCulture);

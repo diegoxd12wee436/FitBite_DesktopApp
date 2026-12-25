@@ -164,10 +164,9 @@ namespace FitBite_DesktopApp.Tests
             var pudin = await productos.AgregarAsync(new Producto
             {
                 Nombre = "Pudin",
-                PrecioVenta = 25m,
                 StockActual = 10m,
                 CategoriaId = categoria.Id
-            });
+            }, costo: 0m, precio: 25m);
 
             var ventas = new VentaService(db.UowFactory);
             var metodoId = await db.MetodoPagoPredeterminadoIdAsync();

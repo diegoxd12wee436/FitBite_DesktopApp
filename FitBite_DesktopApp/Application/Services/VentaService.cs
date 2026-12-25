@@ -15,7 +15,18 @@ namespace FitBite_DesktopApp.Application.Services
             _uowFactory = uowFactory;
         }
 
-        public async Task<Venta> VentaARealizarAsync(List<Carrito> carrito, int metodoPagoId, CancellationToken ct = default)
+        // Venta en la localizacion principal (la base). Se conserva para el bot de Telegram
+        // y para las llamadas que no eligen region.
+        public Task<Venta> VentaARealizarAsync(List<Carrito> carrito, int metodoPagoId, CancellationToken ct = default) =>
+            VentaARealizarAsync(carrito, metodoPagoId, localizacionId: null, ct);
+
+        // Venta en una localizacion concreta: usa el precio de esa region y valida
+        // que cada producto este disponible alli. Si localizacionId es null usa la base.
+        public async Task<Venta> VentaARealizarAsync(
+            List<Carrito> carrito,
+            int metodoPagoId,
+            int? localizacionId,
+            CancellationToken ct = default)
         {
             if (carrito == null || carrito.Count == 0)
                 throw new ReglaNegocioException("No se agrego ningun producto al carrito.");
@@ -39,12 +50,15 @@ namespace FitBite_DesktopApp.Application.Services
             if (!metodoPago.Activo)
                 throw new ReglaNegocioException($"El metodo de pago '{metodoPago.Nombre}' esta inactivo.");
 
+            var localizacion = await ResolverLocalizacionAsync(uow, localizacionId, ct);
+
             var ahora = DateTime.Now;
             var venta = new Venta
             {
                 Fecha = DateOnly.FromDateTime(ahora),
                 FechaHora = ahora,
-                MetodoPagoId = metodoPago.Id
+                MetodoPagoId = metodoPago.Id,
+                LocalizacionId = localizacion.Id
             };
 
             foreach (var (productoId, cantidad) in cantidades)
@@ -56,17 +70,26 @@ namespace FitBite_DesktopApp.Application.Services
                 if (!producto.Activo)
                     throw new ReglaNegocioException($"El producto '{producto.Nombre}' esta inactivo y no se puede vender.");
 
+                var precioLocalizacion = producto.ObtenerPrecioLocalizacion(localizacion.Id);
+                if (precioLocalizacion == null || !precioLocalizacion.Disponible)
+                    throw new ReglaNegocioException(
+                        $"El producto '{producto.Nombre}' no esta disponible en {localizacion.Nombre}.");
+                if (precioLocalizacion.Precio <= 0)
+                    throw new ReglaNegocioException(
+                        $"El producto '{producto.Nombre}' no tiene un precio valido en {localizacion.Nombre}.");
+
                 if (producto.StockActual < cantidad)
                     throw new StockInsuficienteException(
                         $"No hay suficiente stock de '{producto.Nombre}'. Disponible: {producto.StockActual}, pedido: {cantidad}.");
 
-                decimal subtotal = Math.Round(producto.PrecioVenta * cantidad, 2, MidpointRounding.AwayFromZero);
+                decimal precioUnitario = precioLocalizacion.Precio;
+                decimal subtotal = Math.Round(precioUnitario * cantidad, 2, MidpointRounding.AwayFromZero);
 
                 venta.Detalles.Add(new DetalleVenta
                 {
                     ProductoId = producto.Id,
                     Cantidad = cantidad,
-                    PrecioUnitario = producto.PrecioVenta,
+                    PrecioUnitario = precioUnitario,
                     SubTotal = subtotal
                 });
 
@@ -76,7 +99,7 @@ namespace FitBite_DesktopApp.Application.Services
                 {
                     Tipo = TipoMovimientoInventario.Salida,
                     Cantidad = cantidad,
-                    Motivo = $"Venta de {producto.Nombre}",
+                    Motivo = $"Venta de {producto.Nombre} en {localizacion.Nombre}",
                     ProductoId = producto.Id
                 }, ct);
 
@@ -123,6 +146,28 @@ namespace FitBite_DesktopApp.Application.Services
         {
             using var uow = _uowFactory.Create();
             return await uow.Ventas.ObtenerPorFechaAsync(fecha, incluirAnuladas, ct);
+        }
+
+        private static async Task<Localizacion> ResolverLocalizacionAsync(
+            IUnitOfWork uow,
+            int? localizacionId,
+            CancellationToken ct)
+        {
+            Localizacion? localizacion;
+            if (localizacionId.HasValue)
+            {
+                localizacion = await uow.Localizaciones.ObtenerPorIdAsync(localizacionId.Value, ct)
+                    ?? throw new ReglaNegocioException("La localizacion seleccionada no existe.");
+                if (!localizacion.Activa)
+                    throw new ReglaNegocioException($"La localizacion '{localizacion.Nombre}' esta inactiva.");
+            }
+            else
+            {
+                localizacion = await uow.Localizaciones.ObtenerBaseAsync(ct)
+                    ?? throw new ReglaNegocioException("No hay una localizacion principal configurada.");
+            }
+
+            return localizacion;
         }
     }
 }

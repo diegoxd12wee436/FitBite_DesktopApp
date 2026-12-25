@@ -22,14 +22,21 @@ namespace FitBite_DesktopApp.Infrastructure
                 e.HasIndex(c => c.Nombre).IsUnique();
             });
 
+            modelBuilder.Entity<Localizacion>(e =>
+            {
+                e.Property(l => l.Nombre).IsRequired().HasMaxLength(80);
+                e.HasIndex(l => l.Nombre).IsUnique();
+
+                // Semilla editable: Jinotepe es la localizacion base y Managua la segunda region.
+                e.HasData(
+                    new Localizacion { Id = 1, Nombre = "Jinotepe", Activa = true, EsBase = true },
+                    new Localizacion { Id = 2, Nombre = "Managua", Activa = true, EsBase = false });
+            });
+
             modelBuilder.Entity<Producto>(e =>
             {
                 e.Property(p => p.Nombre).IsRequired().HasMaxLength(120);
                 e.Property(p => p.ImagenRuta).HasMaxLength(400);
-
-                // Dinero: decimal en dominio <-> centavos (long) en la base.
-                e.Property(p => p.CostoUnitario).HasConversion<DineroCentavosConverter>();
-                e.Property(p => p.PrecioVenta).HasConversion<DineroCentavosConverter>();
 
                 e.HasOne(p => p.Categoria)
                     .WithMany(c => c.Productos)
@@ -37,6 +44,26 @@ namespace FitBite_DesktopApp.Infrastructure
                     .OnDelete(DeleteBehavior.Restrict);
 
                 e.HasIndex(p => p.Activo);
+            });
+
+            modelBuilder.Entity<ProductoLocalizacion>(e =>
+            {
+                // Dinero por localizacion: decimal en dominio <-> centavos (long) en la base.
+                e.Property(p => p.Costo).HasConversion<DineroCentavosConverter>();
+                e.Property(p => p.Precio).HasConversion<DineroCentavosConverter>();
+
+                e.HasOne(p => p.Producto)
+                    .WithMany(p => p.Localizaciones)
+                    .HasForeignKey(p => p.ProductoId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                e.HasOne(p => p.Localizacion)
+                    .WithMany(l => l.PreciosProductos)
+                    .HasForeignKey(p => p.LocalizacionId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                // Un solo costo/precio por producto y localizacion.
+                e.HasIndex(p => new { p.ProductoId, p.LocalizacionId }).IsUnique();
             });
 
             modelBuilder.Entity<DetalleVenta>(e =>
@@ -64,7 +91,14 @@ namespace FitBite_DesktopApp.Infrastructure
                     .HasForeignKey(v => v.MetodoPagoId)
                     .OnDelete(DeleteBehavior.Restrict);
 
+                // La localizacion es opcional para conservar las ventas anteriores.
+                e.HasOne(v => v.Localizacion)
+                    .WithMany()
+                    .HasForeignKey(v => v.LocalizacionId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
                 e.HasIndex(v => v.Fecha);
+                e.HasIndex(v => v.LocalizacionId);
             });
 
             modelBuilder.Entity<MovimientoInventario>(e =>
@@ -194,6 +228,8 @@ namespace FitBite_DesktopApp.Infrastructure
 
         // Tablas de la base de datos
         public DbSet<Producto> Productos { get; set; }
+        public DbSet<Localizacion> Localizaciones { get; set; }
+        public DbSet<ProductoLocalizacion> ProductosLocalizacion { get; set; }
         public DbSet<Categoria> Categorias { get; set; }
         public DbSet<DetalleVenta> DetallesVentas { get; set; }
         public DbSet<Venta> Ventas { get; set; }

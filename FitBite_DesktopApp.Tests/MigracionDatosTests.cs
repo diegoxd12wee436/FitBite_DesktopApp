@@ -55,13 +55,26 @@ INSERT INTO Finanzas (Id, Fecha, Tipo, Monto, Descripcion, CategoriaGasto)
 
                 var producto = await uow.Productos.ObtenerPorIdAsync(1);
                 Assert.NotNull(producto);
-                Assert.Equal(25.50m, producto!.PrecioVenta);
-                Assert.Equal(8.25m, producto.CostoUnitario);
+                var precioBase = producto!.ObtenerPrecioLocalizacion(1);
+                Assert.NotNull(precioBase);
+                Assert.Equal(25.50m, precioBase!.Precio);
+                Assert.Equal(8.25m, precioBase.Costo);
+                Assert.True(precioBase.Disponible);
+                var precioManagua = producto.ObtenerPrecioLocalizacion(2);
+                Assert.NotNull(precioManagua);
+                Assert.Equal(25.50m, precioManagua!.Precio);
+                Assert.Equal(8.25m, precioManagua.Costo);
+                Assert.True(precioManagua.Disponible);
                 Assert.Equal("Pudines", (await uow.Categorias.ObtenerPorIdAsync(1))!.Nombre);
+                var localizaciones = await uow.Localizaciones.ObtenerTodasAsync(false);
+                Assert.Equal(2, localizaciones.Count);
+                Assert.Equal("Jinotepe", localizaciones.Single(l => l.EsBase).Nombre);
+                Assert.Contains(localizaciones, l => l.Nombre == "Managua" && l.Activa);
 
                 var venta = await uow.Ventas.ObtenerPorIdConDetallesAsync(1);
                 Assert.NotNull(venta);
                 Assert.Equal(51.00m, venta!.Total);
+                Assert.Equal(1, venta.LocalizacionId);
                 Assert.Equal(new DateOnly(2026, 12, 1), DateOnly.FromDateTime(venta.FechaHora));
                 Assert.Equal("Tarjeta", (await uow.MetodosPago.ObtenerPorIdAsync(venta.MetodoPagoId))!.Nombre);
                 Assert.Equal(25.50m, venta.Detalles[0].PrecioUnitario);
@@ -83,11 +96,15 @@ INSERT INTO Finanzas (Id, Fecha, Tipo, Monto, Descripcion, CategoriaGasto)
                 var conn = (SqliteConnection)db2.Database.GetDbConnection();
                 await conn.OpenAsync();
                 using var cmd = conn.CreateCommand();
-                cmd.CommandText = "SELECT typeof(PrecioVenta), PrecioVenta FROM Productos WHERE Id = 1";
+                cmd.CommandText = "SELECT typeof(Precio), Precio FROM ProductosLocalizacion WHERE ProductoId = 1 AND LocalizacionId = 1";
                 using var reader = await cmd.ExecuteReaderAsync();
                 Assert.True(await reader.ReadAsync());
                 Assert.Equal("integer", reader.GetString(0));
                 Assert.Equal(2550L, reader.GetInt64(1));
+                await reader.CloseAsync();
+
+                cmd.CommandText = "SELECT COUNT(*) FROM pragma_table_info('Productos') WHERE name IN ('CostoUnitario', 'PrecioVenta')";
+                Assert.Equal(0L, (long)(await cmd.ExecuteScalarAsync())!);
             }
             finally
             {

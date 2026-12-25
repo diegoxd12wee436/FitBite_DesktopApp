@@ -17,6 +17,10 @@
 
         public bool Anulada { get; set; } = false;
 
+        // Localizacion (region) donde se hizo la venta. Nulo solo en ventas antiguas.
+        public int? LocalizacionId { get; set; }
+        public Localizacion? Localizacion { get; set; }
+
         // Una venta tiene muchos detalles (productos vendidos).
         public List<DetalleVenta> Detalles { get; set; } = new List<DetalleVenta>();
     }

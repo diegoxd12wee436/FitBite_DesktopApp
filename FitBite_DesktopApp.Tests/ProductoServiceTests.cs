@@ -16,19 +16,20 @@ namespace FitBite_DesktopApp.Tests
             var producto = await service.AgregarAsync(new Producto
             {
                 Nombre = "  Pudin de chocolate  ",
-                PrecioVenta = 25m,
-                CostoUnitario = 8m,
                 StockActual = 12m,
                 StockMinimo = 3m,
                 CategoriaId = categoria.Id
-            });
+            }, costo: 8m, precio: 25m);
 
             Assert.True(producto.Id > 0);
             Assert.Equal("Pudin de chocolate", producto.Nombre);
+            Assert.Equal(25m, producto.ObtenerPrecioBase()!.Precio);
+            Assert.Equal(8m, producto.ObtenerPrecioBase()!.Costo);
 
             var activos = await service.ObtenerActivosAsync();
             Assert.Single(activos);
             Assert.Equal("Pudin de chocolate", activos[0].Nombre);
+            Assert.Equal(2, activos[0].Localizaciones.Count);
         }
 
         [Fact]
@@ -41,9 +42,8 @@ namespace FitBite_DesktopApp.Tests
             await Assert.ThrowsAsync<ReglaNegocioException>(() => service.AgregarAsync(new Producto
             {
                 Nombre = "   ",
-                PrecioVenta = 10m,
                 CategoriaId = categoria.Id
-            }));
+            }, costo: 0m, precio: 10m));
         }
 
         [Fact]
@@ -55,9 +55,8 @@ namespace FitBite_DesktopApp.Tests
             await Assert.ThrowsAsync<ReglaNegocioException>(() => service.AgregarAsync(new Producto
             {
                 Nombre = "Pudin",
-                PrecioVenta = 10m,
                 CategoriaId = 999
-            }));
+            }, costo: 0m, precio: 10m));
         }
 
         [Fact]
@@ -69,16 +68,16 @@ namespace FitBite_DesktopApp.Tests
             var service = new ProductoService(db.UowFactory);
 
             original.Nombre = "Pudin grande";
-            original.PrecioVenta = 28m;
             original.StockActual = 999m;
             original.Activo = false;
             original.ImagenRuta = @"C:\fotos\pudin.jpg";
-            await service.ModificarAsync(original);
+            await service.ModificarAsync(original, costo: 8m, precio: 28m);
 
             var guardado = await db.LeerProductoAsync(original.Id);
             Assert.NotNull(guardado);
             Assert.Equal("Pudin grande", guardado!.Nombre);
-            Assert.Equal(28m, guardado.PrecioVenta);
+            Assert.Equal(28m, guardado.ObtenerPrecioBase()!.Precio);
+            Assert.Equal(8m, guardado.ObtenerPrecioBase()!.Costo);
             Assert.Equal(5m, guardado.StockActual); // el stock no se toca desde aqui
             Assert.True(guardado.Activo);
             Assert.Equal(@"C:\fotos\pudin.jpg", guardado.ImagenRuta);

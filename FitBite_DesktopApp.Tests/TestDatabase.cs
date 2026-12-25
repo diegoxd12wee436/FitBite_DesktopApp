@@ -64,13 +64,24 @@ namespace FitBite_DesktopApp.Tests
             var producto = new Producto
             {
                 Nombre = nombre,
-                PrecioVenta = precio,
-                CostoUnitario = costo,
                 StockActual = stock,
                 StockMinimo = stockMinimo,
                 Activo = activo,
                 CategoriaId = categoriaId
             };
+
+            var localizaciones = await uow.Localizaciones.ObtenerTodasAsync(soloActivas: true);
+            foreach (var localizacion in localizaciones)
+            {
+                producto.Localizaciones.Add(new ProductoLocalizacion
+                {
+                    LocalizacionId = localizacion.Id,
+                    Costo = costo,
+                    Precio = precio,
+                    Disponible = true
+                });
+            }
+
             await uow.Productos.AgregarAsync(producto);
             await uow.SaveChangesAsync();
             return producto;

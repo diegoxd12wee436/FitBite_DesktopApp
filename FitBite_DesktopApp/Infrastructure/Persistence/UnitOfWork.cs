@@ -8,6 +8,7 @@ namespace FitBite_DesktopApp.Infrastructure.Persistence
         private readonly FitBiteDBContext _db;
 
         private IProductoRepository? _productos;
+        private ILocalizacionRepository? _localizaciones;
         private ICategoriaRepository? _categorias;
         private IVentaRepository? _ventas;
         private IFinanzaRepository? _finanzas;
@@ -27,6 +28,7 @@ namespace FitBite_DesktopApp.Infrastructure.Persistence
 
         // Se crean "por pereza" (solo cuando se usan) para no instanciar repositorios de mas.
         public IProductoRepository Productos => _productos ??= new ProductoRepository(_db);
+        public ILocalizacionRepository Localizaciones => _localizaciones ??= new LocalizacionRepository(_db);
         public ICategoriaRepository Categorias => _categorias ??= new CategoriaRepository(_db);
         public IVentaRepository Ventas => _ventas ??= new VentaRepository(_db);
         public IFinanzaRepository Finanzas => _finanzas ??= new FinanzaRepository(_db);

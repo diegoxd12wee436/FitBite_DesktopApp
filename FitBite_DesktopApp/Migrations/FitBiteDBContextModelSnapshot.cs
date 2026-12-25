@@ -338,6 +338,47 @@ namespace FitBite_DesktopApp.Migrations
                     b.ToTable("Finanzas");
                 });
 
+            modelBuilder.Entity("FitBite_DesktopApp.Domain.Localizacion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Activa")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("EsBase")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Nombre")
+                        .IsUnique();
+
+                    b.ToTable("Localizaciones");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Activa = true,
+                            EsBase = true,
+                            Nombre = "Jinotepe"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Activa = true,
+                            EsBase = false,
+                            Nombre = "Managua"
+                        });
+                });
+
             modelBuilder.Entity("FitBite_DesktopApp.Domain.MetodoPago", b =>
                 {
                     b.Property<int>("Id")
@@ -459,9 +500,6 @@ namespace FitBite_DesktopApp.Migrations
                     b.Property<int>("CategoriaId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<long>("CostoUnitario")
-                        .HasColumnType("INTEGER");
-
                     b.Property<string>("ImagenRuta")
                         .HasMaxLength(400)
                         .HasColumnType("TEXT");
@@ -470,9 +508,6 @@ namespace FitBite_DesktopApp.Migrations
                         .IsRequired()
                         .HasMaxLength(120)
                         .HasColumnType("TEXT");
-
-                    b.Property<long>("PrecioVenta")
-                        .HasColumnType("INTEGER");
 
                     b.Property<double>("StockActual")
                         .HasColumnType("REAL");
@@ -492,6 +527,37 @@ namespace FitBite_DesktopApp.Migrations
                     b.ToTable("Productos");
                 });
 
+            modelBuilder.Entity("FitBite_DesktopApp.Domain.ProductoLocalizacion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("Costo")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Disponible")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("LocalizacionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("Precio")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ProductoId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LocalizacionId");
+
+                    b.HasIndex("ProductoId", "LocalizacionId")
+                        .IsUnique();
+
+                    b.ToTable("ProductosLocalizacion");
+                });
+
             modelBuilder.Entity("FitBite_DesktopApp.Domain.Venta", b =>
                 {
                     b.Property<int>("Id")
@@ -507,6 +573,9 @@ namespace FitBite_DesktopApp.Migrations
                     b.Property<DateTime>("FechaHora")
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("LocalizacionId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("MetodoPagoId")
                         .HasColumnType("INTEGER");
 
@@ -516,6 +585,8 @@ namespace FitBite_DesktopApp.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("Fecha");
+
+                    b.HasIndex("LocalizacionId");
 
                     b.HasIndex("MetodoPagoId");
 
@@ -614,13 +685,39 @@ namespace FitBite_DesktopApp.Migrations
                     b.Navigation("Categoria");
                 });
 
+            modelBuilder.Entity("FitBite_DesktopApp.Domain.ProductoLocalizacion", b =>
+                {
+                    b.HasOne("FitBite_DesktopApp.Domain.Localizacion", "Localizacion")
+                        .WithMany("PreciosProductos")
+                        .HasForeignKey("LocalizacionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("FitBite_DesktopApp.Domain.Producto", "Producto")
+                        .WithMany("Localizaciones")
+                        .HasForeignKey("ProductoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Localizacion");
+
+                    b.Navigation("Producto");
+                });
+
             modelBuilder.Entity("FitBite_DesktopApp.Domain.Venta", b =>
                 {
+                    b.HasOne("FitBite_DesktopApp.Domain.Localizacion", "Localizacion")
+                        .WithMany()
+                        .HasForeignKey("LocalizacionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("FitBite_DesktopApp.Domain.MetodoPago", "MetodoPago")
                         .WithMany()
                         .HasForeignKey("MetodoPagoId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Localizacion");
 
                     b.Navigation("MetodoPago");
                 });
@@ -628,6 +725,16 @@ namespace FitBite_DesktopApp.Migrations
             modelBuilder.Entity("FitBite_DesktopApp.Domain.Categoria", b =>
                 {
                     b.Navigation("Productos");
+                });
+
+            modelBuilder.Entity("FitBite_DesktopApp.Domain.Localizacion", b =>
+                {
+                    b.Navigation("PreciosProductos");
+                });
+
+            modelBuilder.Entity("FitBite_DesktopApp.Domain.Producto", b =>
+                {
+                    b.Navigation("Localizaciones");
                 });
 
             modelBuilder.Entity("FitBite_DesktopApp.Domain.Venta", b =>

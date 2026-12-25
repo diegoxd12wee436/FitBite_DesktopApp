@@ -5,6 +5,7 @@ namespace FitBite_DesktopApp.Application.Abstractions
     public interface IUnitOfWork : IDisposable
     {
         IProductoRepository Productos { get; }
+        ILocalizacionRepository Localizaciones { get; }
         ICategoriaRepository Categorias { get; }
         IVentaRepository Ventas { get; }
         IFinanzaRepository Finanzas { get; }

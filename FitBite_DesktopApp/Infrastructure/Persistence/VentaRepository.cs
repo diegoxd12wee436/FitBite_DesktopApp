@@ -23,6 +23,7 @@ namespace FitBite_DesktopApp.Infrastructure.Persistence
         {
             var query = _db.Ventas.AsNoTracking()
                 .Include(v => v.MetodoPago)
+                .Include(v => v.Localizacion)
                 .Include(v => v.Detalles)
                 .Where(v => v.Fecha == fecha);
 

@@ -56,15 +56,26 @@ namespace FitBite_DesktopApp.Application.Services
         // Resumen calculado: ventas no anuladas + ingresos extra - gastos.
         // Las ventas salen de la tabla Ventas y los demas movimientos de Finanzas,
         // asi no se duplica ningun ingreso.
-        public async Task<ResumenFinanzas> ObtenerResumenAsync(
+        public Task<ResumenFinanzas> ObtenerResumenAsync(
             PeriodoResumen periodo,
             DateOnly? fechaReferencia = null,
+            CancellationToken ct = default) =>
+            ObtenerResumenAsync(periodo, fechaReferencia, localizacionId: null, ct);
+
+        // Con localizacionId solo se suman las ventas de esa region; los gastos e ingresos
+        // manuales no tienen region y se consideran del negocio completo.
+        public async Task<ResumenFinanzas> ObtenerResumenAsync(
+            PeriodoResumen periodo,
+            DateOnly? fechaReferencia,
+            int? localizacionId,
             CancellationToken ct = default)
         {
             var (desde, hasta) = Periodos.ObtenerRango(periodo, fechaReferencia);
 
             using var uow = _uowFactory.Create();
             var ventas = await uow.Ventas.ObtenerEnRangoAsync(desde, hasta, incluirAnuladas: false, ct);
+            if (localizacionId.HasValue)
+                ventas = ventas.Where(v => v.LocalizacionId == localizacionId.Value).ToList();
             var movimientos = await uow.Finanzas.ObtenerEnRangoAsync(desde, hasta, ct);
 
             return new ResumenFinanzas
